@@ -286,11 +286,12 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </section>
 <section class="view" id="v-ens-klavye">
 <h1>Klavye</h1>
-<div class="les" style="padding:14px 18px"><p class="mut" style="margin:0">Henüz konu yok. Klavyede öğrendiklerini buraya ekleyeceğiz.</p></div>
+<details class="les" open><summary>Piyano klavyesi: yarım ve tam ses</summary><div id="mt5"></div></details>
 </section>
 <section class="view" id="v-ens-bas">
 <h1>Bas</h1>
 <p class="mut">Öğrendiğin bas konuları.</p>
+<details class="les" open><summary>Bas klavyesinde notalar</summary><div id="mt4b"></div></details>
 <details class="les"><summary>Bas için ilk adımlar</summary>
 <p>Basın 4 teli gitarın 4 kalın teliyle aynı notalardır, bir oktav aşağıda: Mi, La, Re, Sol.</p>
 <p>Bas çoğunlukla akorun kök notasını çalar. Bir şarkının akorları Gm – F ise bas sol ve fa notalarını çalar. Önce kalın Mi ve La tellerinde 0–5. perdelerdeki notaları ezberle, sonra 5–12'ye geç.</p>
@@ -301,6 +302,7 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <section class="view" id="v-ens-gitar">
 <h1>Elektro gitar</h1>
 <p class="mut">Öğrendiğin gitar konuları.</p>
+<details class="les" open><summary>Gitar klavyesinde notalar</summary><div id="mt4g"></div></details>
 <details class="les"><summary>Kalın Mi telinde notalar</summary>
 <p>0: Mi · 1: Fa · 3: Sol · 5: La · 7: Si · 8: Do · 10: Re · 12: Mi</p>
 <p>La teli aynı mantık, 5 perde kaydırılmış gibi: 0: La · 2: Si · 3: Do · 5: Re · 7: Mi · 8: Fa · 10: Sol.</p>
@@ -480,11 +482,9 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <details class="les" open><summary>1. Ses ve frekans</summary><div id="mt1"></div></details>
 <details class="les"><summary>2. Frekans, harmonikler ve notalar</summary><div id="mt2"></div></details>
 <details class="les"><summary>3. Notalar ve porte</summary><div id="mt3"></div></details>
-<details class="les"><summary>4. Gitar klavyesinde notalar</summary><div id="mt4"></div></details>
-<details class="les"><summary>5. Piyano klavyesi: yarım ve tam ses</summary><div id="mt5"></div></details>
-<details class="les"><summary>6. Majör ve minör gam</summary><div id="mt6"></div></details>
-<details class="les"><summary>7. Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
-<details class="les"><summary>8. Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
+<details class="les"><summary>4. Majör ve minör gam</summary><div id="mt6"></div></details>
+<details class="les"><summary>5. Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
+<details class="les"><summary>6. Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
 </div>
 <style>#mtS h4{margin:16px 0 6px}#m3A[hidden]{display:none}#m3S.ask .m3l{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
 <details class="les"><summary>Ek notlar · Ders 1</summary>
@@ -1595,18 +1595,18 @@ function keyboard(el,lo,oct,opt){const wk=[],W=40,H=150;for(let m=lo;m<lo+12*oct
  el.innerHTML=`<div><svg viewBox="-2 -2 ${wk.length*W+4} ${H+24}" style="width:100%;height:auto;display:block" role="group" aria-label="Piyano klavyesi: tuşlara dokun">${h}</svg></div>`;
  el.querySelectorAll('.kbn').forEach(g=>g.onclick=()=>pno(+g.dataset.m,0,.6))}
 
-/* 4. gitar klavyesinde notalar */
-function s4(){const el=$('mt4'),TU={bas:[28,33,38,43],gtr:[40,45,50,55,59,64],dd:[38,45,50,55,59,64]};let ins='gtr',only=-1;
+/* enstrüman sayfaları: sapta notalar (gitar: standart ve Drop D, bas) */
+function s4(cid,list){const el=$(cid),TU={bas:[28,33,38,43],gtr:[40,45,50,55,59,64],dd:[38,45,50,55,59,64]},NM={bas:'Bas gitar',gtr:'Standart akort',dd:'Drop D'};let ins=list[0],only=-1;
  el.innerHTML=`<p>Her perde bir yarım ses. Renkler oktavı gösterir: aynı renk aynı oktav (C'den B'ye). Bir notaya dokununca çalar.</p>
- <div class="tkF" id="m4I"><button type="button" class="ghost" data-i="bas">Bas gitar</button><button type="button" class="ghost" data-i="gtr">Elektro gitar</button><button type="button" class="ghost" data-i="dd">Drop D</button></div>
- <label class="mut">Yalnızca şu notayı göster <select id="m4N"><option value="-1">Hepsi</option>${SH.map((n,i)=>`<option value="${i}">${n} (${SOL[n[0]]}${n.slice(1)})</option>`).join('')}</select></label>
- <div id="m4F" style="margin-top:8px"></div>
- <div id="m4X" class="mut" style="font-size:14px"></div>`;
- const draw=()=>{el.querySelectorAll('#m4I [data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ins));
-  fretboard($('m4F'),TU[ins],{frets:20,show:m=>only<0||m%12===only?{}:null});
-  $('m4X').innerHTML=only<0?(ins==='dd'?'Drop D: en kalın tel bir ton aşağı, re (D2). Altıncı telde notalar iki perde kayar.':'Akort: '+TU[ins].map(m=>mName(m)).join(' – ')+'.'):
-   `<b>Oktav şekli:</b> aynı notanın bir oktav yukarısı genelde <b>iki tel ince, iki perde ileri</b>dedir. Si teline geçerken bir perde daha eklenir (<b>üç perde</b>), çünkü sol ve si telleri arası diğer teller gibi 5 değil, 4 yarım sestir.`};
- el.querySelectorAll('#m4I [data-i]').forEach(b=>b.onclick=()=>{ins=b.dataset.i;draw()});$('m4N').onchange=e=>{only=+e.target.value;draw()};draw()}
+ ${list.length>1?`<div class="tkF">${list.map(k=>`<button type="button" class="ghost" data-i="${k}">${NM[k]}</button>`).join('')}</div>`:''}
+ <label class="mut">Yalnızca şu notayı göster <select class="fbS"><option value="-1">Hepsi</option>${SH.map((n,i)=>`<option value="${i}">${n} (${SOL[n[0]]}${n.slice(1)})</option>`).join('')}</select></label>
+ <div class="fbF" style="margin-top:8px"></div><div class="fbX mut" style="font-size:14px"></div>`;
+ const q=c=>el.querySelector('.'+c);
+ const draw=()=>{el.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ins));
+  fretboard(q('fbF'),TU[ins],{frets:20,show:m=>only<0||m%12===only?{}:null});
+  q('fbX').innerHTML=only<0?(ins==='dd'?'Drop D: en kalın tel bir ton aşağı, re (D2). Altıncı telde notalar iki perde kayar.':'Akort: '+TU[ins].map(m=>mName(m)).join(' – ')+'.'):
+   ins==='bas'?'<b>Oktav şekli:</b> aynı notanın bir oktav yukarısı <b>iki tel ince, iki perde ileri</b>dedir.':`<b>Oktav şekli:</b> aynı notanın bir oktav yukarısı genelde <b>iki tel ince, iki perde ileri</b>dedir. Si teline geçerken bir perde daha eklenir (<b>üç perde</b>), çünkü sol ve si telleri arası diğer teller gibi 5 değil, 4 yarım sestir.`};
+ el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ins=b.dataset.i;draw()});q('fbS').onchange=e=>{only=+e.target.value;draw()};draw()}
 
 /* 5. piyano klavyesi */
 function s5(){const el=$('mt5');
@@ -1650,7 +1650,7 @@ function s8(){const el=$('mt8');el.innerHTML=`<p>On iki notayı bir saat gibi di
   $('m8T').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ch,r=48+sc[i].pc,ns=[0,2,4].map(j=>{const p=sc[(i+j)%7].pc;let m=r+((p-sc[i].pc+12)%12);return m});ns.forEach((m,k)=>play(m,k*.06,.5))})};
  subs.push(draw);draw()}
 
-[s1,s2,s3,s4,s5,s6,s7,s8].forEach(f=>{try{f()}catch(e){console.error(e)}});
+[s1,s2,s3,()=>s4('mt4g',['gtr','dd']),()=>s4('mt4b',['bas']),s5,s6,s7,s8].forEach(f=>{try{f()}catch(e){console.error(e)}});
 })();
 
 </script>
