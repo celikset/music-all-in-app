@@ -594,6 +594,11 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <div class="rbar"><input id="rQ" type="search" placeholder="Şarkı veya sanatçı ara"></div>
 <div class="rbar" id="rF"></div>
 <div class="rl" id="rL"></div>
+<details class="les" id="slD"><summary>Set listeleri</summary>
+<p class="mut" style="font-size:14px">Sahnede ya da provada çalacağın sırayla şarkılar. Liste tabloya kaydedilir; REAPER prova projesi olarak da indirebilirsin.</p>
+<div class="row" style="align-items:center"><select id="slSel" aria-label="Set listesi" style="flex:1 1 180px"></select><button type="button" class="ghost" id="slNew">+ Yeni liste</button><button type="button" class="ghost" id="slDel">Listeyi sil</button></div>
+<div id="slBody"></div>
+</details>
 <details class="les" id="rPick"><summary>Hazır listeden ekle</summary>
 <p class="mut" style="font-size:14px">Diğer kullanıcıların repertuvarındaki şarkılar ve Drive'daki Guitar Pro dosyaların. Listende olanlar gösterilmez.</p>
 <input type="search" id="rPQ" placeholder="Şarkı ya da sanatçı ara…" aria-label="Hazır listede ara">
@@ -714,7 +719,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 /* kullanıcı listesini yalnızca tablo sahibi belirler (Music DB > Kullanıcılar sayfası) */
 let user='',users=GS?[]:['ŞEÇ','ŞA'];
 try{user=localStorage.getItem('mo_user')||''}catch(e){}
-function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad();window.takipLoad&&window.takipLoad();window.rbLogs&&window.rbLogs()}
+function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad();window.takipLoad&&window.takipLoad();window.rbLogs&&window.rbLogs();window.slLoad&&window.slLoad()}
 function askUser(){$('uList').innerHTML=users.length?users.map(u=>`<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join(''):'<p class="mut">Liste yükleniyor…</p>';
  $('uList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setUser(b.dataset.u));$('uDlg').hidden=false}
 $('uForm').addEventListener('submit',e=>e.preventDefault());
@@ -904,7 +909,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    const meta=[r['Kadro'],r['Ton'],r['Gitar zorluk']&&'Gitar: '+r['Gitar zorluk'],r['Davul zorluk']&&'Davul: '+r['Davul zorluk'],r['Tempo (BPM)']&&r['Tempo (BPM)']+' BPM',r['Son çalınma']&&'Son: '+r['Son çalınma']].filter(Boolean).map(esc).join(' · ');
    const tl=allLinks(r).map(([n,u])=>{const id=gpIdOf(u);return id?`<button type="button" class="ghost" data-gp="${esc(id)}" data-gpn="${esc(r['Şarkı']+' · '+n)}" style="min-height:36px;padding:2px 10px;font-size:13px">🎸 ${esc(n)}</button><a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--mut)" aria-label="${esc(n)} dosyasını Drive'da aç">Drive ↗</a>`:`<a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--acc)">${esc(n)} ↗</a>`}).join('');
    return `<div class="rs"><b>${esc(r['Şarkı'])}</b><button type="button" class="st${k<0?0:k}" data-i="${i}">${esc(d)}</button><small>${esc(r['Sanatçı']||'')}${meta?' · '+meta:''}</small>${tl?`<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${tl}</div>`:''}</div>`}).join('')||'<p class="mut">Eşleşen şarkı yok.</p>';
-  window.rifRender&&window.rifRender();
+  window.rifRender&&window.rifRender();window.slDraw&&window.slDraw();
   $('rL').querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn));
   $('rL').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i],n=ST[(ST.indexOf(r['Durum']||'Çalışılacak')+1)%3];r['Durum']=n;r['Son çalınma']=today();render();
    if(GS)GS.withSuccessHandler(()=>{$('sync').textContent='Kaydedildi ✓'}).withFailureHandler(()=>{$('sync').textContent='Kayıt başarısız'}).repGuncelle(user,r['Şarkı'],r['Sanatçı']||'',n,today());
@@ -945,6 +950,44 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    inp.addEventListener('keydown',e=>{if(UL.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(cur.length-1,hi+1);mark()}else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);mark()}
     else if(e.key==='Enter'&&hi>=0){e.preventDefault();pick(hi)}else if(e.key==='Escape')close()});
    inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==SI&&document.activeElement!==AI)close()},150))})}
+
+ /* set listeleri: "Set listeleri" sayfasında her liste bir satır (Şarkılar: "şarkı | dk" satırları) */
+ {let lists=[],cur='',tmr=null;
+  const parse=t=>String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(.*?)\s*\|\s*([\d.,]+)\s*$/.exec(l);return m?{s:m[1],dk:+m[2].replace(',','.')||4}:{s:l,dk:4}});
+  const ser=a=>a.map(x=>x.s+' | '+x.dk).join('\n');
+  const L=()=>lists.find(l=>l['Liste']===cur);
+  function slLoad(){lists=[];cur='';if(!user){draw();return}
+   if(GS)GS.withSuccessHandler(r=>{lists=r||[];cur=cur||(lists[0]&&lists[0]['Liste'])||'';draw()}).withFailureHandler(()=>draw()).oku('Set listeleri',user);
+   else{try{lists=JSON.parse(localStorage.getItem('mo_sl'))||[]}catch(e){}cur=(lists[0]&&lists[0]['Liste'])||'';draw()}}
+  function persist(l){clearTimeout(tmr);tmr=setTimeout(()=>{if(!GS){try{localStorage.setItem('mo_sl',JSON.stringify(lists))}catch(e){}return}
+   const row={'Şarkılar':l['Şarkılar'],'Güncelleme':today()};GS.withSuccessHandler(ok=>{if(!ok)save('Set listeleri',Object.assign({'Liste':l['Liste']},row));else $('sync').textContent='Kaydedildi ✓'}).guncelle('Set listeleri',user,{'Liste':l['Liste']},row,false)},700)}
+  function draw(){const sel=$('slSel');sel.innerHTML=lists.length?lists.map(l=>`<option ${l['Liste']===cur?'selected':''}>${esc(l['Liste'])}</option>`).join(''):'<option value="">Henüz liste yok</option>';
+   $('slDel').hidden=!lists.length;const l=L(),b=$('slBody');if(!l){b.innerHTML=user?'<p class="mut">"+ Yeni liste" ile ilk set listeni oluştur.</p>':'';return}
+   const a=parse(l['Şarkılar']),tot=a.reduce((x,y)=>x+y.dk,0),info=s=>rows.find(r=>r['Şarkı']===s)||{};
+   b.innerHTML=`<p style="font-weight:700;margin:10px 0 6px">${a.length} şarkı · toplam ${tot.toLocaleString('tr')} dk</p>
+    <div class="rl">${a.map((x,i)=>{const r=info(x.s);return `<div class="rs" style="grid-template-columns:auto minmax(0,1fr) auto"><b style="min-width:22px">${i+1}.</b><div><b>${esc(x.s)}</b><br><small class="mut">${esc([r['Sanatçı'],r['Ton'],r['Tempo (BPM)']&&r['Tempo (BPM)']+' BPM'].filter(Boolean).join(' · '))}</small></div>
+     <div style="display:flex;gap:4px;align-items:center"><input type="number" step=".5" min=".5" max="30" value="${x.dk}" data-dk="${i}" aria-label="${esc(x.s)} süresi (dk)" style="width:64px;text-align:center"><span class="mut" style="font-size:12px">dk</span>
+     <button type="button" class="ghost" data-mv="${i}" data-d="-1" aria-label="yukarı" style="min-height:36px;padding:2px 8px">▲</button><button type="button" class="ghost" data-mv="${i}" data-d="1" aria-label="aşağı" style="min-height:36px;padding:2px 8px">▼</button><button type="button" class="ghost" data-rm="${i}" aria-label="${esc(x.s)} listeden çıkar" style="min-height:36px;padding:2px 8px">✕</button></div></div>`}).join('')}</div>
+    <div class="row" style="align-items:center"><select id="slAddS" style="flex:1 1 200px" aria-label="Eklenecek şarkı"><option value="">Repertuvarından şarkı ekle…</option>${rows.filter(r=>!a.some(x=>x.s===r['Şarkı'])).map(r=>`<option>${esc(r['Şarkı'])}</option>`).join('')}</select><button type="button" class="pri" id="slAdd">Ekle</button></div>
+    <div class="row"><button type="button" class="ghost" id="slRpp">⬇ REAPER prova projesi (.rpp)</button></div>`;
+   const upd=f=>{const x=parse(l['Şarkılar']);f(x);l['Şarkılar']=ser(x);draw();persist(l)};
+   b.querySelectorAll('[data-dk]').forEach(inp=>inp.onchange=()=>upd(x=>{x[+inp.dataset.dk].dk=Math.max(.5,+inp.value||4)}));
+   b.querySelectorAll('[data-mv]').forEach(bt=>bt.onclick=()=>upd(x=>{const i=+bt.dataset.mv,j=i+ +bt.dataset.d;if(j<0||j>=x.length)return;[x[i],x[j]]=[x[j],x[i]]}));
+   b.querySelectorAll('[data-rm]').forEach(bt=>bt.onclick=()=>upd(x=>{x.splice(+bt.dataset.rm,1)}));
+   $('slAdd').onclick=()=>{const v=$('slAddS').value;if(v)upd(x=>{x.push({s:v,dk:4})})};
+   $('slRpp').onclick=()=>rpp(l,a)}
+  function rpp(l,a){const G=()=>'{'+crypto.randomUUID().toUpperCase()+'}',out=['<REAPER_PROJECT 0.1 "7.0" 1700000000','  TEMPO '+((+(rows.find(q=>a[0]&&q['Şarkı']===a[0].s)||{})['Tempo (BPM)'])||120)+' 4 4','  <NOTES 0 2','    |Music All In App · set listesi provası: '+l['Liste'],'    |Her şarkı bir bölge. Bölgelerin temposu repertuvardaki tempodur. Baştan sona durmadan çal.','  >'];
+   let t=0;const pts=[];a.forEach((x,i)=>{const r=rows.find(q=>q['Şarkı']===x.s)||{},bpm=+r['Tempo (BPM)']||120;pts.push(`    PT ${t.toFixed(3)} ${bpm} 1`);
+    out.push(`  MARKER ${i+1} ${t.toFixed(3)} "${(i+1)+'. '+x.s.replace(/"/g,"'")}" 1 0 1 R ${G()} 0`);t+=x.dk*60;out.push(`  MARKER ${i+1} ${t.toFixed(3)} "" 1`);t+=8});
+   out.push('  <TEMPOENVEX','    ACT 1 -1','    VIS 1 0 1','    ARM 0','    DEFSHAPE 1 -1 -1',...pts,'  >');
+   out.push('  <TRACK '+G(),'    NAME "Kayıt"','    REC 0 0 1 0 0 0 0 0','    TRACKID '+G(),'  >','>');
+   const bl=new Blob([out.join('\n')+'\n'],{type:'application/octet-stream'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download='Set_'+l['Liste'].replace(/[^\w\- ğüşıöçĞÜŞİÖÇ]/g,'').replace(/\s+/g,'_')+'.rpp';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  $('slSel').onchange=e=>{cur=e.target.value;draw()};
+  $('slNew').onclick=()=>{if(!user)return;const n=(prompt('Set listesinin adı?','Sahne '+(lists.length+1))||'').trim().replace(/[|\n]/g,'');if(!n)return;if(lists.some(l=>l['Liste']===n)){cur=n;draw();return}
+   const l={'Kullanıcı':user,'Liste':n,'Şarkılar':''};lists.push(l);cur=n;draw();if(GS)save('Set listeleri',{'Liste':n,'Şarkılar':'','Güncelleme':today()});else persist(l)};
+  $('slDel').onclick=()=>{const l=L();if(!l||!confirm(`"${l['Liste']}" set listesi silinsin mi?`))return;lists=lists.filter(x=>x!==l);cur=(lists[0]&&lists[0]['Liste'])||'';draw();
+   if(GS)GS.guncelle('Set listeleri',user,{'Liste':l['Liste']},{},true);else{try{localStorage.setItem('mo_sl',JSON.stringify(lists))}catch(e){}}};
+  window.slLoad=slLoad;window.slDraw=draw;slLoad()}
  window.repLoad=load;window.repRows=()=>rows;load()}
 
 /* bas: nota bulma */
