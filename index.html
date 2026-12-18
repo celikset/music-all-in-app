@@ -353,12 +353,13 @@ body.kid #topnav,body.kid #subnav{display:none!important}
 <div class="kidH"><h1>🤘 Rock Yıldızı</h1></div><div class="kidBoard"><span>YILDIZ <b id="kidTot">⭐ 0</b></span><span id="kidLig">🎤 Garaj</span></div>
 <div class="row kidTabs" role="tablist" style="margin:6px 0"><button type="button" class="ghost" data-kt="prova" role="tab" aria-selected="true" aria-pressed="true">🎸 Prova odası</button><button type="button" class="ghost" data-kt="konser" role="tab" aria-selected="false" aria-pressed="false">🎤 Konser sahnesi</button></div>
 <div class="kK kidKon"><h2 style="margin:6px 0">🎤 Konser sahnesi</h2><p style="font-size:17px;margin:0">Açtığın ritimler sırayla gelir, sen durmadan çalarsın. Süre bitince seyirci kaç yıldız verdiğini söyler!</p>
+<p style="font-size:17px;font-weight:700;margin:10px 0 4px">Konser listesi</p><div id="kidKL" class="row" style="gap:8px"></div><p class="mut" id="kidKLm" style="font-size:14px;margin:4px 0 0"></p>
 <div class="row" style="align-items:center;margin-top:10px"><select id="kidSesD" aria-label="Konser süresi" style="font-size:20px;min-height:60px;width:auto"><option value="3">3 dakika</option><option value="5" selected>5 dakika</option><option value="10">10 dakika</option></select><button type="button" class="pri" id="kidSes" style="min-height:64px;font-size:24px;padding:0 30px">🎤 Konseri başlat</button></div></div>
 <p class="mut kP" style="font-size:17px;margin:0">Bir ritim seç, notalar çizgiye gelince vur! Davulunu bilgisayara bağladıysan onunla, yoksa aşağıdaki düğmelerle çal.</p>
 <div class="kP"><p id="kidLv" style="font-size:18px;font-weight:700;margin:6px 0"></p><div class="kidCards" id="kidList"></div></div>
 <div class="row" style="align-items:center;margin-top:12px"><select id="kidSec" class="kP" hidden aria-label="Şarkının bölümü" style="font-size:18px;min-height:52px"></select><label style="font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center">Hız <input type="range" id="kidBpm" min="50" max="130" step="5" value="70" style="width:160px"> <b id="kidBpmV">70</b><span id="kidSpd" hidden></span></label>
  <button type="button" class="pri kP" id="kidGo" style="min-height:60px;font-size:22px;padding:0 28px">▶ Başla</button></div>
-<div class="row kP" style="align-items:center"><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidBg" checked> Şarkıyı arkada çal</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidDr"> Davulu da duy</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidKolay"> Basit: sadece kick ve trampet</label></div>
+<div class="row" style="align-items:center"><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidBg" checked> Şarkıyı arkada çal</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidDr"> Davulu da duy</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidKolay"> Basit: sadece kick ve trampet</label></div>
 
 <div class="row" id="kidGor" role="group" aria-label="Görünüm" style="margin-top:12px"><button type="button" class="ghost" data-g="serit" aria-pressed="true">🎼 Düşen notalar</button><button type="button" class="ghost" data-g="kit" aria-pressed="false">🥁 Davul görünümü</button></div><canvas id="kidCv" width="900" height="440" aria-label="Akan notalar"></canvas>
 <div class="kidPads"><button type="button" data-kp="Hi-hat" style="background:#7bdff2">Hi-hat</button><button type="button" data-kp="Zil" style="background:#ffd166">Zil</button><button type="button" data-kp="Trampet" style="background:#f7d6e0">Trampet</button><button type="button" data-kp="Kick" style="background:#b2f7ef">Kick</button><button type="button" data-kp="Tom 1" style="background:#f0abfc">Tom 1</button><button type="button" data-kp="Tom 2" style="background:#c4b5fd">Tom 2</button><button type="button" data-kp="Tom 3" style="background:#93c5fd">Tom 3</button><button type="button" data-kp="Ride" style="background:#fb923c">Ride</button></div>
@@ -903,7 +904,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   const ac0=lv.filter(r=>r['Durum']==='Tamamlandı').length;$('kidLv').textContent=lv.length?(ac0>=lv.length?'Stadyumu salladın, artık gerçek bir rock yıldızısın! 🤘':`Garajdan stadyuma: ${ac0}/${lv.length} sahne. 3 yıldız al, sonraki sahne açılsın!`):'';$('kidLig').textContent='🎤 '+sahne(Math.min(ac0,lv.length-1));
   $('kidList').innerHTML=it.map((x,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===sel}" ${x.lock?'disabled':''} class="${x.row&&x.row['Durum']==='Tamamlandı'?'done':''}">${x.row?`<span class="mac">${x.lock?'🔒':'🎤'} ${i+1}. SAHNE · ${esc(sahne(i))}</span>`:''}${esc(String(x.ad).replace(/^(Seviye \d+|Groove) · /,''))}<small>${esc(x.ip)}</small><span style="font-size:22px">${x.row&&x.row['Durum']==='Tamamlandı'?'🎸 ':''}${'⭐'.repeat(stars[x.ad]||0)}${'<span style="opacity:.25">⭐</span>'.repeat(3-(stars[x.ad]||0))}</span></button>`).join('')+
    `<button type="button" id="kidAdd">🎵 Şarkı ekle<small>Guitar Pro dosyasından</small></button>`;
-  $('kidList').querySelectorAll('[data-k]:not([disabled])').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;list();pick()});$('kidAdd').onclick=addSong;pick()}
+  klDraw();$('kidList').querySelectorAll('[data-k]:not([disabled])').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;list();pick()});$('kidAdd').onclick=addSong;pick()}
  function pick(){const x=items()[sel];chart=null;$('kidSec').hidden=true;$('kidSpd').textContent=x&&x.song?'%':'';
   if(x&&x.song)loadSong(x.song);else{const B=$('kidBpm');if(+B.max!==130){B.min=50;B.max=130;B.value=80}$('kidBpmV').textContent=B.value}}
  $('kidBpm').oninput=e=>{$('kidBpmV').textContent=e.target.value+((items()[sel]||{}).song?'%':'')};
@@ -920,7 +921,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
    const sec=t=>{let s=0,lt=0,bpm=tempos[0][1];for(const [tk,v] of tempos){if(tk>t)break;s+=(tk-lt)/960*60/bpm;lt=tk;bpm=v}return s+(t-lt)/960*60/bpm};
    const bars=gen.tickLookup.masterBars.map(m=>({i:m.masterBar.index,s:m.start,e:m.end,sec:m.masterBar.section&&m.masterBar.section.text}));
    const parts=[];bars.forEach((b,k)=>{if(b.sec&&!parts.some(p=>p.ad===b.sec&&p.k===k))parts.push({ad:b.sec,k})});
-   const opts=parts.length?parts.map((p,j)=>({ad:p.ad,s:bars[p.k].s,e:(parts[j+1]?bars[parts[j+1].k].s:bars[bars.length-1].e)})):[];
+   const opts=[{ad:'Şarkının tamamı',s:bars[0].s,e:bars[bars.length-1].e}].concat(parts.length?parts.map((p,j)=>({ad:p.ad,s:bars[p.k].s,e:(parts[j+1]?bars[parts[j+1].k].s:bars[bars.length-1].e)})):[]);
    for(let k=0;k<bars.length;k+=16)opts.push({ad:`${k+1}–${Math.min(bars.length,k+16)}. ölçü`,s:bars[k].s,e:bars[Math.min(bars.length,k+16)-1].e});
    const isBass=sc.tracks.map(t=>/bass|bas\b/i.test(t.name));bg.forEach(n=>n.bas=isBass[n.tr]);bg.sort((a,b)=>a.tick-b.tick);
    chart={song,ns,bg,sec,opts,bpm0:Math.round(tempos[0][1])};
@@ -1040,17 +1041,32 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   if(g.done){g.done(g.name,st,pct,yeni);return}
   if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.name,'Çalışıldı':'Evet','Süre (dk)':Math.max(1,Math.round((g.end-g.t0)/60)),'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
  document.querySelectorAll('#kidGor [data-g]').forEach(b=>b.onclick=()=>gSet(b.dataset.g));
+ function klDraw(){const secili=J(KEY()+'_kl',['__r']),opt=[{v:'__r',ad:'🥁 Açık ritimler'}].concat(songs.map(x=>({v:x.ad,ad:'🎵 '+x.ad})));
+  $('kidKL').innerHTML=opt.map(o=>`<label class="chk" style="font-size:17px;margin:0;background:#0b0614;border:2px solid #3b2a5c;border-radius:12px;padding:8px 12px"><input type="checkbox" data-kl="${esc(o.v)}" ${secili.includes(o.v)?'checked':''}> ${esc(o.ad)}</label>`).join('');
+  $('kidKLm').textContent=songs.length?'Seçtiğin şarkılar baştan sona sırayla çalınır. Ritimler seçiliyse süre dolana kadar ritimler de gelir.':'Şarkı eklemek için Prova odasında "Şarkı ekle"ye bas. Şimdilik açık ritimlerle konser verebilirsin.';
+  $('kidKL').querySelectorAll('[data-kl]').forEach(c=>c.onchange=()=>{SJ(KEY()+'_kl',[...$('kidKL').querySelectorAll('[data-kl]:checked')].map(x=>x.dataset.kl));$('kidSesD').disabled=!$('kidKL').querySelector('[data-kl="__r"]:checked')});
+  $('kidSesD').disabled=!secili.includes('__r')}
  const kTab=v=>{if(game)return;$('v-cocuk').classList.toggle('konser',v==='konser');document.querySelectorAll('.kidTabs [data-kt]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kt===v);b.setAttribute('aria-selected',b.dataset.kt===v)});$('kidRes').textContent='';
   if(v==='konser'){const x=items()[sel];if(!x||x.song||x.lock){const k=sonBitti()+1;sel=Math.max(0,Math.min(k,lv.length-1));list()}}};
  document.querySelectorAll('.kidTabs [data-kt]').forEach(b=>b.onclick=()=>kTab(b.dataset.kt));
  $('kidGo').onclick=()=>{try{ac().resume()}catch(e){}gmLoad().then(()=>start())};
  /* seans: seçili süre boyunca ritimler sırayla, sonunda toplam yıldız */
- $('kidSes').onclick=()=>{if(game)return;try{ac().resume()}catch(e){}gmLoad();const dk=+$('kidSesD').value||5,bitis=performance.now()+dk*60000,sonuc=[],bas=performance.now();let k=0;
-  const ac1=items().map((x,i)=>i).filter(i=>i<lv.length&&!items()[i].lock),cur=ac1[ac1.length-1],sira=[cur].concat(ac1.filter(i=>i!==cur).reverse());
-  const sonraki=()=>{if(performance.now()>=bitis){const top=sonuc.reduce((a,r)=>a+r[1],0);
+ $('kidSes').onclick=async()=>{if(game||window.__konser)return;try{ac().resume()}catch(e){}await gmLoad();window.__konser=1;
+  const secili=J(KEY()+'_kl',['__r']),sl=songs.filter(x=>secili.includes(x.ad)),ritim=secili.includes('__r');
+  if(!sl.length&&!ritim){$('kidRes').textContent='Konser listesinden en az bir şey seç.';window.__konser=0;return}
+  const dk=+$('kidSesD').value||5,sonuc=[],bas=performance.now();let k=0,bitis=0;
+  const bitir=()=>{window.__konser=0;const top=sonuc.reduce((a,r)=>a+r[1],0),dkk=Math.max(1,Math.round((performance.now()-bas)/60000));
      $('kidRes').innerHTML=`Konser bitti! ⭐ ${top} yıldız<br><span style="font-size:16px;font-weight:600">${sonuc.map(r=>esc(String(r[0]).replace(/^(Seviye \d+|Groove) · /,''))+' '+('⭐'.repeat(r[1])||'·')).join(' · ')}</span>`;if(top)gol('KONSER BİTTİ! ⭐ '+top,top>=sonuc.length*2?3:1);
-     if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+dk+' dk seans','Çalışıldı':'Evet','Süre (dk)':Math.round((performance.now()-bas)/60000)||1,'Not':`${top} yıldız · ${sonuc.length} ritim`});return}
-   const it2=items(),sira2=it2.map((x,i)=>i).filter(i=>i<lv.length&&!x.lock),cur2=sira2[sira2.length-1];sel=k%2===0?cur2:sira[k%sira.length];k++;list();setTimeout(()=>start((ad,st,pct,yeni)=>{sonuc.push([ad,st]);$('kidRes').textContent=`${String(ad).replace(/^(Seviye \d+|Groove) · /,'')}: ${'⭐'.repeat(st)||'tekrar dene'}${yeni?' 🔓 Yeni sahne!':''} · sıradaki şarkı geliyor…`;setTimeout(sonraki,2500)}),300)};
+     if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Konser · '+sonuc.map(r=>String(r[0]).replace(/^(Seviye \d+|Groove) · /,'')).join(', '),'Çalışıldı':'Evet','Süre (dk)':dkk,'Not':`${top} yıldız · ${sonuc.length} parça`})};
+  for(const so of sl){sel=lv.length+songs.indexOf(so);list();$('kidRes').textContent=`Sıradaki şarkı: ${so.ad}`;
+   for(let w=0;w<150&&!(chart&&chart.song===so);w++)await new Promise(r=>setTimeout(r,100));if(!(chart&&chart.song===so))continue;
+   $('kidSec').value='0';await new Promise(r=>setTimeout(r,1500));
+   await new Promise(r=>start((ad,st)=>{sonuc.push([ad,st]);$('kidRes').textContent=`${ad}: ${'⭐'.repeat(st)||'tekrar dene'}`;setTimeout(r,2500)}))}
+  if(!ritim)return bitir();
+  bitis=performance.now()+dk*60000;
+  const ac1=items().map((x,i)=>i).filter(i=>i<lv.length&&!items()[i].lock),cur=ac1[ac1.length-1],sira=[cur].concat(ac1.filter(i=>i!==cur).reverse());
+  const sonraki=()=>{if(performance.now()>=bitis)return bitir();
+   const it2=items(),sira2=it2.map((x,i)=>i).filter(i=>i<lv.length&&!it2[i].lock),cur2=sira2[sira2.length-1];sel=k%2===0?cur2:sira[k%sira.length];k++;list();setTimeout(()=>start((ad,st,pct,yeni)=>{sonuc.push([ad,st]);$('kidRes').textContent=`${String(ad).replace(/^(Seviye \d+|Groove) · /,'')}: ${'⭐'.repeat(st)||'tekrar dene'}${yeni?' 🔓 Yeni sahne!':''} · sıradaki şarkı geliyor…`;setTimeout(sonraki,2500)}),300)};
   sonraki()};
  document.querySelectorAll('[data-kp]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();drum(b.dataset.kp,0);hit(b.dataset.kp)}));
  try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const seen=new WeakSet(),hook=()=>{let n=0;a.inputs.forEach(i=>{n++;if(seen.has(i))return;seen.add(i);i.addEventListener('midimessage',ev=>{const [st,no,v]=ev.data;if((st&0xf0)===0x90&&v>0&&location.hash==='#cocuk'){const ln=PMAP(no);if(ln)hit(ln)}})});$('kidMidi').textContent=n?'🎹 Davul bağlı':'Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'};hook();a.onstatechange=hook}).catch(()=>{$('kidMidi').textContent='Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'})}catch(e){}
