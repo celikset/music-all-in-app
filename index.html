@@ -909,7 +909,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   klDraw();$('kidList').querySelectorAll('[data-k]:not([disabled])').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;list();pick()});pick()}
  function pick(){const x=items()[sel];chart=null;$('kidSec').hidden=true;$('kidSpd').textContent=x&&x.song?'%':'';
   if(x&&x.song)loadSong(x.song);else{const B=$('kidBpm');if(+B.max!==130){B.min=50;B.max=130;B.value=80}$('kidBpmV').textContent=B.value}}
- $('kidBpm').oninput=e=>{$('kidBpmV').textContent=e.target.value+((items()[sel]||{}).song?'%':'')};
+ $('kidBpm').oninput=e=>{$('kidBpmV').textContent=e.target.value+((items()[sel]||{}).song?'%':'');hizDegis()};
  /* Guitar Pro'dan davul izi */
  function at(){if(window.alphaTab)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/alphaTab.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  function bytes(song){return new Promise((ok,no)=>{if(song.yerel){const b=J(KEY()+'_f_'+song.ad,null);return b?ok(Uint8Array.from(atob(b),c=>c.charCodeAt(0))):no(new Error('Dosya bu cihazda yok'))}
@@ -949,11 +949,17 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
    beats=[];for(let k=0;k<4;k++)beats.push({t:t0+k*spb,acc:1});for(let tk=o.s;tk<o.e;tk+=960)beats.push({t:t0+lead+(chart.sec(tk)-s0)/f,acc:((tk-o.s)/960)%4===0?2:0});end=t0+lead+(s1-s0)/f+0.4}
   else{const p=x.p,bpm=+$('kidBpm').value;spb=60/bpm;const bars=4;ns=[];for(let b=0;b<bars;b++)Object.entries(p.l).forEach(([ln,str])=>[...str].forEach((ch,i)=>{if(ch==='x')ns.push({ln,t:t0+(4+b*4+i/p.bol)*spb,res:null})}));
    beats=[];for(let k=0;k<(bars+1)*4;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});end=t0+(bars+1)*4*spb+0.4}
-  ns.sort((a,b)=>a.t-b.t);game={name,c,t0,spb,ns,end,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:bgq,bi:0,di:0,dr:$('kidDr').checked,done};
+  ns.sort((a,b)=>a.t-b.t);game={sarki:x.song?chart.bpm0:0,name,c,t0,spb,ns,end,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:bgq,bi:0,di:0,dr:$('kidDr').checked,done};
   game.beats=beats;game.cin=t0;game.clk=[];klik(game,beats);
 
   $('kidRes').textContent='Bagetleri kaldır: 1, 2, 3, 4!';kBtn();requestAnimationFrame(draw)}
  function klik(g,bs){const c=g.c;bs.forEach(b=>{const o=c.createOscillator(),gn=c.createGain();g.clk.push(o);o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;gn.gain.setValueAtTime(b.acc===1?.5:.25,b.t);gn.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(gn).connect(c.destination);o.start(b.t);o.stop(b.t+.06)})}
+ /* çalarken hız değişirse kalan her şey o andan itibaren yeni hıza göre yeniden zamanlanır */
+ function hizDegis(){const g=game;if(!g)return;const v=+$('kidBpm').value;if(!v)return;const yeni=g.sarki?60/g.sarki/(v/100):60/v;if(Math.abs(yeni-g.spb)<1e-4)return;
+  const r=yeni/g.spb,c=g.c,now=g.paused||c.currentTime,m=t=>t>now?now+(t-now)*r:t;
+  g.ns.forEach(n=>{n.t=m(n.t)});g.bg.forEach(n=>{if(n.t>now){n.t=m(n.t);if(n.dur)n.dur*=r}});g.end=m(g.end);g.cin=g.cin+4*g.spb>now?now-(now-g.cin)*r:g.cin;
+  g.beats=(g.beats||[]).map(b=>({t:m(b.t),acc:b.acc}));g.spb=yeni;
+  if(!g.paused){(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});g.clk=[];klik(g,g.beats.filter(b=>b.t>c.currentTime+.01))}}
  function duraklat(){const g=game;if(!g||g.paused)return;g.paused=g.c.currentTime;(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});g.clk=[];$('kidRes').textContent='Durdu. Devam edince 4 sayıp kaldığın yerden başlar.';kBtn()}
  function devam(){const g=game;if(!g||!g.paused)return;const c=g.c,now=c.currentTime+.3,p=g.paused,sh=now+4*g.spb-p;
   g.ns.forEach(n=>{n.t+=sh});g.bg.forEach(n=>{n.t+=sh});g.end+=sh;g.beats=g.beats.filter(b=>b.t>=p).map(b=>({t:b.t+sh,acc:b.acc}));
