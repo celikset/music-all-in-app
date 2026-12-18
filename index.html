@@ -582,7 +582,12 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <div class="rbar"><input id="rQ" type="search" placeholder="Şarkı veya sanatçı ara"></div>
 <div class="rbar" id="rF"></div>
 <div class="rl" id="rL"></div>
-<details class="les"><summary>Şarkı ekle</summary>
+<details class="les" id="rPick"><summary>Hazır listeden ekle</summary>
+<p class="mut" style="font-size:14px">Diğer kullanıcıların repertuvarındaki şarkılar ve Drive'daki Guitar Pro dosyaların. Listende olanlar gösterilmez.</p>
+<input type="search" id="rPQ" placeholder="Şarkı ya da sanatçı ara…" aria-label="Hazır listede ara">
+<div class="rl" id="rPL" style="margin-top:8px"></div>
+</details>
+<details class="les"><summary>Yeni şarkı ekle</summary>
 <form class="frm" id="rAdd">
 <label>Şarkı<input name="Şarkı" required></label><label>Sanatçı<input name="Sanatçı"></label>
 <label>Kadro<select name="Kadro"><option>Gitar</option><option>Davul</option><option>Duo</option><option>D&amp;B</option><option>Band</option><option>Bas</option><option>Klavye</option></select></label>
@@ -869,7 +874,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   rows.forEach(r=>{const v=String(r['Tab linkleri']||'').trim();if(!v||!v.split(/\n+/).every(l=>auto.test(l.trim())))return;r['Tab linkleri']='';n++;
    GS.withSuccessHandler(()=>{if(++done===n){try{localStorage.setItem('mo_clean_links','1')}catch(e){}}}).guncelle('Repertuvar',user,{'Şarkı':r['Şarkı']},{'Tab linkleri':''},false)});
   if(!n){try{localStorage.setItem('mo_clean_links','1')}catch(e){}}}
- function load(){if(!user){rows=[];render();return}
+ function load(){if(typeof pool!=='undefined'){pool=null;if($('rPick').open)setTimeout(poolLoad,0)}if(!user){rows=[];render();return}
   if(GS){$('rL').innerHTML='<p class="mut">Yükleniyor…</p>';GS.withSuccessHandler(r=>{rows=r||[];render();migLinks()}).withFailureHandler(()=>{$('rL').innerHTML='<p class="mut">Repertuvar alınamadı.</p>'}).oku('Repertuvar',user)}
   else{rows=user==='ŞEÇ'?fromSeed():[];render()}}
  function render(){const q=$('rQ').value.trim().toLocaleLowerCase('tr');
@@ -891,6 +896,22 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  $('rAdd').addEventListener('submit',e=>{e.preventDefault();const f=e.target,row={};new FormData(f).forEach((v,k)=>row[k]=v);row['Durum']='Çalışılacak';
   rows.push(row);render();f.querySelector('.fmsg').textContent=GS?'Kaydediliyor…':'Önizleme: kayıt tutulmuyor';
   save('Repertuvar',row,ok=>{f.querySelector('.fmsg').textContent=ok?'Eklendi ✓':'Kayıt yalnızca uygulama linkinde çalışır';if(ok)f.reset()})});
+
+ /* hazır listeden ekleme: diğer kullanıcıların şarkıları + Drive'daki .gp dosyaları */
+ let pool=null;
+ function poolLoad(){if(!GS){pool=[];poolDraw();return}$('rPL').innerHTML='<p class="mut">Yükleniyor…</p>';
+  Promise.all([new Promise(ok=>GS.withSuccessHandler(r=>ok(r||[])).withFailureHandler(()=>ok([])).oku('Repertuvar',null)),gpFiles()]).then(([all,files])=>{
+   const m=new Map();all.filter(r=>r['Kullanıcı']!==user&&r['Şarkı']).forEach(r=>{const k=normT(r['Şarkı']);if(!m.has(k))m.set(k,{s:r['Şarkı'],a:r['Sanatçı']||'',kd:r['Kadro']||'',ton:r['Ton']||'',tp:r['Tempo (BPM)']||'',gz:r['Gitar zorluk']||'',dz:r['Davul zorluk']||'',src:(r['Kullanıcı']||'')+' listesinde'})});
+   files.forEach(f=>{if(/aerobics|riff book/i.test(f.ad))return;const base=f.ad.replace(/\.\w+$/,'').replace(/\s*\([^)]*\)\s*$/,''),p=base.split(/\s+-\s+/),song=(p.length>1?p.slice(1).join(' - '):base).trim(),art=p.length>1?p[0].trim():'';
+    const k=normT(song);if(k&&!m.has(k))m.set(k,{s:song,a:art,kd:/\(band\)/i.test(f.ad)?'Band':'',ton:'',tp:'',gz:'',dz:'',src:'Drive\'da .gp dosyası'})});
+   pool=[...m.values()].sort((x,y)=>x.s.localeCompare(y.s,'tr'));poolDraw()})}
+ function poolDraw(){if(!pool)return;const mine=new Set(rows.map(r=>normT(r['Şarkı']))),q=normT($('rPQ').value);
+  const li=pool.filter(p=>!mine.has(normT(p.s))&&(!q||normT(p.s+' '+p.a).includes(q)));
+  $('rPL').innerHTML=li.length?li.map((p,i)=>`<div class="rs"><b>${esc(p.s)}</b><button type="button" class="pri" data-pi="${pool.indexOf(p)}" aria-label="${esc(p.s)} şarkısını listeme ekle">+ Ekle</button><small>${esc([p.a,p.kd,p.src].filter(Boolean).join(' · '))}</small></div>`).join(''):`<p class="mut">${pool.length?'Eklenecek yeni şarkı yok.':'Hazır liste boş.'}</p>`;
+  $('rPL').querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const p=pool[+b.dataset.pi],row={'Şarkı':p.s,'Sanatçı':p.a,'Kadro':p.kd||'Gitar','Ton':p.ton,'Tempo (BPM)':p.tp,'Gitar zorluk':p.gz,'Davul zorluk':p.dz,'Durum':'Çalışılacak'};
+   rows.push(Object.assign({'Kullanıcı':user},row));render();poolDraw();save('Repertuvar',row)})}
+ $('rPQ').oninput=poolDraw;
+ $('rPick').addEventListener('toggle',()=>{if($('rPick').open&&!pool)poolLoad()});
  window.repLoad=load;window.repRows=()=>rows;load()}
 
 /* bas: nota bulma */
