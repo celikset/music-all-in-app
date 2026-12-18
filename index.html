@@ -302,6 +302,13 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </section>
 <section class="view" id="v-egz-gitar">
 <h1>Gitar egzersizleri</h1>
+<div class="card" id="gaX" style="margin-top:12px">
+ <div class="pn"><span class="gxT" style="font-weight:600">Egzersiz</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
+ <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"></div>
+ <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
+ <div class="row" style="margin-top:8px"><button type="button" class="pri gxP">▶ Çal</button><button type="button" class="ghost gxL" aria-pressed="true">🔁 Döngü açık</button><button type="button" class="ghost gxM" aria-pressed="false">Metronom sesi kapalı</button><button type="button" class="ghost gxB">Kitap sayfası</button><a class="ghost gxY" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">YouTube videosu ↗</a></div>
+ <p class="mut gxI" style="font-size:13px;white-space:pre-line;margin:8px 0 0"></p>
+</div>
 <style>
 .aero{background:var(--wood);color:var(--bone);border-radius:18px;padding:16px;margin-top:14px}
 .aero h3{margin:0;font-size:19px}.aero .mut{color:#a7afbd}
@@ -315,13 +322,6 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 .aero select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone);width:100%}
 .aero .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-top:8px}
 </style><div class="aero" id="aeroG"></div>
-<div class="card" id="gaX" style="margin-top:12px">
- <div class="pn"><span class="gxT" style="font-weight:600">Egzersiz</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
- <div class="row" style="margin-top:8px"><button type="button" class="pri gxP">▶ Çal</button><button type="button" class="ghost gxL" aria-pressed="true">🔁 Döngü açık</button><button type="button" class="ghost gxM" aria-pressed="false">Metronom sesi kapalı</button><button type="button" class="ghost gxB">Kitap sayfası</button></div>
- <p class="mut gxI" style="font-size:13px;white-space:pre-line;margin:8px 0 0"></p>
- <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;overflow:hidden"></div>
- <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
-</div>
 <div class="aview" id="aVG" hidden></div>
 
 </section>
@@ -1054,7 +1054,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  async function gaInit(){if(ga||gaLoading)return;gaLoading=true;gxErr('Egzersiz dosyası yükleniyor…');
   try{await atLib()}catch(e){gxErr('Tab görüntüleyici yüklenemedi.');gaLoading=false;return}
   ga=new alphaTab.AlphaTabApi(gx('gxA'),{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
-   display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
+   display:{staveProfile:'Tab',layoutMode:'horizontal',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollElement:document.querySelector('#gaX .gxA'),scrollMode:alphaTab.ScrollMode.Smooth,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
   try{ga.settings.notation.elements.set(alphaTab.NotationElement.EffectText,false);ga.settings.notation.elements.set(alphaTab.NotationElement.EffectMarker,false);ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreTitle,false);
    ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreArtist,false);ga.updateSettings()}catch(e){}
   ga.scoreLoaded.on(sc=>{gaEx=gaIndex(sc);gaLoading=false;gxErr('');gaShow()});
@@ -1065,7 +1065,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    .withFailureHandler(e=>{gxErr('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));gaLoading=false}).gpDosya(GA_GP)}
  function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const t=+document.querySelector('.aT[data-k="G"]').value;
   ga.playbackSpeed=t?Math.max(.25,Math.min(2,t/e.bpm)):1;gx('gxS').textContent=`orijinal ${e.bpm} BPM${t?` · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`:''}`}
- function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
+ function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;gx('gxY').href=`https://www.youtube.com/watch?list=PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW&index=${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
   if(!e){gxErr('Bu egzersiz dosyada bulunamadı.');return}gxErr('');if(gaPlaying)ga.stop();
   gx('gxI').textContent=e.text.split('\n').filter(l=>!/^Exercise:/.test(l)).join('\n');
   ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.updateSettings();ga.render();
