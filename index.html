@@ -315,8 +315,14 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 .aero select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone);width:100%}
 .aero .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-top:8px}
 </style><div class="aero" id="aeroG"></div>
-<div class="card" id="ytG" style="margin-top:12px"><div class="pn"><button type="button" class="yv" data-d="-1">◀ Video</button><span class="yl">Egzersiz videosu</span><button type="button" class="yv" data-d="1">Video ▶</button></div><div class="yb" style="position:relative;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000"><div id="ytP" style="position:absolute;inset:0"></div></div><p class="mut" style="font-size:13px;margin:6px 0 0">Video seçtiğin egzersizle eşleşmiyorsa ◀ ▶ ile kaydır; uygulama bu ayarı hatırlar.</p></div>
-<div class="aview" id="aVG"></div>
+<div class="card" id="gaX" style="margin-top:12px">
+ <div class="pn"><span class="gxT" style="font-weight:600">Egzersiz</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
+ <div class="row" style="margin-top:8px"><button type="button" class="pri gxP">▶ Çal</button><button type="button" class="ghost gxL" aria-pressed="true">🔁 Döngü açık</button><button type="button" class="ghost gxM" aria-pressed="false">Metronom sesi kapalı</button><button type="button" class="ghost gxB">Kitap sayfası</button></div>
+ <p class="mut gxI" style="font-size:13px;white-space:pre-line;margin:8px 0 0"></p>
+ <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;overflow:hidden"></div>
+ <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
+</div>
+<div class="aview" id="aVG" hidden></div>
 
 </section>
 <section class="view" id="v-egz-bas">
@@ -1033,16 +1039,43 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   document.querySelectorAll('.aD').forEach(x=>x.onclick=()=>doneEx(x.dataset.k));
   document.querySelectorAll('.aW,.aG').forEach(x=>x.onchange=()=>{const w=+document.querySelector('.aW').value,d=+document.querySelector('.aG').value;cur.G=(w-1)*7+d;draw()});
   document.querySelectorAll('.aWo').forEach(x=>x.onchange=()=>{cur.B=+x.value;draw()});
-  Object.keys(BOOKS).forEach(k=>{if(shown[k]!==cur[k]){shown[k]=cur[k];off[k]=0;pages(k);if(k==='G')vid()}})}
- /* Guitar Aerobics videoları (YouTube oynatma listesi, egzersiz sırasına göre) */
- const YT_LIST='PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW';let yt=null,ytReady=null;
- let vOff=+(localStorage.getItem('mo_vofG')||0)||0;
- function ytApi(){if(ytReady)return ytReady;ytReady=new Promise(ok=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)});return ytReady}
- async function vid(){const i=Math.max(0,cur.G-1+vOff),lb=document.querySelector('#ytG .yl');if(lb)lb.textContent=`Egzersiz #${cur.G} videosu${vOff?` (kaydırma ${vOff>0?'+':''}${vOff})`:''}`;
-  await ytApi();
-  if(!yt){yt=new YT.Player('ytP',{width:'100%',height:'100%',playerVars:{listType:'playlist',list:YT_LIST,index:i,rel:0,playsinline:1},events:{onReady:()=>yt.cuePlaylist({listType:'playlist',list:YT_LIST,index:i})}});return}
-  if(yt.cuePlaylist)yt.cuePlaylist({listType:'playlist',list:YT_LIST,index:i})}
- document.querySelectorAll('#ytG .yv').forEach(x=>x.onclick=()=>{vOff+=+x.dataset.d;try{localStorage.setItem('mo_vofG',vOff)}catch(e){}vid()});
+  Object.keys(BOOKS).forEach(k=>{if(shown[k]!==cur[k]){shown[k]=cur[k];off[k]=0;if(k==='G'){if(!$('aVG').hidden)pages(k);gaShow()}else pages(k)}})}
+ /* Guitar Aerobics egzersizleri: kullanıcının Guitar Pro dosyasından (Drive'da özel), yalnızca seçilen egzersiz */
+ const GA_GP='1tRRcbL9s0c04CHaVx7FgLESjiX9zH9Fc',ATV='1.8.4',ATB=`https://cdn.jsdelivr.net/npm/@coderline/alphatab@${ATV}/dist/`;
+ let ga=null,gaEx=null,gaLoading=false,gaPlaying=false,gaLoop=true,gaMet=false;
+ const gx=c=>document.querySelector('#gaX .'+c),gxErr=t=>{gx('gxE').textContent=t||''};
+ function atLib(){if(window.alphaTab)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src=ATB+'alphaTab.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ function gaIndex(score){const t=score.tracks[0],out=[];
+  t.staves[0].bars.forEach((bar,bi)=>{const bt=bar.voices[0]&&bar.voices[0].beats[0],tx=bt&&bt.text||'',m=/Exercise:\s*#(\d+)/.exec(tx);
+   if(m)out[+m[1]]={bar:bi,text:tx}});
+  out.forEach((e,n)=>{if(!e)return;let nx=score.masterBars.length;for(let k=n+1;k<out.length;k++)if(out[k]){nx=out[k].bar;break}e.end=nx-1;
+   const mb=score.masterBars[e.bar],ta=(mb.tempoAutomations&&mb.tempoAutomations[0])||mb.tempoAutomation;e.bpm=ta?Math.round(ta.value):120});
+  return out}
+ async function gaInit(){if(ga||gaLoading)return;gaLoading=true;gxErr('Egzersiz dosyası yükleniyor…');
+  try{await atLib()}catch(e){gxErr('Tab görüntüleyici yüklenemedi.');gaLoading=false;return}
+  ga=new alphaTab.AlphaTabApi(gx('gxA'),{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
+   display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
+  try{ga.settings.notation.elements.set(alphaTab.NotationElement.EffectText,false);ga.settings.notation.elements.set(alphaTab.NotationElement.EffectMarker,false);ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreTitle,false);
+   ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreArtist,false);ga.updateSettings()}catch(e){}
+  ga.scoreLoaded.on(sc=>{gaEx=gaIndex(sc);gaLoading=false;gxErr('');gaShow()});
+  ga.playerStateChanged.on(e=>{gaPlaying=e.state===1;gx('gxP').textContent=gaPlaying?'⏹ Durdur':'▶ Çal'});
+  ga.error.on(()=>gxErr('Egzersiz dosyası açılamadı.'));
+  if(!GS){gxErr('Egzersizler, tabloya bağlıyken burada görünür.');gaLoading=false;return}
+  GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ga.load(u)})
+   .withFailureHandler(e=>{gxErr('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));gaLoading=false}).gpDosya(GA_GP)}
+ function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const t=+document.querySelector('.aT[data-k="G"]').value;
+  ga.playbackSpeed=t?Math.max(.25,Math.min(2,t/e.bpm)):1;gx('gxS').textContent=`orijinal ${e.bpm} BPM${t?` · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`:''}`}
+ function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
+  if(!e){gxErr('Bu egzersiz dosyada bulunamadı.');return}gxErr('');if(gaPlaying)ga.stop();
+  gx('gxI').textContent=e.text.split('\n').filter(l=>!/^Exercise:/.test(l)).join('\n');
+  ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.updateSettings();ga.render();
+  const sc=ga.score,a=sc.masterBars[e.bar],z=sc.masterBars[e.end];ga.playbackRange={startTick:a.start,endTick:z.start+z.calculateDuration()};
+  ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;gaSpeed()}
+ gx('gxP').onclick=()=>{if(!ga||!gaEx)return gaInit();gaSpeed();try{ac().resume()}catch(e){}ga.playPause()};
+ gx('gxL').onclick=()=>{gaLoop=!gaLoop;gx('gxL').textContent=gaLoop?'🔁 Döngü açık':'Döngü kapalı';if(ga)ga.isLooping=gaLoop};
+ gx('gxM').onclick=()=>{gaMet=!gaMet;gx('gxM').textContent=gaMet?'Metronom sesi açık':'Metronom sesi kapalı';if(ga)ga.metronomeVolume=gaMet?1:0};
+ gx('gxB').onclick=()=>{const v=$('aVG');v.hidden=!v.hidden;gx('gxB').textContent=v.hidden?'Kitap sayfası':'Kitap sayfasını gizle';if(!v.hidden)pages('G')};
+ document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.aT[data-k="G"]'))gaSpeed()});
  /* kitap sayfası görüntüsü (Drive'daki özel parçalardan, pdf.js ile) */
  const shown={},off={G:0,B:0},parts={};let pdfLib=null;
  function pdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLib)return pdfLib;
