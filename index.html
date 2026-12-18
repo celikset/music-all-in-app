@@ -343,7 +343,10 @@ body.kid #topnav,body.kid #subnav{display:none!important}
 .kidCards button[aria-pressed=true]{border-color:#ffb703;background:#3a2f12}
 .kidCards small{font-size:14px;font-weight:600;color:var(--mut)}
 #kidCv{width:100%;height:auto;background:#10131a;border-radius:18px;display:block;margin-top:12px;touch-action:none}
-.kidPads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:10px}#kidDlg[hidden],#kidSec[hidden]{display:none!important}
+.kidPads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:10px}#kidDlg[hidden],#kidSec[hidden],#kidFsGo[hidden]{display:none!important}
+#kidStage:fullscreen,#kidStage:-webkit-full-screen{background:radial-gradient(ellipse at 50% -10%,#5b21b6 0,#1a0b2e 55%,#07030d 100%);padding:12px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden;color:#fff}
+#kidStage:fullscreen #kidCv,#kidStage:-webkit-full-screen #kidCv{height:calc(100vh - 230px);width:auto;max-width:100%;margin:0 auto}
+#kidStage:fullscreen #kidRes,#kidStage:-webkit-full-screen #kidRes{margin:2px 0}
 #kidZor button[aria-pressed=true]{background:#22d3ee;color:#0b0614;border-color:#22d3ee}#kidStop:not([disabled]){border-color:#ff3cac;color:#fff}
 #v-cocuk.konser .kP,#v-cocuk:not(.konser) .kK{display:none!important}
 .kidKon{background:#140a24;border:3px solid #ff3cac;border-radius:20px;padding:14px 16px;margin:8px 0;box-shadow:0 0 24px #ff3cac55}
@@ -364,10 +367,10 @@ body.kid #topnav,body.kid #subnav{display:none!important}
 
 <div class="row" style="align-items:center;margin-top:12px"><span style="font-size:18px;font-weight:700">Zorluk</span><div class="row" id="kidZor" role="group" aria-label="Zorluk" style="margin:0;flex:1 1 auto"><button type="button" class="ghost" data-z="kolay">🙂 Kolay</button><button type="button" class="ghost" data-z="orta">😎 Orta</button><button type="button" class="ghost" data-z="zor">🔥 Zor</button></div></div><p class="mut" id="kidZorM" style="font-size:14px;margin:2px 0 0"></p>
 <div class="row" style="align-items:center;margin-top:8px"><span style="font-size:16px;font-weight:700">Gecikme ayarı</span><button type="button" class="ghost" id="kidLatM" aria-label="Gecikmeyi 10 ms azalt" style="min-height:40px;padding:0 12px">−</button><b id="kidLatV" style="min-width:64px;text-align:center">0 ms</b><button type="button" class="ghost" id="kidLatP" aria-label="Gecikmeyi 10 ms artır" style="min-height:40px;padding:0 12px">+</button><button type="button" class="ghost" id="kidLatO" style="min-height:40px">🎯 Ölç</button></div>
-<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="kidStop" disabled style="min-height:54px;font-size:19px">⏸ Durdur</button><button type="button" class="ghost" id="kidEnd" disabled style="min-height:54px;font-size:19px">⏹ Bitir</button><button type="button" class="ghost" id="kidBack" disabled style="min-height:54px;font-size:19px">⏮ Başa dön</button></div>
+<div id="kidStage"><div class="row" style="margin-top:10px"><button type="button" class="pri" id="kidFsGo" hidden style="min-height:54px;font-size:19px">▶ Başla</button><button type="button" class="ghost" id="kidStop" disabled style="min-height:54px;font-size:19px">⏸ Durdur</button><button type="button" class="ghost" id="kidEnd" disabled style="min-height:54px;font-size:19px">⏹ Bitir</button><button type="button" class="ghost" id="kidBack" disabled style="min-height:54px;font-size:19px">⏮ Başa dön</button><button type="button" class="ghost" id="kidFs" style="min-height:54px;font-size:19px">⛶ Tam ekran</button></div>
 <div class="row" id="kidGor" role="group" aria-label="Görünüm" style="margin-top:12px"><button type="button" class="ghost" data-g="serit" aria-pressed="true">🎼 Düşen notalar</button><button type="button" class="ghost" data-g="kit" aria-pressed="false">🥁 Davul görünümü</button></div><canvas id="kidCv" width="900" height="440" aria-label="Akan notalar"></canvas>
 <div class="kidPads"><button type="button" data-kp="Hi-hat" style="background:#7bdff2">Hi-hat</button><button type="button" data-kp="Zil" style="background:#ffd166">Zil</button><button type="button" data-kp="Trampet" style="background:#f7d6e0">Trampet</button><button type="button" data-kp="Kick" style="background:#b2f7ef">Kick</button><button type="button" data-kp="Tom 1" style="background:#f0abfc">Tom 1</button><button type="button" data-kp="Tom 2" style="background:#c4b5fd">Tom 2</button><button type="button" data-kp="Tom 3" style="background:#93c5fd">Tom 3</button><button type="button" data-kp="Ride" style="background:#fb923c">Ride</button></div>
-<p id="kidRes" aria-live="polite"></p>
+<p id="kidRes" aria-live="polite"></p></div>
 <p class="mut" id="kidMidi" style="font-size:14px"></p>
 <div id="kidDlg" hidden style="position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;padding:16px"><div class="pad" style="width:min(560px,100%);max-height:85vh;overflow:auto">
  <h3 style="margin-top:0">🎵 Şarkı ekle</h3><p class="mut" style="font-size:14px">Davul izi olan bir Guitar Pro dosyası seç.</p>
@@ -1075,6 +1078,10 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   if(g.done){g.done(g.name,st,pct,yeni);return}
   if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.name,'Çalışıldı':'Evet','Süre (dk)':Math.max(1,Math.round((g.end-g.t0)/60)),'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
  $('kidLatM').onclick=()=>latSet(kLatU()-10);$('kidLatP').onclick=()=>latSet(kLatU()+10);$('kidLatO').onclick=latOlc;latDraw();
+ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsUpd=()=>{const on=!!fsEl();$('kidFs').textContent=on?'✕ Tam ekrandan çık':'⛶ Tam ekran';$('kidFsGo').hidden=!on};
+ $('kidFs').onclick=()=>{const st=$('kidStage');try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=st.requestFullscreen||st.webkitRequestFullscreen;if(r)r.call(st);else $('kidRes').textContent='Bu cihaz tam ekranı desteklemiyor.'}}catch(e){}};
+ document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
+ $('kidFsGo').onclick=()=>{if(game)return;($('v-cocuk').classList.contains('konser')?$('kidSes'):$('kidGo')).click()};
  document.querySelectorAll('#kidZor [data-z]').forEach(b=>b.onclick=()=>{SJ(KEY()+'_z',b.dataset.z);zDraw()});
  document.querySelectorAll('#kidGor [data-g]').forEach(b=>b.onclick=()=>gSet(b.dataset.g));
  function klAdd(ad){const k=J(KEY()+'_kl',['__r']);if(!k.includes(ad))k.push(ad);SJ(KEY()+'_kl',k);klDraw()}
