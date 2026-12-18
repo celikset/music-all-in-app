@@ -309,13 +309,19 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 .aero .bar{height:8px;background:#2a2f3a;border-radius:9px;overflow:hidden;margin:8px 0}.aero .bar i{display:block;height:100%;background:var(--acc)}
 .aero input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone);width:100%}
 .aero a.pri{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;font-weight:700;min-height:44px}
+.aview{margin-top:10px}.aview canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fff;margin-top:8px}
+.aview .pn{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
+.aview .pn button{min-height:40px;padding:0 14px;background:var(--soft);color:var(--ink)}
+.aero select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone);width:100%}
 .aero .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-top:8px}
 </style><div class="aero" id="aeroG"></div>
+<div class="aview" id="aVG"></div>
 
 </section>
 <section class="view" id="v-egz-bas">
 <h1>Bas egzersizleri</h1>
 <div class="aero" id="aeroB"></div>
+<div class="aview" id="aVB"></div>
 
 </section>
 <section class="view" id="v-egz-davul">
@@ -1008,17 +1014,38 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   $(b.el).innerHTML=`<h3>${esc(b.name)} · günün çalışması</h3>
    <div class="big2">${b.unit} #${n}</div><div><b>${esc(i.tech)}</b> · <span class="mut">${esc(i.sub)} · kitapta sayfa ${i.page}${k==='G'?' (yaklaşık)':''}</span></div>
    <div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:13px">${ld}/${b.total} tamamlandı · ${done} kayıt${prev.length?' · bu egzersizdeki tempoların: '+esc(prev.join(', ')):''}</div>
-   <div class="row">${b.url?`<a class="pri" href="${esc(b.url)}" target="_blank" rel="noopener">📖 Kitabı aç (s. ${i.page})</a>`:`<span class="mut" style="font-size:14px">Kitap linki için PDF'i Drive'a "Bass Aerobics" adıyla yükle.</span>`}</div>
+   <div class="row">${k==='G'?`<label class="mut" style="font-size:13px;flex:1 1 120px">Hafta<select class="aW" data-k="G">${Array.from({length:52},(_,x)=>`<option value="${x+1}" ${Math.ceil(n/7)===x+1?'selected':''}>${x+1}. hafta</option>`).join('')}</select></label><label class="mut" style="font-size:13px;flex:1 1 120px">Gün<select class="aG" data-k="G">${['Pzt · Alternate picking','Sal · Tel atlama','Çar · Bend','Per · Arpej','Cum · Sweep','Cmt · Legato','Paz · Ritim'].map((d,x)=>`<option value="${x+1}" ${(n-1)%7===x?'selected':''}>${d}</option>`).join('')}</select></label>`:`<label class="mut" style="font-size:13px;flex:1 1 200px">Workout<select class="aWo" data-k="B">${Array.from({length:52},(_,x)=>`<option value="${x+1}" ${n===x+1?'selected':''}>Workout ${x+1} · ${esc(b.info(x+1).tech)}</option>`).join('')}</select></label>`}</div>
    <div class="row"><label style="flex:1 1 120px;font-size:13px" class="mut">Tempo (BPM)<input type="number" min="30" max="260" data-k="${k}" class="aT" value="${esc(localStorage.getItem('mo_aT_'+k)||'')}"></label><button class="ghost aC" data-k="${k}" style="align-self:end">${clk&&clk.k===k?'⏹ Metronom':'▶ Metronom'}</button></div>
    <div class="row"><button class="ghost aP" data-k="${k}">◀</button><button class="pri aD" data-k="${k}">Bitti ✓ sıradaki</button><button class="ghost aN" data-k="${k}">▶</button></div>
-   <p class="mut" style="font-size:13px;margin:8px 0 0">${esc(b.note)} Notalar kitapta; uygulama sırayı, sayfayı ve tempolarını tutar.</p>
+   <p class="mut" style="font-size:13px;margin:8px 0 0">${esc(b.note)} Seçtiğin egzersizin kitap sayfası kartın altında görünür; uygulama sırayı ve tempolarını tutar.</p>
    ${Object.keys(best).length?`<div class="tl">${Object.entries(best).map(([t,v])=>`<span>${esc(t)}</span><b>${v} BPM</b>`).join('')}</div>`:''}
    <p class="mut aM" style="font-size:13px;margin:6px 0 0"></p>`});
   document.querySelectorAll('.aT').forEach(x=>x.onchange=()=>{try{localStorage.setItem('mo_aT_'+x.dataset.k,x.value)}catch(e){}if(clk&&clk.k===x.dataset.k)met(x.dataset.k,true)});
   document.querySelectorAll('.aC').forEach(x=>x.onclick=()=>met(x.dataset.k,!(clk&&clk.k===x.dataset.k)));
   document.querySelectorAll('.aP').forEach(x=>x.onclick=()=>{const k=x.dataset.k;cur[k]=Math.max(1,cur[k]-1);draw()});
   document.querySelectorAll('.aN').forEach(x=>x.onclick=()=>{const k=x.dataset.k;cur[k]=Math.min(BOOKS[k].total,cur[k]+1);draw()});
-  document.querySelectorAll('.aD').forEach(x=>x.onclick=()=>doneEx(x.dataset.k))}
+  document.querySelectorAll('.aD').forEach(x=>x.onclick=()=>doneEx(x.dataset.k));
+  document.querySelectorAll('.aW,.aG').forEach(x=>x.onchange=()=>{const w=+document.querySelector('.aW').value,d=+document.querySelector('.aG').value;cur.G=(w-1)*7+d;draw()});
+  document.querySelectorAll('.aWo').forEach(x=>x.onchange=()=>{cur.B=+x.value;draw()});
+  Object.keys(BOOKS).forEach(k=>{if(shown[k]!==cur[k]){shown[k]=cur[k];off[k]=0;pages(k)}})}
+ /* kitap sayfası görüntüsü (Drive'daki özel parçalardan, pdf.js ile) */
+ const shown={},off={G:0,B:0},parts={};let pdfLib=null;
+ function pdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLib)return pdfLib;
+  pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+   s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{pdfLib=null;no()};document.head.appendChild(s)});return pdfLib}
+ function part(k,p){const hit=(parts[k]||[]).find(x=>p>=x.ilk&&p<=x.son);if(hit)return Promise.resolve(hit);
+  return new Promise((ok,no)=>GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+   pdfjs().then(L=>L.getDocument({data:u}).promise).then(doc=>{const x={ilk:r.ilk,son:r.son,doc};(parts[k]=parts[k]||[]).push(x);ok(x)}).catch(no)}).withFailureHandler(no).kitapParca(k,p))}
+ async function render(el,k,p){const c=document.createElement('canvas');el.appendChild(c);
+  try{const x=await part(k,p),pg=await x.doc.getPage(p-x.ilk+1),w=el.clientWidth||600,v0=pg.getViewport({scale:1}),sc=Math.min(3,(w*(devicePixelRatio||1))/v0.width),v=pg.getViewport({scale:sc});
+   c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+  catch(e){c.remove();el.insertAdjacentHTML('beforeend',`<p class="mut">Sayfa ${p} yüklenemedi${e&&e.message?': '+esc(e.message):''}.</p>`)}}
+ async function pages(k){const el=$(k==='G'?'aVG':'aVB'),b=BOOKS[k],base=b.info(cur[k]).page+off[k],list=k==='B'?[base,base+1]:[base];
+  el.innerHTML=`<div class="pn"><button type="button" data-pk="${k}" data-d="-1">◀ Sayfa</button><span>Kitap sayfası ${list.join('–')}${k==='G'&&!off[k]?' · egzersiz #'+cur[k]+' bu sayfada':''}</span><button type="button" data-pk="${k}" data-d="1">Sayfa ▶</button></div>`;
+  el.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{off[k]+=+x.dataset.d;pages(k)});
+  if(!GS){el.insertAdjacentHTML('beforeend','<p class="mut">Kitap sayfası, tabloya bağlıyken burada görünür.</p>');return}
+  try{await pdfjs()}catch(e){el.insertAdjacentHTML('beforeend','<p class="mut">Sayfa görüntüleyici yüklenemedi.</p>');return}
+  for(const p of list)await render(el,k,p)}
  function met(k,on){if(clk){clearInterval(clk.t);clk=null}if(on){const v=+document.querySelector(`.aT[data-k="${k}"]`).value||80;tick();clk={k,t:setInterval(tick,60000/Math.max(30,Math.min(260,v)))}}draw()}
  function doneEx(k){const b=BOOKS[k],n=cur[k],i=b.info(n),tempo=+document.querySelector(`.aT[data-k="${k}"]`).value||'';
   const row={'Kullanıcı':user,'Tarih':today(),'Kitap':b.name,'No':n,'Teknik':i.tech,'Tempo':tempo,'Sayfa':i.page};recs.push(row);
