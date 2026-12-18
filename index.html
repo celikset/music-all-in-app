@@ -804,6 +804,47 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamal
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)}
 addEventListener('hashchange',route);route();
+/* GM: küçük bir SoundFont (SF2) çalıcısı. Notaları uygulamanın kendi AudioContext'inde planlar, böylece oyunun saatiyle aynı anda çalar. */
+const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
+ function parse(ab){const dv=new DataView(ab),u8=new Uint8Array(ab),str=(o,n)=>{let s='';for(let i=0;i<n;i++){const c=u8[o+i];if(!c)break;s+=String.fromCharCode(c)}return s};
+  const ch={};let smpl=null;
+  (function walk(o,end){while(o+8<=end){const id=str(o,4),sz=dv.getUint32(o+4,true);
+    if(id==='RIFF'||id==='LIST')walk(o+12,o+8+sz);else if(id==='smpl')smpl={o:o+8,n:sz/2};else ch[id]={o:o+8,sz};o+=8+sz+(sz&1)}})(0,ab.byteLength);
+  const rec=(id,size,f)=>{const c=ch[id],out=[];for(let p=c.o;p+size<=c.o+c.sz;p+=size)out.push(f(p));return out};
+  const phdr=rec('phdr',38,p=>({name:str(p,20),preset:dv.getUint16(p+20,true),bank:dv.getUint16(p+22,true),bag:dv.getUint16(p+24,true)}));
+  const pbag=rec('pbag',4,p=>dv.getUint16(p,true)),ibag=rec('ibag',4,p=>dv.getUint16(p,true));
+  const gen=p=>({op:dv.getUint16(p,true),lo:u8[p+2],hi:u8[p+3],s:dv.getInt16(p+2,true),u:dv.getUint16(p+2,true)});
+  const pgen=rec('pgen',4,gen),igen=rec('igen',4,gen);
+  const inst=rec('inst',22,p=>({name:str(p,20),bag:dv.getUint16(p+20,true)}));
+  const shdr=rec('shdr',46,p=>({name:str(p,20),start:dv.getUint32(p+20,true),end:dv.getUint32(p+24,true),ls:dv.getUint32(p+28,true),le:dv.getUint32(p+32,true),rate:dv.getUint32(p+36,true),pitch:u8[p+40],corr:dv.getInt8(p+41)}));
+  const zones=(bags,gens,a,b,term)=>{const out=[];let glob=null;
+   for(let z=a;z<b;z++){const g={};for(let k=bags[z];k<bags[z+1];k++){const x=gens[k];g[x.op]=x}
+    if(g[term]===undefined){if(z===a)glob=g;continue}out.push(Object.assign({},glob||{},g))}return out};
+  const presets={};
+  for(let i=0;i<phdr.length-1;i++){const h=phdr[i];presets[h.bank+':'+h.preset]=zones(pbag,pgen,h.bag,phdr[i+1].bag,41).map(z=>({z,iz:zones(ibag,igen,inst[z[41].u].bag,inst[z[41].u+1].bag,53)}))}
+  return {presets,shdr,data:new Int16Array(ab,smpl.o,smpl.n)}}
+ function load(url){if(sf)return Promise.resolve();if(!loading)loading=fetch(url).then(r=>{if(!r.ok)throw new Error('soundfont');return r.arrayBuffer()}).then(ab=>{sf=parse(ab)});return loading}
+ const mst=new WeakMap(),master=c=>{let m=mst.get(c);if(!m){const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;const g=c.createGain();g.gain.value=.8;g.connect(cp).connect(c.destination);m=g;mst.set(c,m)}return m};
+ const inR=(g,k)=>!g||(k>=g.lo&&k<=g.hi);
+ function buf(c,i){let b=bufs.get(i);if(b)return b;const h=sf.shdr[i],n=Math.max(1,h.end-h.start);b=c.createBuffer(1,n,h.rate);const d=b.getChannelData(0);
+  for(let j=0;j<n;j++)d[j]=sf.data[h.start+j]/32768;bufs.set(i,b);return b}
+ const tc=v=>v===undefined?null:Math.pow(2,v/1200);
+ /* bank 128 = davul seti; dur saniye; dest isteğe bağlı çıkış */
+ function note(c,bank,prog,key,vel,when,dur,dest,vol){if(!sf)return;let P=sf.presets[bank+':'+prog]||sf.presets[(bank===128?'128:0':'0:'+prog)]||sf.presets[bank===128?'128:0':'0:0'];if(!P)return;
+  const out=dest||master(c);
+  P.forEach(({z,iz})=>{if(!inR(z[43],key)||!inR(z[44],vel))return;
+   iz.forEach(g=>{if(!inR(g[43],key)||!inR(g[44],vel))return;const si=g[53].u,h=sf.shdr[si];if(!h)return;
+    const root=g[58]!==undefined&&g[58].s>=0?g[58].s:h.pitch,cents=((g[51]?g[51].s:0)+(z[51]?z[51].s:0))*100+(g[52]?g[52].s:0)+(z[52]?z[52].s:0)+h.corr,
+     sc=g[56]!==undefined?g[56].s/100:1;
+    const s=c.createBufferSource();s.buffer=buf(c,si);s.playbackRate.value=Math.pow(2,((key-root)*sc*100+cents)/1200);
+    const loop=g[54]&&(g[54].u&1);if(bank===128&&loop)dur=Math.min(2.5,tc(g[36]&&g[36].s)||tc(g[38]&&g[38].s)||.6);if(loop&&h.le>h.ls){s.loop=true;s.loopStart=(h.ls-h.start)/h.rate;s.loopEnd=(h.le-h.start)/h.rate}
+    const att=((g[48]?g[48].s:0)+(z[48]?z[48].s:0))/10,v=Math.pow(vel/127,2)*Math.pow(10,-att/20)*(vol===undefined?1:vol),
+     rel=Math.min(1.2,Math.max(.04,tc(g[38]&&g[38].s)||.15)),gn=c.createGain();
+    gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(v,when+.004);
+    if(loop){const off=when+Math.max(.05,dur);gn.gain.setValueAtTime(v,off);gn.gain.exponentialRampToValueAtTime(.0001,off+rel);s.connect(gn).connect(out);s.start(when);s.stop(off+rel+.02)}
+    else{const len=s.buffer.duration/s.playbackRate.value;s.connect(gn).connect(out);s.start(when);if(dur&&bank!==128){const off=when+Math.max(.05,dur);gn.gain.setValueAtTime(v,off);gn.gain.exponentialRampToValueAtTime(.0001,off+rel);s.stop(Math.min(when+len,off+rel+.02))}}})})}
+ return {load,note,ready:()=>!!sf,parse}})();window.GM=GM;
+
 /* çocuk arayüzü: kullanıcı başına bu cihazda açılır; ritim oyunu (MIDI davul ya da ekran düğmeleri), Guitar Pro'dan şarkı */
 {const KEY=()=>'mo_kid_'+(user||'');let kid=false;
  /* Çınar'ın ritim müfredatı: Müfredat tablosunda (Enstrüman "Çocuk Davul"); bu şablon yalnızca ilk kez tabloya yazılır. Desen: her şerit bir ölçü (4 vuruş) */
@@ -828,7 +869,7 @@ addEventListener('hashchange',route);route();
  let sel=0,game=null,stars={},songs=[],chart=null;
  const set=on=>{kid=on;document.body.classList.toggle('kid',kid);$('kidBtn').textContent=kid?'🧑 Normal mod':'🧒 Çocuk modu';if(kid&&location.hash!=='#cocuk')location.hash='#cocuk';else if(!kid&&location.hash==='#cocuk')location.hash='#uygulamalar'};
  const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
- const loadKid=()=>{let on=false;try{if(user&&new URLSearchParams(location.search).has('cocuk'))localStorage.setItem(KEY(),'1');on=localStorage.getItem(KEY())==='1'}catch(e){}stars=J(KEY()+'_y',{});songs=J(KEY()+'_s',[]);gSet(J(KEY()+'_g','serit'));set(on);lvLoad()};
+ const loadKid=()=>{let on=false;try{if(user&&new URLSearchParams(location.search).has('cocuk'))localStorage.setItem(KEY(),'1');on=localStorage.getItem(KEY())==='1'}catch(e){}stars=J(KEY()+'_y',{});songs=J(KEY()+'_s',[]);gSet(J(KEY()+'_g','serit'));set(on);lvLoad();if(on)gmLoad()};
  $('kidBtn').onclick=()=>{if(!user)return;const on=!kid;try{localStorage.setItem(KEY(),on?'1':'0')}catch(e){}set(on)};
  addEventListener('hashchange',()=>{if(kid&&location.hash!=='#cocuk')location.hash='#cocuk'});
  const items=()=>lv.map((r,i)=>({ad:r['Ders'],ip:r['Hedef']||'',p:parse(r['Desen']),row:r,lock:i>0&&lv[i-1]['Durum']!=='Tamamlandı'})).concat(songs.map(x=>({ad:x.ad,ip:'🎵 Şarkı',song:x})));
@@ -856,7 +897,7 @@ addEventListener('hashchange',route);route();
   try{await at();const u=await bytes(song),st=new alphaTab.Settings(),sc=alphaTab.importer.ScoreLoader.loadScoreFromBytes(u,st);
    const di=sc.tracks.findIndex(t=>t.isPercussion||(t.staves&&t.staves[0]&&t.staves[0].isPercussion));if(di<0)throw new Error('Bu dosyada davul izi yok');
    const ns=[],tempos=[],bg=[];const h={addTimeSignature(){},addRest(){},addControlChange(){},addProgramChange(){},addBend(){},addNoteBend(){},finishTrack(){},addTickShift(){},
-    addTempo(t,v){tempos.push([t,v])},addNote(tr,start,len,key,vel){if(tr===di){const ln=PMAP(key);if(ln)ns.push({tick:start,ln})}else bg.push({tick:start,len,key,vel,tr})}};
+    addTempo(t,v){tempos.push([t,v])},addNote(tr,start,len,key,vel){if(tr===di){const ln=PMAP(key);if(ln)ns.push({tick:start,ln})}else bg.push({tick:start,len,key,vel,tr,prog:(sc.tracks[tr]&&sc.tracks[tr].playbackInfo&&sc.tracks[tr].playbackInfo.program)||0})}};
    const gen=new alphaTab.midi.MidiFileGenerator(sc,st,h);gen.generate();tempos.sort((a,b)=>a[0]-b[0]);if(!tempos.length)tempos.push([0,120]);
    const sec=t=>{let s=0,lt=0,bpm=tempos[0][1];for(const [tk,v] of tempos){if(tk>t)break;s+=(tk-lt)/960*60/bpm;lt=tk;bpm=v}return s+(t-lt)/960*60/bpm};
    const bars=gen.tickLookup.masterBars.map(m=>({i:m.masterBar.index,s:m.start,e:m.end,sec:m.masterBar.section&&m.masterBar.section.text}));
@@ -881,14 +922,15 @@ addEventListener('hashchange',route);route();
  function start(done){const c=ac(),x=items()[sel];let ns,beats,spb,end,t0=c.currentTime+0.3,name=x.ad,bgq=[];
   if(x.song){if(!chart){$('kidRes').textContent='Şarkı daha hazır değil.';return}const o=chart.opts[+$('kidSec').value||0],f=(+$('kidBpm').value||70)/100,s0=chart.sec(o.s),s1=chart.sec(o.e);
    spb=60/chart.bpm0/f;const lead=4*spb;ns=chart.ns.filter(n=>n.tick>=o.s&&n.tick<o.e&&(!$('kidKolay').checked||n.ln==='Kick'||n.ln==='Trampet')).map(n=>({ln:n.ln,t:t0+lead+(chart.sec(n.tick)-s0)/f,res:null}));
-   bgq=$('kidBg').checked?chart.bg.filter(n=>n.tick>=o.s&&n.tick<o.e).map(n=>({t:t0+lead+(chart.sec(n.tick)-s0)/f,key:n.key,bas:n.bas,v:n.vel})):[];
+   bgq=$('kidBg').checked?chart.bg.filter(n=>n.tick>=o.s&&n.tick<o.e).map(n=>({t:t0+lead+(chart.sec(n.tick)-s0)/f,dur:(chart.sec(n.tick+n.len)-chart.sec(n.tick))/f,key:n.key,bas:n.bas,v:n.vel,prog:n.prog})):[];
    beats=[];for(let k=0;k<4;k++)beats.push({t:t0+k*spb,acc:1});for(let tk=o.s;tk<o.e;tk+=960)beats.push({t:t0+lead+(chart.sec(tk)-s0)/f,acc:((tk-o.s)/960)%4===0?2:0});end=t0+lead+(s1-s0)/f+0.4}
   else{const p=x.p,bpm=+$('kidBpm').value;spb=60/bpm;const bars=4;ns=[];for(let b=0;b<bars;b++)Object.entries(p.l).forEach(([ln,str])=>[...str].forEach((ch,i)=>{if(ch==='x')ns.push({ln,t:t0+(4+b*4+i/p.bol)*spb,res:null})}));
    beats=[];for(let k=0;k<(bars+1)*4;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});end=t0+(bars+1)*4*spb+0.4}
   ns.sort((a,b)=>a.t-b.t);game={name,c,t0,spb,ns,end,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:bgq,bi:0,di:0,dr:$('kidDr').checked,done};
   beats.forEach(b=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;g.gain.setValueAtTime(b.acc===1?.5:.25,b.t);g.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(g).connect(c.destination);o.start(b.t);o.stop(b.t+.06)});
   $('kidRes').textContent='Bagetleri kaldır: 1, 2, 3, 4!';requestAnimationFrame(draw)}
- function drum(ln,w){try{const c=ac(),t=c.currentTime+w,g=c.createGain();g.connect(c.destination);
+ const GMK={Kick:36,Trampet:38,'Hi-hat':42,'Tom 1':48,'Tom 2':45,'Tom 3':43,Zil:49,Ride:51},SFU='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/soundfont/sonivox.sf2',gmLoad=()=>GM.load(SFU).catch(()=>{});
+ function drum(ln,w){if(GM.ready()){try{const c=ac();GM.note(c,128,0,GMK[ln]||38,105,c.currentTime+w,.3)}catch(e){}return}try{const c=ac(),t=c.currentTime+w,g=c.createGain();g.connect(c.destination);
   if(ln==='Kick'||ln.startsWith('Tom')){const f0={Kick:120,'Tom 1':260,'Tom 2':200,'Tom 3':140}[ln],o=c.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.4,t+.18);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);o.start(t);o.stop(t+.26)}
   else{const len=ln==='Trampet'?.18:ln==='Zil'?.6:ln==='Ride'?.4:.06,b=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
    const s=c.createBufferSource(),f=c.createBiquadFilter();f.type=ln==='Trampet'?'bandpass':'highpass';f.frequency.value=ln==='Trampet'?1800:7000;s.buffer=b;s.connect(f).connect(g);g.gain.setValueAtTime(ln==='Trampet'?.3:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.start(t)}}catch(e){}}
@@ -948,12 +990,11 @@ addEventListener('hashchange',route);route();
   const nx=g.ns.find(n=>!n.res&&n.t>=t-.05);if(nx){x.fillStyle='#fff';x.font='bold 18px system-ui';x.textAlign='right';x.fillText('Sıradaki: '+nx.ln,888,26);x.textAlign='start'}
   x.setTransform(1,0,0,1,0,0)}
  $('kidCv').addEventListener('pointerdown',e=>{if(gorunum!=='kit'||!game)return;const cv=$('kidCv'),b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*900/b.width,py=(e.clientY-b.top)*440/b.height;
-  let best=null,bd=1e9;SIRA.slice().reverse().forEach(ln=>{const p=KIT[ln],d=Math.hypot((px-p.x)/p.r,(py-p.y)/(p.r*(p.ry||.6)));if(d<1.1&&d<bd){bd=d;best=ln}});if(best){e.preventDefault();hit(best)}});
+  let best=null,bd=1e9;SIRA.slice().reverse().forEach(ln=>{const p=KIT[ln],d=Math.hypot((px-p.x)/p.r,(py-p.y)/(p.r*(p.ry||.6)));if(d<1.1&&d<bd){bd=d;best=ln}});if(best){e.preventDefault();drum(best,0);hit(best)}});
  function hit(ln){if(!game)return;(game.fl=game.fl||{})[ln]=game.c.currentTime;const t=game.c.currentTime;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<.2&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
-  try{pluck(SND[ln]||60,0,.25)}catch(e){}
   if(best){const d=Math.abs(best.t-t);best.res=d<.05?'super':d<.1?'iyi':'kac';game.sc[best.res]++;game.msg=best.res==='super'?'Harika! 🤘':best.res==='iyi'?'İyi!':'Kaçtı';game.msgT=t}}
  function draw(){const g=game;if(!g)return;const cv=$('kidCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,t=g.c.currentTime,hx=140,pps=W/(4*g.spb*1.6),LH=(H-20)/LANES.length;
-  while(g.bi<g.bg.length&&g.bg[g.bi].t<t+.4){const n=g.bg[g.bi++];if(n.t>=t-.05){try{(n.bas?bassN:pluck)(n.key,Math.max(0,n.t-t),.18)}catch(e){}}}
+  while(g.bi<g.bg.length&&g.bg[g.bi].t<t+.4){const n=g.bg[g.bi++];if(n.t>=t-.05){try{if(GM.ready())GM.note(g.c,0,n.prog,n.key,Math.min(127,n.v||90),Math.max(t,n.t),n.dur||.3,null,.55);else(n.bas?bassN:pluck)(n.key,Math.max(0,n.t-t),.18)}catch(e){}}}
   if(g.dr)while(g.di<g.ns.length&&g.ns[g.di].t<t+.4){const n=g.ns[g.di++];if(n.t>=t-.05)drum(n.ln,Math.max(0,n.t-t))}
   if(gorunum==='kit'){kitDraw(x,W,H,t,g)}else{
   const VO=['Hi-hat','Zil','Trampet','Kick','Tom 1','Tom 2','Tom 3','Ride'],CW=W/VO.length,hy=H-58,ppsy=hy/(4*g.spb*1.25);
@@ -981,7 +1022,7 @@ addEventListener('hashchange',route);route();
   if(g.done){g.done(g.name,st,pct,yeni);return}
   if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.name,'Çalışıldı':'Evet','Süre (dk)':Math.max(1,Math.round((g.end-g.t0)/60)),'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
  document.querySelectorAll('#kidGor [data-g]').forEach(b=>b.onclick=()=>gSet(b.dataset.g));
- $('kidGo').onclick=()=>{try{ac().resume()}catch(e){}start()};
+ $('kidGo').onclick=()=>{try{ac().resume()}catch(e){}gmLoad().then(()=>start())};
  /* seans: seçili süre boyunca ritimler sırayla, sonunda toplam yıldız */
  $('kidSes').onclick=()=>{if(game)return;try{ac().resume()}catch(e){}const dk=+$('kidSesD').value||5,bitis=performance.now()+dk*60000,sonuc=[],bas=performance.now();let k=0;
   const ac1=items().map((x,i)=>i).filter(i=>i<lv.length&&!items()[i].lock),cur=ac1[ac1.length-1],sira=[cur].concat(ac1.filter(i=>i!==cur).reverse());
@@ -990,7 +1031,7 @@ addEventListener('hashchange',route);route();
      if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+dk+' dk seans','Çalışıldı':'Evet','Süre (dk)':Math.round((performance.now()-bas)/60000)||1,'Not':`${top} yıldız · ${sonuc.length} ritim`});return}
    const it2=items(),sira2=it2.map((x,i)=>i).filter(i=>i<lv.length&&!x.lock),cur2=sira2[sira2.length-1];sel=k%2===0?cur2:sira[k%sira.length];k++;list();setTimeout(()=>start((ad,st,pct,yeni)=>{sonuc.push([ad,st]);$('kidRes').textContent=`${String(ad).replace(/^Seviye \d+ · /,'')}: ${'⭐'.repeat(st)||'tekrar dene'}${yeni?' 🔓 Yeni sahne!':''} · sıradaki şarkı geliyor…`;setTimeout(sonraki,2500)}),300)};
   sonraki()};
- document.querySelectorAll('[data-kp]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();hit(b.dataset.kp)}));
+ document.querySelectorAll('[data-kp]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();drum(b.dataset.kp,0);hit(b.dataset.kp)}));
  try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const seen=new WeakSet(),hook=()=>{let n=0;a.inputs.forEach(i=>{n++;if(seen.has(i))return;seen.add(i);i.addEventListener('midimessage',ev=>{const [st,no,v]=ev.data;if((st&0xf0)===0x90&&v>0&&location.hash==='#cocuk'){const ln=PMAP(no);if(ln)hit(ln)}})});$('kidMidi').textContent=n?'🎹 Davul bağlı':'Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'};hook();a.onstatechange=hook}).catch(()=>{$('kidMidi').textContent='Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'})}catch(e){}
  window.kidLoad=loadKid;loadKid()}
 
