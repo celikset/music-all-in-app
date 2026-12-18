@@ -403,7 +403,21 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <section class="view" id="v-egz-riff">
 
 <h1>Günlük riffler</h1>
-<p class="mut">Çalıştığın şarkıların ana riff'leri tek yerde. Rutini başlat, şarkıları art arda çal, bitince günlüğe yazılsın.</p>
+<p class="mut">Çalıştığın şarkıların partları tek yerde. Bir partı seç ya da hepsini arka arkaya çal.</p>
+<div class="card" id="rbX" style="margin-top:12px">
+ <div class="pn"><span style="font-weight:700">Riff Book</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
+ <div class="tkF rbP" aria-label="Partlar" style="margin-top:8px"></div>
+ <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;max-height:55vh;overflow-y:auto;position:relative"></div>
+ <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
+ <div class="row" style="margin-top:8px;align-items:center">
+  <button type="button" class="pri gxP" style="flex:0 0 auto;min-width:110px">▶ Çal</button>
+  <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" class="ghost gxD" data-d="-5" style="min-width:44px">−</button><label class="mut" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">Metronom<input type="number" class="gxBpm" min="30" max="260" style="width:76px;text-align:center"> BPM</label><button type="button" class="ghost gxD" data-d="5" style="min-width:44px">+</button></span>
+  <button type="button" class="ghost gxL" style="flex:0 0 auto">🔁 Döngü</button>
+  <button type="button" class="ghost gxM" style="flex:0 0 auto">Tık sesi kapalı</button>
+ </div>
+ <div class="row tkZ rbZ" style="margin-top:6px;align-items:center"><span class="mut" style="font-size:13px">Bugün nasıldı?</span><button type="button" class="ghost" data-z="Temiz">Temiz</button><button type="button" class="ghost" data-z="Kolay">Kolay</button><button type="button" class="ghost" data-z="Zorlandım">Zorlandım</button></div>
+ <p class="mut" style="font-size:13px;margin:8px 0 0">Partlar Drive'daki Riff Book.gp dosyandan gelir. Guitar Pro'da her partın başına bir Bölüm (Section) işareti koy; uygulama dosyayı yalnızca okur.</p>
+</div>
 <style>
 .rtab{font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;background:#08090c;color:#f4ead8;border-radius:10px;padding:12px;margin:8px 0}
 .rcard{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
@@ -668,7 +682,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 /* kullanıcı listesini yalnızca tablo sahibi belirler (Music DB > Kullanıcılar sayfası) */
 let user='',users=GS?[]:['ŞEÇ','ŞA'];
 try{user=localStorage.getItem('mo_user')||''}catch(e){}
-function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad();window.takipLoad&&window.takipLoad()}
+function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad();window.takipLoad&&window.takipLoad();window.rbLogs&&window.rbLogs()}
 function askUser(){$('uList').innerHTML=users.length?users.map(u=>`<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join(''):'<p class="mut">Liste yükleniyor…</p>';
  $('uList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setUser(b.dataset.u));$('uDlg').hidden=false}
 $('uForm').addEventListener('submit',e=>e.preventDefault());
@@ -1120,6 +1134,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  function blockItems(b){const rut=ex.filter(e=>e['Rutinde']==='Evet'&&(e['Enstrüman']||'Gitar')===ins&&cat(e)===b[0]);let h='';
   if(b[0]==='Teknik'&&AK[ins])h+=aeroItem(AK[ins]);
   if(b[0]==='Şarkı'){const songs=(window.repRows?window.repRows():[]).filter(r=>r['Durum']==='Çalışıyorum');
+   const rp=window.rbParts?window.rbParts():[];h+=`<div class="tkI"><div class="h"><b>Riff Book</b><span class="mut" style="font-size:13px">${rp.length?rp.map(p=>esc(p.name)).join(' · '):'Partlarını arka arkaya çal'}</span></div><div class="row" style="margin-top:2px"><a class="pri b" href="#egz-riff" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Riff Book'u aç</a></div></div>`;
    h+=`<div class="tkI"><div class="h"><b>Çalıştığın şarkılar</b><span class="mut" style="font-size:13px">${songs.length?songs.slice(0,6).map(r=>esc(r['Şarkı'])).join(' · '):'Repertuvarda "Çalışıyorum" durumunda şarkı yok'}</span></div><div class="row" style="margin-top:2px"><a class="ghost b" href="#egz-riff" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Riff rutinine git</a></div></div>`}
   if(b[0]==='Serbest'&&!rut.length)h+=`<div class="tkI"><div class="h"><b>Serbest</b><span class="mut" style="font-size:13px">Doğaçlama, kulak eğitimi ya da jam</span></div><div class="row" style="margin-top:2px"><a class="ghost b" href="#app-kulak" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Kulak eğitimi</a></div></div>`;
   return h+rut.map(e=>item(e,true)).join('')}
@@ -1153,7 +1168,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  $('tkNext').onclick=()=>{if(!run)return;const B=blocks();if(run.i<B.length-1){run.i++;run.t=Date.now();beep();show()}};
  $('tkEnd').onclick=()=>{if(run&&confirm('Seansı bitirip çalıştığın süreyi kaydedeyim mi?'))finish()};
  $('tkBar').onclick=()=>{location.hash='#egz-takip'};$('tkBar').onkeydown=e=>{if(e.key==='Enter')location.hash='#egz-takip'};
- addEventListener('hashchange',show);
+ addEventListener('hashchange',()=>{show();if(location.hash==='#egz-takip'&&!run)sessDraw()});
  function draw(){const tl=$('tkBugun');if(!tl)return;seri();
   if(!user){tl.innerHTML='<p class="mut">Önce kullanıcı seç.</p>';$('tkList').innerHTML='';return}
   sessDraw();show();
@@ -1258,7 +1273,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    const cnt=e.end-e.bar+1;api.settings.display.startBar=e.bar+1;api.settings.display.barCount=cnt;api.settings.display.barsPerRow=oneRow?cnt:-1;api.updateSettings();api.render();
    if(!oneRow)q('gxA').scrollTop=0;
    range=ticks(e);apply();speed()}
-  q('gxP').onclick=()=>{if(!api||!ex)return init();Object.keys(EXP).forEach(x=>{if(x!==k)EXP[x].stop()});speed();if(!playing)apply();try{ac().resume()}catch(e){}api.playPause()};
+  q('gxP').onclick=()=>{if(!api||!ex)return init();Object.keys(EXP).forEach(x=>{if(x!==k)EXP[x].stop()});window.rbStop&&window.rbStop();speed();if(!playing)apply();try{ac().resume()}catch(e){}api.playPause()};
   q('gxL').onclick=()=>{loop=!loop;q('gxL').textContent=loop?'🔁 Döngü':'1× Tek sefer';if(api)api.isLooping=loop};
   q('gxBpm').onchange=()=>setBpm(+q('gxBpm').value);
   document.querySelectorAll(`#${root} .gxD`).forEach(x=>x.onclick=()=>setBpm((+q('gxBpm').value||120)+ +x.dataset.d));
@@ -1269,6 +1284,56 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  const EXP={G:exPlayer('G','gaX','1tRRcbL9s0c04CHaVx7FgLESjiX9zH9Fc',true,'PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW'),
   B:exPlayer('B','gbX','1lBgcwbPlpYKufA_ZvguMekA8UV1SzngE',false,null)};
  addEventListener('hashchange',()=>setTimeout(()=>Object.values(EXP).forEach(p=>p.wake()),30));
+ /* Riff Book: kullanıcının tek .gp dosyası, her Bölüm (Section) bir part */
+ const RB={root:'rbX',file:'1Jwyrxw82H37R61Ff85LsvQk8852XMsM_'};
+ const rbPlayer=(()=>{let api=null,parts=null,sel=-1,loading=false,playing=false,loop=true,met=false,range=null,pending=false,logs=[];
+  const q=c=>document.querySelector(`#${RB.root} .${c}`),err=t=>{q('gxE').textContent=t||''};
+  function index(sc){const out=[];let tempo=120;
+   sc.masterBars.forEach((mb,i)=>{const ta=(mb.tempoAutomations&&mb.tempoAutomations[0])||mb.tempoAutomation;if(ta)tempo=Math.round(ta.value);
+    if(mb.section||i===0)out.push({name:(mb.section&&mb.section.text)||`Part ${out.length+1}`,bar:i,bpm:tempo})});
+   out.forEach((p,j)=>p.end=(j<out.length-1?out[j+1].bar:sc.masterBars.length)-1);return out}
+  function ticks(a,b){const tc=api.tickCache;if(!tc||!tc.masterBars)return null;let s=null,z=null;
+   for(const m of tc.masterBars){const i=m.masterBar.index;if(i===a&&s===null)s=m.start;if(i===b)z=m.end}return s!==null&&z!==null?{startTick:s,endTick:z}:null}
+  function apply(){if(!api||!range)return;api.playbackRange=range;api.isLooping=loop;api.metronomeVolume=met?1:0;api.countInVolume=1;if(!playing)api.tickPosition=range.startTick}
+  const kid=p=>'RB:'+p.name,ago=p=>{const l=logs.filter(r=>r['Kimlik']===kid(p)).map(r=>String(r['Tarih']).slice(0,10)).sort().pop();if(!l)return null;return Math.round((new Date(today())-new Date(l))/864e5)};
+  function chips(){if(!parts)return;q('rbP').innerHTML=`<button type="button" class="ghost" data-p="-1" aria-pressed="${sel<0}">Hepsi arka arkaya</button>`+parts.map((p,i)=>{const d=ago(p);
+    return `<button type="button" class="ghost" data-p="${i}" aria-pressed="${sel===i}" title="${d===null?'hiç kaydedilmedi':d+' gün önce'}">${esc(p.name)}${d===null||d>=7?' <span style="color:#f0b45a">●</span>':''}</button>`}).join('');
+   q('rbP').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sel=+b.dataset.p;show()})}
+  function speed(){if(!api||!parts)return;const base=sel<0?parts[0].bpm:parts[sel].bpm,inp=q('gxBpm');let t=+inp.value;if(!t){t=base;inp.value=t}
+   api.playbackSpeed=Math.max(.25,Math.min(2,t/base));q('gxS').textContent=sel<0?`${parts.length} part · hız %${Math.round(api.playbackSpeed*100)}`:`orijinal ${base} BPM · çalınan ${Math.round(base*api.playbackSpeed)} BPM`}
+  async function init(){if(api||loading)return;loading=true;err('Riff Book yükleniyor…');
+   try{await atLib()}catch(e){err('Tab görüntüleyici yüklenemedi.');loading=false;return}
+   const box=q('gxA');api=new alphaTab.AlphaTabApi(box,{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
+    display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollElement:box,scrollMode:alphaTab.ScrollMode.Continuous,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
+   try{const E=alphaTab.NotationElement;[E.ScoreTitle,E.ScoreSubTitle,E.ScoreArtist,E.ScoreAlbum,E.ScoreWords,E.ScoreMusic,E.ScoreWordsAndMusic,E.ScoreCopyright].forEach(x=>api.settings.notation.elements.set(x,false));api.updateSettings()}catch(e){}
+   api.scoreLoaded.on(sc=>{parts=index(sc);loading=false;err('');if(sel>=parts.length)sel=-1;show()});
+   api.midiLoaded.on(()=>{setRange();apply()});
+   api.playerFinished.on(()=>{if(range)api.tickPosition=range.startTick});
+   api.playerStateChanged.on(e=>{playing=e.state===1;q('gxP').textContent=playing?'⏹ Durdur':'▶ Çal'});
+   api.error.on(()=>err('Riff Book açılamadı.'));
+   if(!GS){err('Riff Book, tabloya bağlıyken burada görünür.');loading=false;return}
+   GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);api.load(u)})
+    .withFailureHandler(e=>{err('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));loading=false}).gpDosya(RB.file)}
+  function setRange(){if(!parts)return;const a=sel<0?parts[0].bar:parts[sel].bar,z=sel<0?parts[parts.length-1].end:parts[sel].end;range=ticks(a,z)}
+  function show(){if(document.getElementById(RB.root).offsetParent===null){pending=true;return}pending=false;if(!api){init();return}if(!parts)return;
+   if(playing)api.stop();chips();const a=sel<0?0:parts[sel].bar,z=sel<0?api.score.masterBars.length-1:parts[sel].end;
+   api.settings.display.startBar=a+1;api.settings.display.barCount=z-a+1;api.updateSettings();api.render();q('gxA').scrollTop=0;
+   q('gxBpm').value='';setRange();apply();speed();q('rbZ').hidden=sel<0}
+  q('gxP').onclick=()=>{if(!api||!parts)return init();Object.values(EXP).forEach(p=>p.stop());speed();if(!playing)apply();try{ac().resume()}catch(e){}api.playPause()};
+  q('gxL').onclick=()=>{loop=!loop;q('gxL').textContent=loop?'🔁 Döngü':'1× Tek sefer';if(api)api.isLooping=loop};
+  const setBpm=v=>{q('gxBpm').value=Math.max(30,Math.min(260,Math.round(v)||0));speed()};
+  q('gxBpm').onchange=()=>setBpm(+q('gxBpm').value);
+  document.querySelectorAll(`#${RB.root} .gxD`).forEach(x=>x.onclick=()=>setBpm((+q('gxBpm').value||120)+ +x.dataset.d));
+  q('gxM').onclick=()=>{met=!met;q('gxM').textContent=met?'Tık sesi açık':'Tık sesi kapalı';if(api)api.metronomeVolume=met?1:0};
+  q('rbZ').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(!parts||sel<0)return;const p=parts[sel],t=Math.round(p.bpm*(api?api.playbackSpeed:1));
+   q('rbZ').querySelectorAll('[data-z]').forEach(o=>o.setAttribute('aria-pressed',o===b));
+   const row={'Kimlik':kid(p),'Egzersiz':p.name,'Enstrüman':'Gitar','Tempo':t,'Durum':b.dataset.z};logs.push(Object.assign({'Kullanıcı':user,'Tarih':today()},row));chips();
+   save('Egzersiz kayıtları',row);save('Pratik',{'Enstrüman':'Gitar','Çalışma':'Riff Book · '+p.name,'Çalışıldı':'Evet','Tempo (BPM)':t,'Not':b.dataset.z})});
+  function loadLogs(){if(!GS||!user)return;GS.withSuccessHandler(r=>{logs=(r||[]).filter(x=>String(x['Kimlik']||'').startsWith('RB:'));chips()}).oku('Egzersiz kayıtları',user)}
+  addEventListener('hashchange',()=>setTimeout(()=>{if(pending)show();if(playing&&location.hash!=='#egz-riff')api.stop()},30));
+  setTimeout(()=>{show();loadLogs()},0);
+  return {stop:()=>{if(api&&playing)api.stop()},parts:()=>parts||[],loadLogs}})();
+ window.rbParts=()=>rbPlayer.parts();window.rbStop=rbPlayer.stop;window.rbLogs=rbPlayer.loadLogs;
  /* kitap sayfası görüntüsü (Drive'daki özel parçalardan, pdf.js ile) */
  const shown={},off={G:0,B:0},parts={};let pdfLib=null;
  function pdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLib)return pdfLib;
