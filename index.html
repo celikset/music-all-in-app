@@ -1070,8 +1070,8 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   g.ns.forEach(n=>{if(!n.res&&t-n.t>zr().i+.02){n.res='kac';g.sc.kac++}
    const ci=VO.indexOf(n.ln);if(ci<0)return;const py=hy-(n.t-t)*ppsy;if(py<-30||py>H+30||(n.res&&py>hy+40))return;const cx=ci*CW+CW/2,R=Math.min(CW*.34,30);
    const col=n.res==='super'?'#ffd60a':n.res==='iyi'?'#ffffff':n.res==='kac'?'#3a3a3a':COL[n.ln];
-   /* uzakta yassı elips, çizgiye yaklaştıkça yuvarlaklaşır (yatıktan dikleşir gibi) */
-   const pp=Math.max(0,Math.min(1,py/hy)),sy=.28+.72*Math.pow(pp,1.6),sk=.65+.35*pp;
+   /* tam yuvarlak; uzakta küçük, çizgiye yaklaştıkça büyür */
+   const pp=Math.max(0,Math.min(1,py/hy)),sy=1,sk=.6+.4*pp;
    x.save();x.translate(cx,py);x.scale(sk,sk*sy);
    x.shadowColor=col;x.shadowBlur=n.res==='kac'?0:18;x.fillStyle='#111';x.beginPath();x.arc(0,4/sy,R,0,7);x.fill();x.shadowBlur=0;
    const gr=x.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,col);gr.addColorStop(1,n.res==='kac'?'#1a1a1a':'#00000088');
