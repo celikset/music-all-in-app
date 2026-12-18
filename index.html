@@ -960,15 +960,17 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
  function klik(g,bs){const c=g.c;bs.forEach(b=>{const o=c.createOscillator(),gn=c.createGain();g.clk.push(o);o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;gn.gain.setValueAtTime(b.acc===1?.5:.25,b.t);gn.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(gn).connect(c.destination);o.start(b.t);o.stop(b.t+.06)})}
  /* çalarken hız değişirse kalan her şey o andan itibaren yeni hıza göre yeniden zamanlanır */
  /* gecikme: ses kartı/hoparlör gecikmesi otomatik + bu cihaz için elle ayar (ms) */
- const kLatU=()=>{try{return +(localStorage.getItem('mo_kid_lat')||0)}catch(e){return 0}},kLat=c=>(c.outputLatency||0)+(c.baseLatency||0)+kLatU()/1000;
+ const kLatU=()=>{if(window.__kalNU)return 0;try{return +(localStorage.getItem('mo_kid_lat')||0)}catch(e){return 0}},kLat=c=>(c.outputLatency||0)+(c.baseLatency||0)+kLatU()/1000;
  function latDraw(){$('kidLatV').textContent=`${Math.round(kLatU())} ms`}
  function latSet(v){try{localStorage.setItem('mo_kid_lat',String(Math.round(Math.max(-300,Math.min(400,v)))))}catch(e){}latDraw()}
- function latOlc(){if(game||window.__kal)return;const c=ac();try{c.resume()}catch(e){}const spb=.6,t0=c.currentTime+.4,N=12,cl=[];window.__kal={taps:[]};
-  for(let k=0;k<4+N;k++){const t=t0+k*spb;if(k>=4)cl.push(t);const o=c.createOscillator(),g=c.createGain();o.frequency.value=k<4?1500:1000;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
-  $('kidRes').textContent='Gecikme ölçümü: 4 sayımdan sonra her klikte bir kez vur (davul, tuş ya da düğme).';
-  setTimeout(()=>{const taps=window.__kal.taps;window.__kal=null;const d=[];taps.forEach(tp=>{let b=null;cl.forEach(t=>{if(b===null||Math.abs(tp-t)<Math.abs(tp-b))b=t});if(b!==null&&Math.abs(tp-b)<.3)d.push(tp-b)});
-   if(d.length<6){$('kidRes').textContent='Yeterli vuruş alınamadı, tekrar dene.';return}d.sort((a,b)=>a-b);const med=d[d.length>>1],auto=(c.outputLatency||0)+(c.baseLatency||0);
-   latSet((med-auto)*1000);$('kidRes').textContent=`Ölçüldü: vuruşların ortalama ${Math.round(med*1000)} ms geç geliyor. Ayar ${Math.round((med-auto)*1000)} ms yapıldı.`},(t0-c.currentTime+(4+N)*spb+.6)*1000)}
+ /* ölçüm: notalar akar ve klik çalar; her notada vur, ortalama kayma gecikme ayarı olur */
+ function latOlc(){if(game||window.__konser)return;const c=ac();try{c.resume()}catch(e){}window.__kalNU=1;const spb=.6,t0=c.currentTime+.4,ns=[],beats=[];
+  for(let k=0;k<12;k++)ns.push({ln:'Kick',t:t0+(4+k)*spb,res:null});for(let k=0;k<16;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});
+  game={kal:[],name:'Gecikme ölçümü',c,t0,spb,ns,end:t0+16*spb+.5,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:[],bi:0,di:0,dr:false,beats,cin:t0,clk:[]};klik(game,beats);
+  $('kidRes').textContent='Ölçüm: 4 sayımdan sonra her nota çizgiye gelip klik duyduğunda vur (davul, tuş ya da düğme fark etmez).';kBtn();requestAnimationFrame(draw)}
+ function latSonuc(g){window.__kalNU=0;const d=[];g.kal.forEach(tp=>{let b=null;g.ns.forEach(n=>{if(b===null||Math.abs(tp-n.t)<Math.abs(tp-b))b=n.t});if(b!==null&&Math.abs(tp-b)<.3)d.push(tp-b)});
+  if(d.length<6){$('kidRes').textContent='Yeterli vuruş alınamadı, tekrar dene.';return}d.sort((a,b)=>a-b);const med=d[d.length>>1],auto=(g.c.outputLatency||0)+(g.c.baseLatency||0);
+  latSet((med-auto)*1000);$('kidRes').textContent=`Ölçüldü: vuruşların ortalama ${Math.round(med*1000)} ms geç geliyor. Ayar ${Math.round((med-auto)*1000)} ms yapıldı.`}
  function hizDegis(){const g=game;if(!g)return;const v=+$('kidBpm').value;if(!v)return;const yeni=g.sarki?60/g.sarki/(v/100):60/v;if(Math.abs(yeni-g.spb)<1e-4)return;
   const r=yeni/g.spb,c=g.c,now=g.paused||c.currentTime,m=t=>t>now?now+(t-now)*r:t;
   g.ns.forEach(n=>{n.t=m(n.t)});g.bg.forEach(n=>{if(n.t>now){n.t=m(n.t);if(n.dur)n.dur*=r}});g.end=m(g.end);g.cin=g.cin+4*g.spb>now?now-(now-g.cin)*r:g.cin;
@@ -980,10 +982,10 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   const cin=[];for(let k=0;k<4;k++)cin.push({t:now+k*g.spb,acc:1});g.clk=[];klik(g,cin.concat(g.beats));g.cin=now;g.paused=0;
   $('kidRes').textContent='Bagetleri kaldır: 1, 2, 3, 4!';kBtn();requestAnimationFrame(draw)}
  function kBtn(){const on=!!game||!!window.__konser;$('kidStop').disabled=!game;$('kidStop').textContent=game&&game.paused?'▶ Devam et':'⏸ Durdur';$('kidEnd').disabled=!on;$('kidBack').disabled=!game}
- function stopGame(sessiz){const g=game;if(!g)return null;game=null;(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});const d=g.done;if(!sessiz&&d)d(null);kBtn();return d}
+ function stopGame(sessiz){const g=game;if(!g)return null;window.__kalNU=0;game=null;(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});const d=g.done;if(!sessiz&&d)d(null);kBtn();return d}
  $('kidStop').onclick=()=>{if(!game)return;game.paused?devam():duraklat()};
  $('kidEnd').onclick=()=>{window.__kAbort=1;const had=!!game;stopGame(false);if(!had&&window.__konser)window.__konser=0;$('kidRes').textContent='Durduruldu.';setTimeout(()=>{window.__kAbort=0;kBtn()},50)};
- $('kidBack').onclick=()=>{if(!game)return;const d=stopGame(true);$('kidRes').textContent='Baştan…';setTimeout(()=>start(d),400)};
+ $('kidBack').onclick=()=>{if(!game)return;if(game.kal){stopGame(true);setTimeout(latOlc,300);return}const d=stopGame(true);$('kidRes').textContent='Baştan…';setTimeout(()=>start(d),400)};
  const GMK={Kick:36,Trampet:38,'Hi-hat':42,'Tom 1':48,'Tom 2':45,'Tom 3':43,Zil:49,Ride:51},SFU='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/soundfont/sonivox.sf2',gmLoad=()=>GM.load(SFU).catch(()=>{});
  function drum(ln,w){if(GM.ready()){try{const c=ac();GM.note(c,128,0,GMK[ln]||38,105,c.currentTime+w,.3)}catch(e){}return}try{const c=ac(),t=c.currentTime+w,g=c.createGain();g.connect(c.destination);
   if(ln==='Kick'||ln.startsWith('Tom')){const f0={Kick:120,'Tom 1':260,'Tom 2':200,'Tom 3':140}[ln],o=c.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.4,t+.18);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);o.start(t);o.stop(t+.26)}
@@ -1046,7 +1048,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   x.setTransform(1,0,0,1,0,0)}
  $('kidCv').addEventListener('pointerdown',e=>{if(gorunum!=='kit'||!game)return;const cv=$('kidCv'),b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*900/b.width,py=(e.clientY-b.top)*440/b.height;
   let best=null,bd=1e9;SIRA.slice().reverse().forEach(ln=>{const p=KIT[ln],d=Math.hypot((px-p.x)/p.r,(py-p.y)/(p.r*(p.ry||.6)));if(d<1.1&&d<bd){bd=d;best=ln}});if(best){e.preventDefault();drum(best,0);hit(best)}});
- function hit(ln,raw){const C=ac();if(window.__kal){window.__kal.taps.push(raw===undefined?C.currentTime:raw);return}if(!game||game.paused)return;const t=(raw===undefined?game.c.currentTime:raw)-kLat(game.c);(game.fl=game.fl||{})[ln]=t;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<zr().w&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
+ function hit(ln,raw){const C=ac();if(game&&game.kal&&!game.paused){const r0=raw===undefined?C.currentTime:raw,tv=r0-kLat(C);game.kal.push(r0);(game.fl=game.fl||{})[ln]=tv;(game.fl)['Kick']=tv;let b=null;game.ns.forEach(n=>{if(!n.res&&Math.abs(n.t-tv)<.3&&(!b||Math.abs(n.t-tv)<Math.abs(b.t-tv)))b=n});if(b){b.res='super';game.msg='✓';game.msgT=tv}return}if(!game||game.paused)return;const t=(raw===undefined?game.c.currentTime:raw)-kLat(game.c);(game.fl=game.fl||{})[ln]=t;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<zr().w&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
   if(best){const d=Math.abs(best.t-t);best.res=d<zr().s?'super':d<zr().i?'iyi':'kac';game.sc[best.res]++;game.msg=best.res==='super'?'Harika! 🤘':best.res==='iyi'?'İyi!':'Kaçtı';game.msgT=t}}
  function draw(){const g=game;if(!g)return;const cv=$('kidCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,t=g.c.currentTime-kLat(g.c),hx=140,pps=W/(4*g.spb*1.6),LH=(H-20)/LANES.length;
   if(g.paused){if(!g.pd){g.pd=1;x.fillStyle='#000a';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='bold 46px system-ui';x.textAlign='center';x.fillText('⏸ Durdu',W/2,H/2);x.textAlign='start'}return}g.pd=0;
@@ -1076,7 +1078,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   if(g.msg&&t-g.msgT<.6){x.fillStyle=g.msg[0]==='H'?'#ffd60a':'#fff';x.font='bold 40px system-ui';x.textAlign='center';x.fillText(g.msg,W/2,H*.4);x.textAlign='start'}
   if(t>=g.cin&&t<g.cin+4*g.spb){x.fillStyle='#fff';x.font='bold 60px system-ui';x.fillText(String(Math.min(4,Math.floor((t-g.cin)/g.spb)+1)),W/2-15,H/2+20)}
   if(t>g.end){finish();return}requestAnimationFrame(draw)}
- function finish(){const g=game;game=null;kBtn();const tot=g.ns.length||1,pts=g.sc.super+g.sc.iyi*.6,pct=Math.round(100*pts/tot),st=pct>=85?3:pct>=60?2:pct>=35?1:0;
+ function finish(){const g=game;game=null;kBtn();if(g.kal)return latSonuc(g);const tot=g.ns.length||1,pts=g.sc.super+g.sc.iyi*.6,pct=Math.round(100*pts/tot),st=pct>=85?3:pct>=60?2:pct>=35?1:0;
   const old=stars[g.name]||0;if(st>old){stars[g.name]=st;SJ(KEY()+'_y',stars)}
   const lr=lv.find(r=>r['Ders']===g.name),yeni=st===3&&lr&&lr['Durum']!=='Tamamlandı';if(st===3)lvDone(lr);
   $('kidRes').textContent=(st?`${'⭐'.repeat(st)} Seyirci coştu!`:'Prova devam, tekrar dene!')+`  (Harika ${g.sc.super} · İyi ${g.sc.iyi} · Kaçan ${g.sc.kac})`+(st>old?'  Yeni rekor!':'')+(yeni?'  🔓 Yeni sahne açıldı!':'');
