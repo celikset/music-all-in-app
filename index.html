@@ -475,18 +475,18 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 
 <section class="view" id="v-teori">
 <h1>Müzik teorisi</h1>
-<p class="mut">Sunumundaki sayfalar bölüm bölüm. Bir bölümü açınca sayfaları yüklenir.</p>
+<p class="mut">Sunumundaki konular bölüm bölüm. Şekillere ve tuşlara dokunarak dinleyebilirsin.</p>
 <div id="mtS">
-<details class="les" data-sl="1-1"><summary>1. Ses ve frekans</summary><div class="mtP"></div></details>
-<details class="les" data-sl="2-3"><summary>2. Frekans, harmonikler ve notalar</summary><div class="mtP"></div></details>
-<details class="les" data-sl="4-4"><summary>3. Notalar ve porte</summary><div class="mtP"></div></details>
-<details class="les" data-sl="5-9"><summary>4. Gitar klavyesinde notalar</summary><div class="mtP"></div></details>
-<details class="les" data-sl="10-10"><summary>5. Piyano klavyesi: yarım ve tam ses</summary><div class="mtP"></div></details>
-<details class="les" data-sl="11-11"><summary>6. Majör ve minör gam</summary><div class="mtP"></div></details>
-<details class="les" data-sl="12-13"><summary>7. Gitarda majör ve minör dizi</summary><div class="mtP"></div></details>
-<details class="les" data-sl="14-16"><summary>8. Nota çemberi ve dereceler</summary><div class="mtP"></div></details>
+<details class="les" open><summary>1. Ses ve frekans</summary><div id="mt1"></div></details>
+<details class="les"><summary>2. Frekans, harmonikler ve notalar</summary><div id="mt2"></div></details>
+<details class="les"><summary>3. Notalar ve porte</summary><div id="mt3"></div></details>
+<details class="les"><summary>4. Gitar klavyesinde notalar</summary><div id="mt4"></div></details>
+<details class="les"><summary>5. Piyano klavyesi: yarım ve tam ses</summary><div id="mt5"></div></details>
+<details class="les"><summary>6. Majör ve minör gam</summary><div id="mt6"></div></details>
+<details class="les"><summary>7. Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
+<details class="les"><summary>8. Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
 </div>
-<style>#mtS .mtP canvas{width:100%;height:auto;display:block;margin:10px 0;border-radius:10px;background:#fff}</style>
+<style>#mtS h4{margin:16px 0 6px}#m3A[hidden]{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
 <details class="les"><summary>Ek notlar · Ders 1</summary>
 <p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
 <h3>1. Bir şarkının tonu nasıl bulunur?</h3>
@@ -736,11 +736,6 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamal
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-/* müzik teorisi: sunum sayfaları (Drive'daki özel PDF, kod MT), bölüm açılınca yüklenir */
-document.querySelectorAll('#mtS details').forEach(d=>d.addEventListener('toggle',async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok=1;const el=d.querySelector('.mtP'),[a,b]=d.dataset.sl.split('-').map(Number);
- if(!GS||!window.bookRender){el.innerHTML='<p class="mut">Sunum sayfaları, tabloya bağlıyken burada görünür.</p>';delete d.dataset.ok;return}
- el.innerHTML='<p class="mut mtL">Sayfalar yükleniyor…</p>';try{for(let p=a;p<=b;p++)await window.bookRender(el,'MT',p)}catch(e){el.insertAdjacentHTML('beforeend','<p class="mut">Sayfa görüntüleyici yüklenemedi.</p>');delete d.dataset.ok}
- const l=el.querySelector('.mtL');if(l)l.remove()}));
 
 
 /* davul: metronom */
@@ -1495,6 +1490,168 @@ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!chord)return
  save('Skor',{'Antrenör':'Majör/minör','Doğru':ok?1:0,'Toplam':1});
  $('cStat').textContent=`${ok?'Doğru!':'Olmadı.'} ${nm(chord.r,k)} ${chord.q==='maj'?'majör':'minör'} · ${cs.ok}/${cs.n} · Yeni akor için bir cevaba daha bas.`});
 }
+</script>
+<script>
+/* Müzik teorisi: sunumdaki konular, tablo, şekil ve etkileşimli araçlarla */
+(()=>{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],SOL={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],ACC={'-2':'♭♭','-1':'♭','0':'','1':'♯','2':'♯♯'};
+const mName=m=>SH[m%12]+(Math.floor(m/12)-1),hz=m=>440*2**((m-69)/12);
+const OCOL={0:'#7a5cc7',1:'#2f5fd0',2:'#4f9a35',3:'#e0742a',4:'#3f8fd6',5:'#f0bf2a',6:'#9a9a9a',7:'#c0c0c0'};
+const txtCol=o=>o===5||o===7?'#1a1a1a':'#fff';
+function tone(f,dur=1.2,vol=.25,when=0){const c=ac(),t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur-.15);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
+const play=(m,when=0,v=.5)=>{try{pluck(m,when,v)}catch(e){}};
+const pno=(m,when=0,v=.5)=>{try{piano(m,when,v)}catch(e){play(m,when,v)}};
+const seq=(ms,gap=.35,f=play)=>ms.forEach((m,i)=>f(m,i*gap));
+const btn=(t,a='')=>`<button type="button" class="pl" ${a}>${t}</button>`;
+const tbl=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* dizi yazımı: her harf bir kez */
+const ROOTS=[['C',0],['C♯',1],['D♭',1],['D',2],['E♭',3],['E',4],['F',5],['F♯',6],['G',7],['A♭',8],['A',9],['B♭',10],['B',11]];
+const STEP={maj:[2,2,1,2,2,2,1],min:[2,1,2,2,1,2,2]};
+function scale(ri,type){const [rn,rp]=ROOTS[ri],L=LET.indexOf(rn[0]);let p=rp;const out=[];
+ for(let i=0;i<7;i++){const l=(L+i)%7,d=((p-NAT[l]+18)%12)-6;out.push({pc:p%12,name:LET[l]+ACC[d],sol:SOL[LET[l]]+ACC[d]});p+=STEP[type][i]}return out}
+const S={ri:0,type:'maj'},subs=[];const setS=()=>subs.forEach(f=>f());
+function keyCtl(id){const el=$(id);el.innerHTML=`<label class="mut" style="display:inline-flex;gap:6px;align-items:center">Ton<select class="kR">${ROOTS.map(([n],i)=>`<option value="${i}">${n} (${SOL[n[0]]}${n.slice(1)})</option>`).join('')}</select></label>
+ <span class="tkF" style="display:inline-flex;margin:0"><button type="button" class="ghost" data-t="maj">Majör</button><button type="button" class="ghost" data-t="min">Doğal minör</button></span>`;
+ const sync=()=>{el.querySelector('.kR').value=S.ri;el.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.type))};
+ el.querySelector('.kR').onchange=e=>{S.ri=+e.target.value;setS()};el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.type=b.dataset.t;setS()});subs.push(sync);sync()}
+
+/* 1. ses ve frekans */
+function s1(){const el=$('mt1');
+ el.innerHTML=`<p>İnsan kulağı yaklaşık <b>20 Hz ile 20.000 Hz</b> arasını duyar. 1 Hz, saniyede bir titreşim demek.</p>
+ ${tbl(['Kavram','Neyi belirler','Müzikteki karşılığı'],[['Frekans (Hz)','Saniyedeki titreşim','Perde: ince mi kalın mı'],['Genlik','Titreşimin büyüklüğü','Ses şiddeti: yüksek mi alçak mı'],['Dalga boyu','Bir titreşimin havadaki uzunluğu','Frekansla ters orantılı']])}
+ <p style="font-size:18px;text-align:center;margin:12px 0"><b>f = v / λ</b> &nbsp;<span class="mut" style="font-size:14px">(v: sesin havadaki hızı ≈ 343 m/s, λ: dalga boyu)</span></p>
+ <div class="pad" style="background:var(--soft)"><label class="mut" style="display:block">Frekans: <b id="m1F" style="color:var(--ink)"></b> · dalga boyu: <b id="m1L" style="color:var(--ink)"></b></label>
+ <input type="range" id="m1R" min="0" max="1000" value="500" style="width:100%" aria-label="Frekans">
+ <svg id="m1W" viewBox="0 0 600 120" style="width:100%;height:auto;background:#0b0d11;border-radius:10px;margin-top:6px" aria-hidden="true"></svg>
+ <div class="row">${btn('▶ Bu frekansı dinle','id="m1P"')}</div></div>
+ <h4>Frekans iki katına çıkınca dalga boyu yarıya iner</h4><div id="m1B"></div>
+ <p class="mut" style="font-size:13px">Not: telefon hoparlörü çok kalın sesleri (yaklaşık 100 Hz'in altı) iyi çalamaz, kulaklıkla dinle.</p>`;
+ const f=()=>Math.round(20*Math.pow(100,+$('m1R').value/1000));
+ const draw=()=>{const F=f(),lam=343/F;$('m1F').textContent=F+' Hz';$('m1L').textContent=lam>=1?lam.toFixed(2)+' m':(lam*100).toFixed(1)+' cm';
+  const cyc=Math.max(.5,Math.min(40,F/50));let d='';for(let x=0;x<=600;x+=2)d+=(x?'L':'M')+x+','+(60-45*Math.sin(x/600*cyc*2*Math.PI)).toFixed(1);
+  $('m1W').innerHTML=`<path d="${d}" fill="none" stroke="#2cc6e8" stroke-width="2"/>`};
+ $('m1R').oninput=draw;$('m1P').onclick=()=>tone(f(),1.5,.3);draw();
+ $('m1B').innerHTML=[20,40,80,160,320,640].map(F=>{const w=Math.round(343/F/17.15*100);return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><button type="button" class="pl" data-f="${F}" style="min-width:86px;margin:0">▶ ${F} Hz</button><div style="flex:1"><div style="height:6px;border-radius:9px;background:#2cc6e8;width:${w}%"></div></div><span class="mut" style="font-size:13px;min-width:56px;text-align:end">${(343/F).toFixed(2)} m</span></div>`}).join('');
+ $('m1B').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>tone(+b.dataset.f,1.3,.35))}
+
+/* 2. frekans, harmonikler ve notalar */
+function s2(){const el=$('mt2');const H=[[1,'Tek parça','A'],[2,'İkiye','A (bir oktav yukarı)'],[3,'Üçe','E'],[4,'Dörde','A (iki oktav yukarı)'],[5,'Beşe','C♯ (yaklaşık)'],[6,'Altıya','E']];
+ el.innerHTML=`<p>Bir tel tek bir frekansta titreşmez. 110 Hz'lik la teli aynı anda tam katlarında da titreşir. Bunlara <b>harmonik</b> denir, sesin rengini (tını) bunlar verir.</p>
+ <svg viewBox="0 0 600 190" style="width:100%;height:auto;background:#0b0d11;border-radius:10px" aria-label="Telin ilk dört titreşim biçimi">${[1,2,3,4].map((n,i)=>{const y=25+i*45;let a='',b='';for(let x=0;x<=560;x+=4){const v=16*Math.sin(n*Math.PI*x/560);a+=(x?'L':'M')+(20+x)+','+(y+v).toFixed(1);b+=(x?'L':'M')+(20+x)+','+(y-v).toFixed(1)}
+  return `<path d="${a}" fill="none" stroke="#2cc6e8" stroke-width="1.6"/><path d="${b}" fill="none" stroke="#2cc6e8" stroke-width="1.6" opacity=".45"/><text x="590" y="${y+4}" fill="#97a0b0" font-size="12" text-anchor="end">${n}.</text>`}).join('')}</svg>
+ ${tbl(['Harmonik','Tel','Frekans','Yaklaşık nota',''],H.map(([n,t,nt])=>[n,t,n*110+' Hz',nt,`<button type="button" class="pl" data-h="${n}" style="margin:0">▶</button>`]))}
+ <div class="row">${btn('▶ Harmonikleri tek tek üst üste ekle','id="m2A"')}${btn('▶ Gerçek tel sesi (A2)','id="m2T"')}</div>
+ <h4>Oktav: frekansın iki katı</h4><p>Standart la (A4) 440 Hz'dir. Bir oktav aşağısı yarısı, bir oktav yukarısı iki katı.</p>
+ ${tbl(['Nota','Frekans',''],[0,1,2,3,4,5,6,7,8].map(o=>['A'+o+(o===4?' <b>(standart la)</b>':''),(27.5*2**o).toLocaleString('tr')+' Hz',`<button type="button" class="pl" data-o="${o}" style="margin:0">▶</button>`]))}
+ <h4>Bas ve gitarın aralığı</h4>
+ ${tbl(['Enstrüman','En kalın (boş tel)','En ince (yaklaşık 20. perde)'],[['Bas gitar','E1 · 41 Hz','G4 · 392 Hz'],['Elektro gitar','E2 · 82 Hz','C6 · 1047 Hz']])}
+ <div class="pad" style="background:var(--soft)"><h4 style="margin-top:0">Nota → frekans</h4><div class="row" style="align-items:center"><select id="m2N" aria-label="Nota">${SH.map((n,i)=>`<option value="${i}" ${i===9?'selected':''}>${n}</option>`).join('')}</select><select id="m2O" aria-label="Oktav">${[1,2,3,4,5,6].map(o=>`<option ${o===4?'selected':''}>${o}</option>`).join('')}</select><b id="m2H" style="font-size:20px"></b>${btn('▶','id="m2P" style="margin:0"')}</div></div>`;
+ el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>tone(110*b.dataset.h,1.3,.3));
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>tone(27.5*2**b.dataset.o,1.2,b.dataset.o>6?.12:.3));
+ $('m2A').onclick=()=>H.forEach(([n],i)=>tone(110*n,4.2-i*.6,.22/n,i*.6));$('m2T').onclick=()=>play(45,0,.7);
+ const m=()=>12*(+$('m2O').value+1)+ +$('m2N').value,upd=()=>{$('m2H').textContent=hz(m()).toFixed(2).replace('.',',')+' Hz'};
+ $('m2N').onchange=upd;$('m2O').onchange=upd;$('m2P').onclick=()=>play(m(),0,.6);upd()}
+
+/* 3. notalar ve porte */
+function s3(){const el=$('mt3');
+ el.innerHTML=`<p>Notalar beş çizgili <b>porte</b> üzerine yazılır. <b>Sol anahtarı</b> ikinci çizgiyi sol (G4) yapar, <b>fa anahtarı</b> dördüncü çizgiyi fa (F3) yapar. Gitar sol anahtarıyla (bir oktav aşağı çalınır), bas fa anahtarıyla yazılır.</p>
+ <svg id="m3S" viewBox="0 0 520 360" style="width:100%;height:auto;background:#fff;border-radius:10px" role="group" aria-label="Porte: notalara dokun"></svg>
+ <p class="stat" id="m3T">Bir notaya dokun.</p>
+ <div class="row">${btn('Bana sor','id="m3Q"')}</div><div class="ans" id="m3A" hidden>${'CDEFGAB'.split('').map(l=>`<button type="button" class="ghost" data-a="${l}">${SOL[l]} (${l})</button>`).join('')}</div>`;
+ const svg=$('m3S'),dn=(l,o)=>o*7+LET.indexOf(l),gap=11,X0=105,notes=[];let h='';
+ const staff=(top,label,clef,cy)=>{for(let i=0;i<5;i++)h+=`<line x1="30" x2="510" y1="${top+i*2*gap}" y2="${top+i*2*gap}" stroke="#222" stroke-width="1.2"/>`;
+  h+=`<text x="36" y="${cy}" font-size="${clef==='𝄞'?96:70}" fill="#222" font-family="serif">${clef}</text><text x="34" y="${top-10}" font-size="12" fill="#666">${label}</text>`};
+ const T={top:50,bot:50+8*gap,base:dn('E',4),from:dn('C',4),to:dn('G',5)},B={top:220,bot:220+8*gap,base:dn('G',2),from:dn('E',2),to:dn('C',4)};
+ staff(T.top,'Sol anahtarı','𝄞',T.bot+16);staff(B.top,'Fa anahtarı','𝄢',B.top+60);
+ [[T,0],[B,1]].forEach(([P,pi])=>{let k=0;for(let d=P.from;d<=P.to;d++,k++){const l=LET[d%7],o=Math.floor(d/7),y=P.bot-(d-P.base)*gap,x=X0+k*(390/(P.to-P.from)),m=12*(o+1)+NAT[d%7];
+  const off=d-P.base;if(off<0)for(let q=-2;q>=off;q-=2)h+=`<line x1="${x-14}" x2="${x+14}" y1="${P.bot-q*gap}" y2="${P.bot-q*gap}" stroke="#222" stroke-width="1.4"/>`;if(off>8)for(let q=10;q<=off;q+=2)h+=`<line x1="${x-14}" x2="${x+14}" y1="${P.bot-q*gap}" y2="${P.bot-q*gap}" stroke="#222"/>`;
+  const key=(l==='G'&&o===4&&pi===0)||(l==='F'&&o===3&&pi===1);notes.push({l,o,m,x,y,id:'n'+pi+'_'+d});
+  h+=`<g class="m3n" data-i="${notes.length-1}" style="cursor:pointer"><rect x="${x-14}" y="${y-12}" width="28" height="24" fill="transparent"/><ellipse id="n${pi}_${d}" cx="${x}" cy="${y}" rx="9.5" ry="7" transform="rotate(-20 ${x} ${y})" fill="${key?'#d33':'#111'}"/></g>`}});
+ svg.innerHTML=h;let ask=null;
+ const mark=n=>{svg.querySelectorAll('ellipse').forEach(e=>e.setAttribute('stroke','none'));if(n){const e=$(n.id);e.setAttribute('stroke','#2cc6e8');e.setAttribute('stroke-width','4')}};
+ svg.querySelectorAll('.m3n').forEach(g=>g.onclick=()=>{const n=notes[+g.dataset.i];play(n.m,0,.6);mark(n);if(!ask)$('m3T').textContent=`${SOL[n.l]} (${n.l}${n.o})`});
+ $('m3Q').onclick=()=>{ask=notes[Math.floor(Math.random()*notes.length)];mark(ask);play(ask.m,0,.6);$('m3A').hidden=false;$('m3T').textContent='İşaretli nota hangisi?'};
+ $('m3A').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!ask)return;const ok=b.dataset.a===ask.l;$('m3T').textContent=`${ok?'Doğru!':'Olmadı.'} ${SOL[ask.l]} (${ask.l}${ask.o}). Yeni soru için "Bana sor".`;ask=null})}
+
+/* klavye ve sap çizimleri */
+function fretboard(el,tuning,opt){const F=opt.frets||20,cw=34,rh=30,x0=46,top=26,n=tuning.length,W=x0+cw*(F+1)+6,H=top+rh*n+24;let h='';
+ for(let f=0;f<=F;f++)h+=`<text x="${x0+cw*f+cw/2}" y="16" font-size="11" fill="#97a0b0" text-anchor="middle">${f}</text>`;
+ for(let f=1;f<=F+1;f++)h+=`<line x1="${x0+cw*f}" x2="${x0+cw*f}" y1="${top}" y2="${top+rh*(n-1)}" stroke="${f===1?'#e9ecf2':'#3a404c'}" stroke-width="${f===1?4:1.2}"/>`;
+ [3,5,7,9,15,17,19].concat([12]).forEach(f=>{if(f>F)return;const cx=x0+cw*f+cw/2;if(f===12){h+=`<circle cx="${cx}" cy="${top+rh*(n-1)+12}" r="3" fill="#97a0b0"/><circle cx="${cx}" cy="${top+rh*(n-1)+20}" r="3" fill="#97a0b0"/>`}else h+=`<circle cx="${cx}" cy="${top+rh*(n-1)+15}" r="3" fill="#97a0b0"/>`});
+ tuning.slice().reverse().forEach((open,ri)=>{const y=top+rh*ri;h+=`<line x1="${x0+cw}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#97a0b0" stroke-width="${1+ (n-1-ri)*.35}"/><text x="6" y="${y+4}" font-size="11" fill="#97a0b0">${SOL[SH[open%12][0]]}</text>`;
+  for(let f=0;f<=F;f++){const m=open+f,s=opt.show(m);if(!s)continue;const cx=x0+cw*f+cw/2,o=Math.floor(m/12)-1,fill=s.fill||OCOL[o]||'#666';
+   h+=`<g class="fbn" data-m="${m}" style="cursor:pointer"><rect x="${cx-15}" y="${y-11}" width="30" height="22" rx="6" fill="${fill}" stroke="${s.ring||'none'}" stroke-width="3"/><text x="${cx}" y="${y+4}" font-size="11" font-weight="700" fill="${s.tc||txtCol(o)}" text-anchor="middle" pointer-events="none">${esc(s.label||mName(m))}</text></g>`}});
+ el.innerHTML=`<div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:640px;height:auto;background:#0f1217;border-radius:10px" role="group" aria-label="Sap: notalara dokun">${h}</svg></div>`;
+ el.querySelectorAll('.fbn').forEach(g=>g.onclick=()=>play(+g.dataset.m,0,.6))}
+function keyboard(el,lo,oct,opt){const wk=[],W=40,H=150;for(let m=lo;m<lo+12*oct;m++)if(NAT.includes(m%12))wk.push(m);let h='';
+ wk.forEach((m,i)=>{const s=opt.show(m);h+=`<g class="kbn" data-m="${m}" style="cursor:pointer"><rect x="${i*W}" y="0" width="${W}" height="${H}" fill="${s&&s.fill||'#f4f4f4'}" stroke="#333"/><text x="${i*W+W/2}" y="${H-24}" font-size="12" text-anchor="middle" fill="#333" pointer-events="none">${SOL[SH[m%12]]}</text><text x="${i*W+W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#666" pointer-events="none">${s&&s.label||SH[m%12]}</text></g>`});
+ wk.forEach((m,i)=>{if([4,11].includes(m%12)||i===wk.length-1)return;const b=m+1,s=opt.show(b);h+=`<g class="kbn" data-m="${b}" style="cursor:pointer"><rect x="${i*W+W*.68}" y="0" width="${W*.64}" height="${H*.6}" rx="3" fill="${s&&s.fill||'#222'}"/>${s&&s.label?`<text x="${i*W+W}" y="${H*.6-8}" font-size="10" text-anchor="middle" fill="#fff" pointer-events="none">${esc(s.label)}</text>`:''}</g>`});
+ (opt.marks||[]).forEach(([a,t])=>{const i=wk.indexOf(a);if(i>=0)h+=`<text x="${(i+1)*W}" y="${H+16}" font-size="12" text-anchor="middle" fill="#2cc6e8" font-weight="700">${t}</text>`});
+ el.innerHTML=`<div class="scroll"><svg viewBox="-2 -2 ${wk.length*W+4} ${H+24}" style="width:100%;min-width:${Math.min(560,wk.length*28)}px;height:auto" role="group" aria-label="Piyano klavyesi: tuşlara dokun">${h}</svg></div>`;
+ el.querySelectorAll('.kbn').forEach(g=>g.onclick=()=>pno(+g.dataset.m,0,.6))}
+
+/* 4. gitar klavyesinde notalar */
+function s4(){const el=$('mt4'),TU={bas:[28,33,38,43],gtr:[40,45,50,55,59,64],dd:[38,45,50,55,59,64]};let ins='gtr',only=-1;
+ el.innerHTML=`<p>Her perde bir yarım ses. Renkler oktavı gösterir: aynı renk aynı oktav (C'den B'ye). Bir notaya dokununca çalar.</p>
+ <div class="tkF" id="m4I"><button type="button" class="ghost" data-i="bas">Bas gitar</button><button type="button" class="ghost" data-i="gtr">Elektro gitar</button><button type="button" class="ghost" data-i="dd">Drop D</button></div>
+ <label class="mut">Yalnızca şu notayı göster <select id="m4N"><option value="-1">Hepsi</option>${SH.map((n,i)=>`<option value="${i}">${n} (${SOL[n[0]]}${n.slice(1)})</option>`).join('')}</select></label>
+ <div id="m4F" style="margin-top:8px"></div>
+ <div id="m4X" class="mut" style="font-size:14px"></div>`;
+ const draw=()=>{el.querySelectorAll('#m4I [data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ins));
+  fretboard($('m4F'),TU[ins],{frets:20,show:m=>only<0||m%12===only?{}:null});
+  $('m4X').innerHTML=only<0?(ins==='dd'?'Drop D: en kalın tel bir ton aşağı, re (D2). Altıncı telde notalar iki perde kayar.':'Akort: '+TU[ins].map(m=>mName(m)).join(' – ')+'.'):
+   `<b>Oktav şekli:</b> aynı notanın bir oktav yukarısı genelde <b>iki tel ince, iki perde ileri</b>dedir. Si teline geçerken bir perde daha eklenir (<b>üç perde</b>), çünkü sol ve si telleri arası diğer teller gibi 5 değil, 4 yarım sestir.`};
+ el.querySelectorAll('#m4I [data-i]').forEach(b=>b.onclick=()=>{ins=b.dataset.i;draw()});$('m4N').onchange=e=>{only=+e.target.value;draw()};draw()}
+
+/* 5. piyano klavyesi */
+function s5(){const el=$('mt5');
+ el.innerHTML=`<p>Komşu iki tuş arası <b>yarım ses</b>, iki yarım ses bir <b>tam ses</b>. Siyah tuş olmayan iki yer var: <b>Mi–Fa</b> ve <b>Si–Do</b>; bunların arası yarım ses.</p>
+ <div id="m5K"></div>
+ ${tbl(['Siyah tuş','Diyez adı','Bemol adı'],[['Do–Re arası','C♯ (Do diyez)','D♭ (Re bemol)'],['Re–Mi arası','D♯','E♭'],['Fa–Sol arası','F♯','G♭'],['Sol–La arası','G♯','A♭'],['La–Si arası','A♯','B♭']])}
+ <p class="mut" style="font-size:14px">La (A) alfabenin ilk harfi ama dizilerde en çok Do (C) ile başlanır: Do majör dizisi yalnızca beyaz tuşlardır.</p>`;
+ keyboard($('m5K'),48,2,{show:m=>[4,5,11,0].includes(m%12)&&NAT.includes(m%12)?{fill:'#d8f3fb'}:null,marks:[[52,'Y'],[59,'Y'],[64,'Y'],[71,'Y']]})}
+
+/* 6. majör ve minör gam */
+function s6(){const el=$('mt6');el.innerHTML=`<div class="row" id="m6C" style="align-items:center"></div><div id="m6K" style="margin-top:8px"></div><div id="m6T"></div><div class="row">${btn('▶ Diziyi çal','id="m6P"')}${btn('▶ Aşağı doğru','id="m6D"')}</div><p id="m6R" class="mut" style="font-size:14px"></p>`;
+ keyCtl('m6C');const ms=()=>{const sc=scale(S.ri,S.type),r=48+sc[0].pc;let m=r;const out=[m];STEP[S.type].forEach(s=>out.push(m+=s));return out};
+ const draw=()=>{const sc=scale(S.ri,S.type),set=new Set(sc.map(x=>x.pc)),lo=48;
+  keyboard($('m6K'),lo,2,{show:m=>set.has(m%12)?{fill:m%12===sc[0].pc?'#f6a6a6':'#9fe3f3',label:sc.find(x=>x.pc===m%12).name}:null});
+  const deg=['I · Tonik (ev)','II','III · Medyant','IV','V · Dominant','VI','VII'];
+  $('m6T').innerHTML=tbl(['Derece','Nota','Sonraki adım'],sc.map((x,i)=>[deg[i],`<b>${x.name}</b> <span class="mut">${x.sol}</span>`,STEP[S.type][i]===2?'Tam ses':'Yarım ses']))+
+   `<p style="text-align:center;font-weight:700;letter-spacing:1px">${STEP[S.type].map(s=>s===2?'T':'Y').join(' – ')}</p>`;
+  const rel=S.type==='maj'?scale(S.ri,'maj')[5]:scale(S.ri,'min')[2];
+  $('m6R').textContent=`Kardeş ton: ${rel.name} ${S.type==='maj'?'minör':'majör'}. Aynı yedi nota, farklı ev notası.`};
+ subs.push(draw);draw();$('m6P').onclick=()=>seq(ms(),.32,pno);$('m6D').onclick=()=>seq(ms().reverse(),.32,pno)}
+
+/* 7. gitarda majör ve minör dizi */
+function s7(){const el=$('mt7');el.innerHTML=`<p>Seçtiğin dizinin bütün notaları sapta. <span style="color:#f6a6a6">Pembe</span> kare ev notası. Notalara dokunarak çal.</p><div class="row" id="m7C" style="align-items:center"></div><div id="m7F" style="margin-top:8px"></div><div class="row">${btn('▶ Diziyi çal (6. telden)','id="m7P"')}</div>`;
+ keyCtl('m7C');const draw=()=>{const sc=scale(S.ri,S.type),mp=new Map(sc.map(x=>[x.pc,x.name]));
+  fretboard($('m7F'),[40,45,50,55,59,64],{frets:15,show:m=>mp.has(m%12)?{fill:m%12===sc[0].pc?'#f6a6a6':'#2a6f83',tc:m%12===sc[0].pc?'#1a1a1a':'#fff',label:mp.get(m%12)+(Math.floor(m/12)-1)}:null})};
+ subs.push(draw);draw();$('m7P').onclick=()=>{const sc=scale(S.ri,S.type);let m=40+((sc[0].pc-4+12)%12);const out=[m];STEP[S.type].forEach(s=>out.push(m+=s));seq(out,.32)}}
+
+/* 8. nota çemberi ve dereceler */
+function s8(){const el=$('mt8');el.innerHTML=`<p>On iki notayı bir saat gibi diz. Bir diziyi seçince hangi yedisinin kullanıldığı ve derecesi görünür. Her derecenin üstüne kurulan akor, dizideki notalardan kendiliğinden çıkar.</p>
+ <div class="row" id="m8C" style="align-items:center"></div><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><svg id="m8S" viewBox="0 0 320 320" style="width:min(100%,340px);height:auto" role="img" aria-label="Nota çemberi"></svg><div id="m8T" style="flex:1 1 280px"></div></div>`;
+ keyCtl('m8C');const RN={maj:['I','ii','iii','IV','V','vi','vii°'],min:['i','ii°','III','iv','v','VI','VII']},RC={0:'#e24b4b',2:'#2cb0e8',4:'#f0bf2a'};
+ const draw=()=>{const sc=scale(S.ri,S.type),idx=new Map(sc.map((x,i)=>[x.pc,i]));let h='<circle cx="160" cy="160" r="110" fill="none" stroke="#97a0b0" stroke-width="2"/>';
+  for(let k=0;k<12;k++){const pc=(9+k)%12,a=-Math.PI/2+k*Math.PI/6,x=160+110*Math.cos(a),y=160+110*Math.sin(a),i=idx.get(pc),on=i!==undefined;
+   const lab=on?sc[i].name:SH[pc];h+=`<circle cx="${x}" cy="${y}" r="${on?19:6}" fill="${on?'#fff':'#e9ecf2'}" stroke="${on?(RC[i]||'#222'):'none'}" stroke-width="${on?4:0}"/>`;
+   if(on)h+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="#111">${esc(lab)}</text><text x="${160+146*Math.cos(a)}" y="${160+146*Math.sin(a)+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${RC[i]||'#e9ecf2'}">${RN[S.type][i]}</text>`;
+   else h+=`<text x="${160+136*Math.cos(a)}" y="${160+136*Math.sin(a)+4}" font-size="11" text-anchor="middle" fill="#97a0b0">${SH[pc]}</text>`}
+  $('m8S').innerHTML=h;
+  const rows=sc.map((x,i)=>{const a=sc[(i+2)%7],b=sc[(i+4)%7],t=(a.pc-x.pc+12)%12,f=(b.pc-x.pc+12)%12,q=t===4&&f===7?['','Majör']:t===3&&f===7?['m','Minör']:t===3&&f===6?['dim','Azaltılmış']:['aug','Artırılmış'];
+   return [RN[S.type][i],`<b>${x.name}${q[0]}</b>`,`${x.name}–${a.name}–${b.name}`,`${t}+${f-t}`,q[1],`<button type="button" class="pl" data-ch="${i}" style="margin:0">▶</button>`]});
+  $('m8T').innerHTML=tbl(['Derece','Akor','Notalar','Yarım ses','Tür',''],rows)+`<p class="mut" style="font-size:13px">I tonik (ev), III medyant, V dominant. Büyük harfli dereceler majör, küçük harfli minör akordur.</p>`;
+  $('m8T').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ch,r=48+sc[i].pc,ns=[0,2,4].map(j=>{const p=sc[(i+j)%7].pc;let m=r+((p-sc[i].pc+12)%12);return m});ns.forEach((m,k)=>play(m,k*.06,.5))})};
+ subs.push(draw);draw()}
+
+[s1,s2,s3,s4,s5,s6,s7,s8].forEach(f=>{try{f()}catch(e){console.error(e)}});
+})();
+
 </script>
 </body>
 </html>
