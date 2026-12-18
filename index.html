@@ -1085,8 +1085,11 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  const msg=t=>{$('gpvMsg').textContent=t;$('gpvMsg').hidden=!t};
  function ensure(){if(api)return;api=new alphaTab.AlphaTabApi($('gpvAt'),{core:{fontDirectory:BASE+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
   display:{staveProfile:'Tab',scale:+$('gpvZ').value,layoutMode:'page'},player:{enablePlayer:false}});
-  api.scoreLoaded.on(s=>{score=s;const pick=Math.max(0,s.tracks.findIndex(t=>/guitar|gitar/i.test(t.name)&&!/bass|bas\b/i.test(t.name)));
-   $('gpvTr').innerHTML=s.tracks.map((t,i)=>`<option value="${i}" ${i===pick?'selected':''}>${esc(t.name)}</option>`).join('');api.renderTracks([s.tracks[pick]]);msg('')});
+  api.scoreLoaded.on(s=>{score=s;const drumT=i=>{const t=s.tracks[i];return !!(t&&(t.isPercussion||(t.staves&&t.staves[0]&&t.staves[0].isPercussion)))};
+   const wantDrum=/drum|davul/i.test($('gpvT').textContent)||s.tracks.every((t,i)=>drumT(i));
+   let pick=wantDrum?s.tracks.findIndex((t,i)=>drumT(i)):s.tracks.findIndex((t,i)=>/guitar|gitar/i.test(t.name)&&!/bass|bas\b/i.test(t.name)&&!drumT(i));
+   if(pick<0)pick=0;
+   $('gpvTr').innerHTML=s.tracks.map((t,i)=>`<option value="${i}" ${i===pick?'selected':''}>${esc(t.name)}${drumT(i)?' (davul)':''}</option>`).join('');showT(pick);msg('')});
   api.error.on(()=>msg('Dosya açılamadı.'))}
  async function show(bytes,title){$('gpvT').textContent=title;msg('Tab hazırlanıyor…');
   try{await lib()}catch(e){msg('Tab görüntüleyici yüklenemedi. İnternet bağlantını kontrol et.');return}
@@ -1097,7 +1100,10 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   msg('Dosya Drive\'dan alınıyor…');GS.withSuccessHandler(r=>show(b64(r.veri),title||r.ad)).withFailureHandler(e=>msg('Dosya alınamadı: '+(e&&e.message||'')))
    .gpDosya(id)};
  $('gpvX').onclick=()=>{$('gpv').hidden=true;document.body.style.overflow=''};
- $('gpvTr').onchange=()=>{if(api&&score)api.renderTracks([score.tracks[+$('gpvTr').value]])};
+ /* davul partisyonunda tab yoktur: davul izinde nota görünümüne geç */
+ function showT(i){const t=score.tracks[i],dr=!!(t.isPercussion||(t.staves&&t.staves[0]&&t.staves[0].isPercussion));
+  api.settings.display.staveProfile=dr?alphaTab.StaveProfile.Score:alphaTab.StaveProfile.Tab;api.updateSettings();api.renderTracks([t])}
+ $('gpvTr').onchange=()=>{if(api&&score)showT(+$('gpvTr').value)};
  $('gpvZ').onchange=()=>{if(api){api.settings.display.scale=+$('gpvZ').value;api.updateSettings();api.render()}};
  $('gpvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>show(new Uint8Array(b),f.name))};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gpv').hidden)$('gpvX').click()})}
