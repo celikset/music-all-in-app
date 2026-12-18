@@ -486,7 +486,7 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <details class="les"><summary>7. Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
 <details class="les"><summary>8. Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
 </div>
-<style>#mtS h4{margin:16px 0 6px}#m3A[hidden]{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
+<style>#mtS h4{margin:16px 0 6px}#m3A[hidden]{display:none}#m3S.ask .m3l{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
 <details class="les"><summary>Ek notlar · Ders 1</summary>
 <p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
 <h3>1. Bir şarkının tonu nasıl bulunur?</h3>
@@ -1561,7 +1561,7 @@ function s3(){const el=$('mt3');
  el.innerHTML=`<p>Notalar beş çizgili <b>porte</b> üzerine yazılır. <b>Sol anahtarı</b> ikinci çizgiyi sol (G4) yapar, <b>fa anahtarı</b> dördüncü çizgiyi fa (F3) yapar. Gitar sol anahtarıyla (bir oktav aşağı çalınır), bas fa anahtarıyla yazılır.</p>
  <svg id="m3S" viewBox="0 0 520 360" style="width:100%;height:auto;background:#fff;border-radius:10px" role="group" aria-label="Porte: notalara dokun"></svg>
  <p class="stat" id="m3T">Bir notaya dokun.</p>
- <div class="row">${btn('Bana sor','id="m3Q"')}</div><div class="ans" id="m3A" hidden>${'CDEFGAB'.split('').map(l=>`<button type="button" class="ghost" data-a="${l}">${SOL[l]} (${l})</button>`).join('')}</div>`;
+ <div class="row">${btn('Bana sor (isimler gizlenir)','id="m3Q"')}</div><div class="ans" id="m3A" hidden>${'CDEFGAB'.split('').map(l=>`<button type="button" class="ghost" data-a="${l}">${SOL[l]} (${l})</button>`).join('')}</div>`;
  const svg=$('m3S'),dn=(l,o)=>o*7+LET.indexOf(l),gap=11,X0=105,notes=[];let h='';
  const staff=(top,label,clef,cy)=>{for(let i=0;i<5;i++)h+=`<line x1="30" x2="510" y1="${top+i*2*gap}" y2="${top+i*2*gap}" stroke="#222" stroke-width="1.2"/>`;
   h+=`<text x="36" y="${cy}" font-size="${clef==='𝄞'?96:70}" fill="#222" font-family="serif">${clef}</text><text x="34" y="${top-10}" font-size="12" fill="#666">${label}</text>`};
@@ -1570,12 +1570,13 @@ function s3(){const el=$('mt3');
  [[T,0],[B,1]].forEach(([P,pi])=>{let k=0;for(let d=P.from;d<=P.to;d++,k++){const l=LET[d%7],o=Math.floor(d/7),y=P.bot-(d-P.base)*gap,x=X0+k*(390/(P.to-P.from)),m=12*(o+1)+NAT[d%7];
   const off=d-P.base;if(off<0)for(let q=-2;q>=off;q-=2)h+=`<line x1="${x-14}" x2="${x+14}" y1="${P.bot-q*gap}" y2="${P.bot-q*gap}" stroke="#222" stroke-width="1.4"/>`;if(off>8)for(let q=10;q<=off;q+=2)h+=`<line x1="${x-14}" x2="${x+14}" y1="${P.bot-q*gap}" y2="${P.bot-q*gap}" stroke="#222"/>`;
   const key=(l==='G'&&o===4&&pi===0)||(l==='F'&&o===3&&pi===1);notes.push({l,o,m,x,y,id:'n'+pi+'_'+d});
+  h+=`<text class="m3l" stroke="#fff" stroke-width="3" paint-order="stroke" x="${x}" y="${y-13}" font-size="11" font-weight="700" text-anchor="middle" fill="${key?'#c33':'#2a6f83'}" pointer-events="none">${SOL[l]}</text>`;
   h+=`<g class="m3n" data-i="${notes.length-1}" style="cursor:pointer"><rect x="${x-14}" y="${y-12}" width="28" height="24" fill="transparent"/><ellipse id="n${pi}_${d}" cx="${x}" cy="${y}" rx="9.5" ry="7" transform="rotate(-20 ${x} ${y})" fill="${key?'#d33':'#111'}"/></g>`}});
  svg.innerHTML=h;let ask=null;
  const mark=n=>{svg.querySelectorAll('ellipse').forEach(e=>e.setAttribute('stroke','none'));if(n){const e=$(n.id);e.setAttribute('stroke','#2cc6e8');e.setAttribute('stroke-width','4')}};
  svg.querySelectorAll('.m3n').forEach(g=>g.onclick=()=>{const n=notes[+g.dataset.i];play(n.m,0,.6);mark(n);if(!ask)$('m3T').textContent=`${SOL[n.l]} (${n.l}${n.o})`});
- $('m3Q').onclick=()=>{ask=notes[Math.floor(Math.random()*notes.length)];mark(ask);play(ask.m,0,.6);$('m3A').hidden=false;$('m3T').textContent='İşaretli nota hangisi?'};
- $('m3A').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!ask)return;const ok=b.dataset.a===ask.l;$('m3T').textContent=`${ok?'Doğru!':'Olmadı.'} ${SOL[ask.l]} (${ask.l}${ask.o}). Yeni soru için "Bana sor".`;ask=null})}
+ $('m3Q').onclick=()=>{svg.classList.add('ask');ask=notes[Math.floor(Math.random()*notes.length)];mark(ask);play(ask.m,0,.6);$('m3A').hidden=false;$('m3T').textContent='İşaretli nota hangisi?'};
+ $('m3A').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!ask)return;const ok=b.dataset.a===ask.l;$('m3T').textContent=`${ok?'Doğru!':'Olmadı.'} ${SOL[ask.l]} (${ask.l}${ask.o}). Yeni soru için "Bana sor".`;ask=null;svg.classList.remove('ask')})}
 
 /* klavye ve sap çizimleri */
 function fretboard(el,tuning,opt){const F=opt.frets||20,cw=34,rh=30,x0=46,top=26,n=tuning.length,W=x0+cw*(F+1)+6,H=top+rh*n+24;let h='';
