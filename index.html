@@ -304,9 +304,15 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <h1>Gitar egzersizleri</h1>
 <div class="card" id="gaX" style="margin-top:12px">
  <div class="pn"><span class="gxT" style="font-weight:600">Egzersiz</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
- <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"></div>
+ <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;overflow:hidden"></div>
  <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
- <div class="row" style="margin-top:8px"><button type="button" class="pri gxP">▶ Çal</button><button type="button" class="ghost gxL" aria-pressed="true">🔁 Döngü açık</button><button type="button" class="ghost gxM" aria-pressed="false">Metronom sesi kapalı</button><button type="button" class="ghost gxB">Kitap sayfası</button><a class="ghost gxY" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">YouTube videosu ↗</a></div>
+ <div class="row" style="margin-top:8px;align-items:center">
+  <button type="button" class="pri gxP" style="flex:0 0 auto;min-width:110px">▶ Çal</button>
+  <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" class="ghost gxD" data-d="-5" style="min-width:44px">−</button><label class="mut" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">Metronom<input type="number" class="gxBpm" min="30" max="260" style="width:76px;text-align:center"> BPM</label><button type="button" class="ghost gxD" data-d="5" style="min-width:44px">+</button></span>
+  <button type="button" class="ghost gxL" style="flex:0 0 auto">🔁 Döngü</button>
+  <button type="button" class="ghost gxM" style="flex:0 0 auto">Tık sesi kapalı</button>
+ </div>
+ <div class="row" style="margin-top:6px"><button type="button" class="ghost gxB" style="flex:0 0 auto">Kitap sayfası</button><a class="ghost gxY" target="_blank" rel="noopener" style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-decoration:none">YouTube videosu ↗</a></div>
  <p class="mut gxI" style="font-size:13px;white-space:pre-line;margin:8px 0 0"></p>
 </div>
 <style>
@@ -1054,7 +1060,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  async function gaInit(){if(ga||gaLoading)return;gaLoading=true;gxErr('Egzersiz dosyası yükleniyor…');
   try{await atLib()}catch(e){gxErr('Tab görüntüleyici yüklenemedi.');gaLoading=false;return}
   ga=new alphaTab.AlphaTabApi(gx('gxA'),{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
-   display:{staveProfile:'Tab',layoutMode:'horizontal',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollElement:document.querySelector('#gaX .gxA'),scrollMode:alphaTab.ScrollMode.Smooth,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
+   display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollMode:alphaTab.ScrollMode.Off,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
   try{ga.settings.notation.elements.set(alphaTab.NotationElement.EffectText,false);ga.settings.notation.elements.set(alphaTab.NotationElement.EffectMarker,false);ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreTitle,false);
    ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreArtist,false);ga.updateSettings()}catch(e){}
   ga.scoreLoaded.on(sc=>{gaEx=gaIndex(sc);gaLoading=false;gxErr('');gaShow()});
@@ -1063,19 +1069,23 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   if(!GS){gxErr('Egzersizler, tabloya bağlıyken burada görünür.');gaLoading=false;return}
   GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ga.load(u)})
    .withFailureHandler(e=>{gxErr('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));gaLoading=false}).gpDosya(GA_GP)}
- function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const t=+document.querySelector('.aT[data-k="G"]').value;
-  ga.playbackSpeed=t?Math.max(.25,Math.min(2,t/e.bpm)):1;gx('gxS').textContent=`orijinal ${e.bpm} BPM${t?` · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`:''}`}
+ function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const inp=gx('gxBpm');let t=+inp.value;
+  if(!t){t=+document.querySelector('.aT[data-k="G"]').value||e.bpm;inp.value=t}
+  ga.playbackSpeed=Math.max(.25,Math.min(2,t/e.bpm));gx('gxS').textContent=`orijinal ${e.bpm} BPM · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`}
+ function gaSetBpm(v){v=Math.max(30,Math.min(260,Math.round(v)||0));gx('gxBpm').value=v;const a=document.querySelector('.aT[data-k="G"]');if(a)a.value=v;try{localStorage.setItem('mo_aT_G',v)}catch(e){}gaSpeed()}
  function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;gx('gxY').href=`https://www.youtube.com/watch?list=PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW&index=${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
   if(!e){gxErr('Bu egzersiz dosyada bulunamadı.');return}gxErr('');if(gaPlaying)ga.stop();
   gx('gxI').textContent=e.text.split('\n').filter(l=>!/^Exercise:/.test(l)).join('\n');
-  ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.updateSettings();ga.render();
+  ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.settings.display.barsPerRow=e.end-e.bar+1;ga.updateSettings();ga.render();
   const sc=ga.score,a=sc.masterBars[e.bar],z=sc.masterBars[e.end];ga.playbackRange={startTick:a.start,endTick:z.start+z.calculateDuration()};
   ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;gaSpeed()}
  gx('gxP').onclick=()=>{if(!ga||!gaEx)return gaInit();gaSpeed();try{ac().resume()}catch(e){}ga.playPause()};
- gx('gxL').onclick=()=>{gaLoop=!gaLoop;gx('gxL').textContent=gaLoop?'🔁 Döngü açık':'Döngü kapalı';if(ga)ga.isLooping=gaLoop};
- gx('gxM').onclick=()=>{gaMet=!gaMet;gx('gxM').textContent=gaMet?'Metronom sesi açık':'Metronom sesi kapalı';if(ga)ga.metronomeVolume=gaMet?1:0};
+ gx('gxL').onclick=()=>{gaLoop=!gaLoop;gx('gxL').textContent=gaLoop?'🔁 Döngü':'1× Tek sefer';if(ga)ga.isLooping=gaLoop};
+ gx('gxBpm').onchange=()=>gaSetBpm(+gx('gxBpm').value);
+ document.querySelectorAll('#gaX .gxD').forEach(x=>x.onclick=()=>gaSetBpm((+gx('gxBpm').value||120)+ +x.dataset.d));
+ gx('gxM').onclick=()=>{gaMet=!gaMet;gx('gxM').textContent=gaMet?'Tık sesi açık':'Tık sesi kapalı';if(ga)ga.metronomeVolume=gaMet?1:0};
  gx('gxB').onclick=()=>{const v=$('aVG');v.hidden=!v.hidden;gx('gxB').textContent=v.hidden?'Kitap sayfası':'Kitap sayfasını gizle';if(!v.hidden)pages('G')};
- document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.aT[data-k="G"]'))gaSpeed()});
+ document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.aT[data-k="G"]')){gx('gxBpm').value=e.target.value;gaSpeed()}});
  /* kitap sayfası görüntüsü (Drive'daki özel parçalardan, pdf.js ile) */
  const shown={},off={G:0,B:0},parts={};let pdfLib=null;
  function pdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLib)return pdfLib;
