@@ -288,7 +288,7 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </section>
 <section class="view" id="v-ens-klavye">
 <h1>Klavye</h1>
-<details class="les" open><summary>Piyano klavyesi: yarım ve tam ses</summary><div id="mt5"></div></details>
+<div class="les" style="padding:14px 18px"><p class="mut" style="margin:0">Klavye beste aracına taşındı: Beste sayfasında.</p></div>
 </section>
 <section class="view" id="v-ens-bas">
 <h1>Bas</h1>
@@ -479,17 +479,20 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 
 <section class="view" id="v-teori">
 <h1>Müzik teorisi</h1>
-<p class="mut">Sunumundaki konular bölüm bölüm. Şekillere ve tuşlara dokunarak dinleyebilirsin.</p>
+<p class="mut">Dersler sırayla. Şekillere ve tuşlara dokunarak dinleyebilirsin.</p>
+<div class="tkF" id="dersT" role="tablist" aria-label="Dersler"><button type="button" class="ghost" role="tab" data-ders="0">Ders 1 · Ses ve müzik</button><button type="button" class="ghost" role="tab" data-ders="1">Ders 2 · Nota okuma</button><button type="button" class="ghost" role="tab" data-ders="2">Ders 3 · Gamlar</button><button type="button" class="ghost" role="tab" data-ders="3">Ders 4 · Dereceler ve akorlar</button><button type="button" class="ghost" role="tab" data-ders="4">Ders 5 · Modlar</button></div>
 <div id="mtS">
-<details class="les" open><summary>1. Ses ve frekans</summary><div id="mt1"></div></details>
-<details class="les"><summary>2. Frekans, harmonikler ve notalar</summary><div id="mt2"></div></details>
-<details class="les"><summary>3. Notalar ve porte</summary><div id="mt3"></div></details>
-<details class="les"><summary>4. Majör ve minör gam</summary><div id="mt6"></div></details>
-<details class="les"><summary>5. Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
-<details class="les"><summary>6. Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
+<div class="dersP" data-d="0" role="tabpanel"><h2 style="margin:14px 0 4px">Ders 1 · Ses ve müzik</h2>
+<details class="les" open><summary>Ses ve frekans</summary><div id="mt1"></div></details>
+<details class="les"><summary>Harmonikler ve notaların frekansı</summary><div id="mt2"></div></details>
 </div>
-<style>#mtS h4{margin:16px 0 6px}#m3A[hidden]{display:none}#m3S.ask .m3l{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
-<details class="les"><summary>Ek notlar · Ders 1</summary>
+<div class="dersP" data-d="1" role="tabpanel" hidden><h2 style="margin:14px 0 4px">Ders 2 · Nota okuma</h2>
+<details class="les" open><summary>Porte, sol ve fa anahtarı</summary><div id="mt3"></div></details>
+</div>
+<div class="dersP" data-d="2" role="tabpanel" hidden><h2 style="margin:14px 0 4px">Ders 3 · Gamlar</h2>
+<details class="les" open><summary>Majör ve minör gam</summary><div id="mt6"></div></details>
+<details class="les"><summary>Gitarda majör ve minör dizi</summary><div id="mt7"></div></details>
+<details class="les"><summary>Ek notlar: ton bulma, kardeş tonlar</summary>
 <p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
 <h3>1. Bir şarkının tonu nasıl bulunur?</h3>
 <p>Ton, ilk çalınan notadan değil, kulağın "eve döndüğü" yerden belli olur. Do I Wanna Know'un riff'i fa'dan başlar ama hep sol'e döner ve orada dinlenir. Bu yüzden ton sol minördür. R U Mine'da da riff fa♯'ye döner, ton fa♯ minör.</p>
@@ -561,6 +564,16 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <button class="pl" data-play="40,45,50,55,59,64" data-gap=".4">▶ Gitar açık teller</button>
 <button class="pl" data-play="38,45,50" data-gap=".4">▶ Drop D kalın teller</button>
 </details>
+</div>
+<div class="dersP" data-d="3" role="tabpanel" hidden><h2 style="margin:14px 0 4px">Ders 4 · Dereceler ve akorlar</h2>
+<details class="les" open><summary>Nota çemberi ve dereceler</summary><div id="mt8"></div></details>
+</div>
+<div class="dersP" data-d="4" role="tabpanel" hidden><h2 style="margin:14px 0 4px">Ders 5 · Modlar</h2>
+<details class="les" open><summary>Yedi mod</summary><div id="mt9"></div></details>
+</div>
+</div>
+<style>#mtS h4{margin:16px 0 6px}#mtS .dersP[hidden]{display:none}#dersT button[aria-pressed=true]{background:var(--acc);color:#041a22;border-color:var(--acc)}#m3A[hidden]{display:none}#m3S.ask .m3l{display:none}#mtS .ans{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}</style>
+
 </section>
 
 <style>
@@ -636,14 +649,10 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 
 <section class="view" id="v-beste">
 <h1>Beste</h1>
-<p class="mut">Fikirleri kaybetme: riff, melodi, akor yürüyüşü. Önce tonu seç, akorları dinleyerek dene.</p>
-<div class="pad">
-<h3 style="margin-top:0">Tondaki akorlar</h3>
-<div class="opts"><label>Ev notası<select id="bRoot"></select></label>
-<label>Renk<select id="bMode"><option value="min">Minör</option><option value="maj">Majör</option></select></label></div>
-<div class="chords" id="bChords"></div>
-<p class="mut" style="margin:10px 0 0">Bir akora dokun, çalsın. Rock'ta sık yürüyüşler: minörde i–VI–VII, majörde I–V–vi–IV.</p>
-</div>
+<p class="mut">Melodi senden: ton ve moddaki akorlarla yürüyüş kur, dinle, fikri kaydet. Riff'inin tonunu bulmak için ton bulucuyu kullan.</p>
+<div class="pad" id="bsY"><h3 style="margin-top:0">Akor yürüyüşü</h3><div id="bsYI"></div></div>
+<div class="pad" id="bsT"><h3 style="margin-top:0">Ton bulucu</h3><div id="bsTI"></div></div>
+<details class="les"><summary>Piyano klavyesi: yarım ve tam ses</summary><div id="mt5"></div></details>
 <form class="frm" data-sheet="Beste">
 <label>Beste<input name="Beste" placeholder="Örn. Beste 1" required></label>
 <label>Bölüm<select name="Bölüm"><option>Riff</option><option>Intro</option><option>Verse</option><option>Pre-chorus</option><option>Chorus</option><option>Bridge</option><option>Outro</option><option>Melodi</option></select></label>
@@ -735,7 +744,7 @@ function save(sayfa,satir,cb){if(!GS||!user){cb&&cb(false);return}
 
 /* routing */
 const views=[...document.querySelectorAll('section.view')].map(s=>s.id.slice(2));
-const SUB={ens:[['ens-davul','Davul'],['ens-klavye','Klavye'],['ens-bas','Bas'],['ens-gitar','Elektro gitar']],egz:[['egz-takip','Takip'],['egz-gitar','Gitar'],['egz-bas','Bas'],['egz-davul','Davul'],['egz-riff','Riff rutini']]};
+const SUB={ens:[['ens-davul','Davul'],['ens-gitar','Elektro gitar'],['ens-bas','Bas']],egz:[['egz-takip','Takip'],['egz-gitar','Gitar'],['egz-bas','Bas'],['egz-davul','Davul'],['egz-riff','Riff rutini']]};
 const grp=v=>v==='uygulamalar'||v.startsWith('app-')?'app':v.startsWith('ens-')?'ens':v.startsWith('egz-')?'egz':null;
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamalar',g=grp(v);
  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
@@ -743,6 +752,10 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamal
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)}
 addEventListener('hashchange',route);route();
+/* müzik teorisi: ders sekmeleri */
+{const sel=i=>{try{localStorage.setItem('mo_ders',i)}catch(e){}document.querySelectorAll('#dersT [data-ders]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.ders==i);b.setAttribute('aria-selected',b.dataset.ders==i)});document.querySelectorAll('#mtS .dersP').forEach(p=>p.hidden=p.dataset.d!=i)};
+ document.querySelectorAll('#dersT [data-ders]').forEach(b=>b.onclick=()=>sel(b.dataset.ders));let d0='0';try{d0=localStorage.getItem('mo_ders')||'0'}catch(e){}sel(d0)}
+
 
 
 /* davul: metronom */
@@ -1513,18 +1526,6 @@ document.querySelectorAll('form[data-sheet]').forEach(f=>{const d=f.querySelecto
   if(!GS){m.textContent='Bu önizlemede kayıt tutulmuyor; uygulama linkinden açınca tabloya yazar.';return}
   m.textContent='Kaydediliyor…';save(f.dataset.sheet,row,ok=>{m.textContent=ok?'Kaydedildi ✓':'Kayıt başarısız, tekrar dene.';if(ok){f.querySelectorAll('textarea,input:not([type=date]):not([name=Beste]):not([name=Ton])').forEach(i=>i.value='')}})})});
 
-/* beste: tondaki akorlar */
-{const R=$('bRoot');R.innerHTML=NAMES.map((n,i)=>`<option value="${i}" ${i===7?'selected':''}>${n} (${LET[i]})</option>`).join('');
- const MODES={maj:{o:[0,2,4,5,7,9,11],q:['','m','m','','','m','°'],r:['I','ii','iii','IV','V','vi','vii°']},
-  min:{o:[0,2,3,5,7,8,10],q:['m','°','','m','m','',''],r:['i','ii°','III','iv','v','VI','VII']}};
- const FL={1:'D♭',3:'E♭',6:'G♭',8:'A♭',10:'B♭'};
- function draw(){const r=+R.value,M=MODES[$('bMode').value],flat=[5,10,3,8,1].includes(r)||($('bMode').value==='min'&&[2,7,0,5].includes(r));
-  $('bTon').value=`${NAMES[r]} ${$('bMode').value==='min'?'minör':'majör'}`;
-  $('bChords').innerHTML=M.o.map((o,i)=>{const pc=(r+o)%12,nm=(flat&&FL[pc])?FL[pc]:LET[pc];return `<button type="button" data-i="${i}">${nm}${M.q[i]}<small>${M.r[i]}</small></button>`}).join('');
-  $('bChords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,root=48+((r+M.o[i])%12),q=M.q[i],th=q==='m'||q==='°'?3:4,fi=q==='°'?6:7;
-   try{[root,root+th,root+fi].forEach(m=>pluck(m,0,0.4));pluck(root-12,0,0.35)}catch(e){}})}
- R.onchange=draw;$('bMode').onchange=draw;draw()}
-
 /* teori: majör/minör */
 let chord=null,cs={ok:0,n:0},cDone=false;
 function cNew(){const r=48+Math.floor(Math.random()*12);chord={r,q:Math.random()<.5?'maj':'min'};cDone=false;$('cStat').textContent=''}
@@ -1555,7 +1556,11 @@ const tbl=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</
 
 /* dizi yazımı: her harf bir kez */
 const ROOTS=[['C',0],['C♯',1],['D♭',1],['D',2],['E♭',3],['E',4],['F',5],['F♯',6],['G',7],['A♭',8],['A',9],['B♭',10],['B',11]];
-const STEP={maj:[2,2,1,2,2,2,1],min:[2,1,2,2,1,2,2]};
+const STEP={maj:[2,2,1,2,2,2,1],min:[2,1,2,2,1,2,2],dor:[2,1,2,2,2,1,2],phr:[1,2,2,2,1,2,2],lyd:[2,2,2,1,2,2,1],mix:[2,2,1,2,2,1,2],loc:[1,2,2,1,2,2,2]};
+const MODLAR=[['maj','İyonyen (majör)','Parlak, mutlu, tam çözülen.',-1,'maj'],['dor','Doryen','Minör ama umutlu; 6. derece büyük. Funk, rock, Santana.',5,'min'],
+ ['phr','Frigyen','Karanlık, İspanyol/metal havası; 2. derece küçük.',1,'min'],['lyd','Lidyen','Rüya gibi, havada; 4. derece artık.',3,'maj'],
+ ['mix','Miksolidyen','Rock ve blues majörü; 7. derece küçük.',6,'maj'],['min','Eolyen (doğal minör)','Hüzünlü, klasik minör.',-1,'min'],
+ ['loc','Lokriyen','Gergin, kararsız; 5. derece küçük. Nadiren kullanılır.',4,'min']];
 function scale(ri,type){const [rn,rp]=ROOTS[ri],L=LET.indexOf(rn[0]);let p=rp;const out=[];
  for(let i=0;i<7;i++){const l=(L+i)%7,d=((p-NAT[l]+18)%12)-6;out.push({pc:p%12,name:LET[l]+ACC[d],sol:SOL[LET[l]]+ACC[d]});p+=STEP[type][i]}return out}
 const S={ri:0,type:'maj'},subs=[];const setS=()=>subs.forEach(f=>f());
@@ -1695,7 +1700,72 @@ function s8(){const el=$('mt8');el.innerHTML=`<p>On iki notayı bir saat gibi di
   $('m8T').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ch,r=48+sc[i].pc,ns=[0,2,4].map(j=>{const p=sc[(i+j)%7].pc;let m=r+((p-sc[i].pc+12)%12);return m});ns.forEach((m,k)=>play(m,k*.06,.5))})};
  subs.push(draw);draw()}
 
-[s1,s2,s3,()=>s4('mt4g',['gtr','dd']),()=>s4('mt4b',['bas']),s5,s6,s7,s8].forEach(f=>{try{f()}catch(e){console.error(e)}});
+
+/* Ders 5: modlar */
+function s9(){const el=$('mt9');let ri=0,mi=1;
+ el.innerHTML=`<p>Mod, aynı yedi notalık dizinin farklı bir notasında "eve oturmak"tır. Do majörün notalarını (beyaz tuşlar) Re'den başlatırsan Re Doryen, Mi'den başlatırsan Mi Frigyen olur. Her modu majör ya da minörle karşılaştırınca tek bir notası farklıdır; o not modun rengini verir.</p>
+ ${tbl(['Mod','Başladığı derece','Formül','Neye benzer, farkı','Hissi'],MODLAR.map((m,i)=>[`<b>${m[1]}</b>`,['I','II','III','IV','V','VI','VII'][[0,1,2,3,4,5,6][i]],STEP[m[0]].map(x=>x===2?'T':'Y').join(' '),m[3]<0?'temel dizi':(m[4]==='maj'?'majör':'minör')+', '+(m[3]+1)+'. derece farklı',m[2].split(';')[0]]))}
+ <div class="row" style="align-items:center"><label class="mut" style="display:inline-flex;gap:6px;align-items:center">Ev notası<select id="m9R">${ROOTS.map(([n],i)=>`<option value="${i}">${n} (${SOL[n[0]]}${n.slice(1)})</option>`).join('')}</select></label></div>
+ <div class="tkF" id="m9M">${MODLAR.map((m,i)=>`<button type="button" class="ghost" data-m="${i}">${m[1].split(' ')[0]}</button>`).join('')}</div>
+ <div id="m9K"></div><div id="m9T"></div>
+ <div class="row">${btn('▶ Modu çal','id="m9P"')}${btn('▶ Ev notası üstünde çal (drone)','id="m9D"')}${btn('▶ Karşılaştır: majör/minör','id="m9C"')}</div>`;
+ const ms=t=>{const sc=scale(ri,t);let m=48+sc[0].pc;const o=[m];STEP[t].forEach(x=>o.push(m+=x));return o};
+ const draw=()=>{const M=MODLAR[mi],sc=scale(ri,M[0]),set=new Set(sc.map(x=>x.pc)),ch=M[3]>=0?sc[M[3]].pc:-1;
+  el.querySelectorAll('#m9M [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mi));
+  keyboard($('m9K'),48,2,{show:m=>set.has(m%12)?{fill:m%12===sc[0].pc?'#f6a6a6':m%12===ch?'#f0bf2a':'#9fe3f3',label:sc.find(x=>x.pc===m%12).name}:null});
+  $('m9T').innerHTML=`<p><b>${sc[0].name} ${M[1]}</b>: ${sc.map(x=>x.name).join(' – ')}. ${M[2]}${ch>=0?` <span style="color:#f0bf2a">Sarı tuş</span> karakter notası.`:''}</p>
+   <p class="mut" style="font-size:14px">Aynı notaları kullanan majör: ${(()=>{const k=[0,10,8,7,5,3,1][mi];const pc=(ROOTS[ri][1]+k)%12;return SH[pc]})()} majör.</p>`};
+ $('m9R').onchange=e=>{ri=+e.target.value;draw()};el.querySelectorAll('#m9M [data-m]').forEach(b=>b.onclick=()=>{mi=+b.dataset.m;draw()});
+ $('m9P').onclick=()=>seq(ms(MODLAR[mi][0]),.3,pno);
+ $('m9D').onclick=()=>{const o=ms(MODLAR[mi][0]);tone(hz(o[0]-12),o.length*.35+1,.18);seq(o,.35,pno)};
+ $('m9C').onclick=()=>{const M=MODLAR[mi];seq(ms(M[4]),.25,pno);setTimeout(()=>seq(ms(M[0]),.25,pno),2400)};draw()}
+
+/* Beste: akor yürüyüşü ve ton bulucu */
+function besteY(){const el=$('bsYI');if(!el)return;let ri=11,mi=5,yol=[],yedi=false,loopOn=false,tm=null;
+ const PRE={maj:[['I','V','vi','IV'],['I','vi','IV','V'],['ii','V','I'],['I','IV','V','IV']],min:[['i','VI','III','VII'],['i','iv','v','i'],['i','VII','VI','VII'],['i','VI','iv','v']],
+  dor:[['i','IV'],['i','IV','i','VII']],mix:[['I','VII','IV','I'],['I','VII','IV']],phr:[['i','II','i'],['i','II','VII','i']],lyd:[['I','II','I'],['I','II','vii','I']],loc:[['i°','II','i°']]};
+ el.innerHTML=`<div class="row" style="align-items:center"><label class="mut" style="display:inline-flex;gap:6px;align-items:center">Ton<select id="bR">${ROOTS.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')}</select></label>
+  <label class="mut" style="display:inline-flex;gap:6px;align-items:center">Mod<select id="bM">${MODLAR.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('')}</select></label>
+  <label class="chk" style="margin:0"><input type="checkbox" id="b7"> 7'li akorlar</label></div>
+  <div class="chords" id="bC"></div>
+  <p class="mut" style="font-size:13px;margin:6px 0">Akora dokun: çalar ve yürüyüşe eklenir. Hazır yürüyüşler:</p><div class="tkF" id="bP"></div>
+  <div class="pad" style="background:var(--soft)"><div id="bY" style="display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center"></div>
+  <div class="row" style="align-items:center">${btn('▶ Çal','id="bPl"')}<button type="button" class="ghost" id="bLp">🔁 Döngü kapalı</button><label class="mut" style="display:inline-flex;gap:6px;align-items:center">Tempo<input type="number" id="bT" value="90" min="40" max="200" style="width:70px"></label><button type="button" class="ghost" id="bX">Temizle</button><button type="button" class="ghost" id="bF">Forma yaz ↓</button></div></div>`;
+ const RN=['I','II','III','IV','V','VI','VII'];
+ function akorlar(){const M=MODLAR[mi],sc=scale(ri,M[0]);return sc.map((x,i)=>{const t=(sc[(i+2)%7].pc-x.pc+12)%12,f=(sc[(i+4)%7].pc-x.pc+12)%12,s7=(sc[(i+6)%7].pc-x.pc+12)%12;
+  const q=t===4&&f===7?'':t===3&&f===7?'m':t===3&&f===6?'°':'+',r=q==='m'||q==='°'?RN[i].toLowerCase()+(q==='°'?'°':''):RN[i]+(q==='+'?'+':'');
+  const n7=yedi?(q===''?(s7===11?'maj7':'7'):q==='m'?'7':q==='°'?(s7===10?'ø7':'°7'):''):'';
+  return {ad:x.name+(q==='°'&&yedi?'':q==='°'?'°':q==='+'?'+':q)+(n7&&q==='°'?n7:n7),r,ns:[0,2,4].concat(yedi?[6]:[]).map(j=>sc[(i+j)%7].pc),kok:x.pc}})}
+ function cal(a,when=0){const b=36+a.kok;play(b,when,.45);let prev=48+a.kok;a.ns.forEach((p,k)=>{let m=48+p;while(m<prev)m+=12;prev=m;play(m,when+k*.02,.35)})}
+ function draw(){const A=akorlar(),M=MODLAR[mi];
+  $('bC').innerHTML=A.map((a,i)=>`<button type="button" data-i="${i}">${esc(a.ad)}<small>${esc(a.r)}</small></button>`).join('');
+  $('bC').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const a=A[+b.dataset.i];cal(a);yol.push(+b.dataset.i);drawY()});
+  $('bP').innerHTML=(PRE[M[0]]||[]).map((p,k)=>`<button type="button" class="ghost" data-p="${k}">${p.join(' – ')}</button>`).join('');
+  $('bP').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[M[0]][+b.dataset.p];yol=p.map(r=>A.findIndex(a=>a.r.replace(/[°+]/g,'')===r.replace(/[°+]/g,''))).filter(i=>i>=0);drawY();oynat()});drawY()}
+ function drawY(){const A=akorlar();$('bY').innerHTML=yol.length?yol.map((i,k)=>`<button type="button" class="ghost" data-k="${k}" title="Çıkar" style="min-height:40px">${esc(A[i].ad)} <small class="mut">${esc(A[i].r)}</small> ✕</button>`).join(''):'<span class="mut">Yürüyüş boş. Akorlara dokunarak ekle.</span>';
+  $('bY').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{yol.splice(+b.dataset.k,1);drawY()})}
+ function oynat(){clearTimeout(tm);if(!yol.length)return;const A=akorlar(),bar=4*60/(+$('bT').value||90);
+  yol.forEach((i,k)=>{cal(A[i],k*bar);for(let q=1;q<4;q++)play(36+A[i].kok,k*bar+q*bar/4,.25)});if(loopOn)tm=setTimeout(oynat,yol.length*bar*1000)}
+ $('bR').value=ri;$('bM').value=mi;$('bR').onchange=e=>{ri=+e.target.value;draw()};$('bM').onchange=e=>{mi=+e.target.value;draw()};$('b7').onchange=e=>{yedi=e.target.checked;draw()};
+ $('bPl').onclick=oynat;$('bLp').onclick=()=>{loopOn=!loopOn;$('bLp').textContent=loopOn?'🔁 Döngü açık':'🔁 Döngü kapalı';if(!loopOn)clearTimeout(tm)};$('bX').onclick=()=>{yol=[];clearTimeout(tm);drawY()};
+ $('bF').onclick=()=>{const A=akorlar(),f=document.querySelector('form[data-sheet="Beste"]');if(!f)return;f.elements['Ton'].value=ROOTS[ri][0]+' '+MODLAR[mi][1];
+  f.elements['Akorlar'].value=yol.map(i=>A[i].ad).join(' – ')+'  ('+yol.map(i=>A[i].r).join(' – ')+')';const t=f.elements['Tempo (BPM)'];if(t)t.value=$('bT').value;f.scrollIntoView({behavior:'smooth',block:'start'})};
+ window.besteTon=(r,m)=>{ri=r;mi=m;$('bR').value=ri;$('bM').value=mi;draw();$('bsY').scrollIntoView({behavior:'smooth'})};
+ draw()}
+function besteT(){const el=$('bsTI');if(!el)return;const sec=new Set();
+ el.innerHTML=`<p class="mut" style="font-size:14px;margin-top:0">Riff'indeki notalara klavyede dokun (sırası önemli değil). Riff'in "eve döndüğü" notayı da seçersen sonuç netleşir.</p>
+  <div id="btK"></div><div class="row" style="align-items:center"><label class="mut" style="display:inline-flex;gap:6px;align-items:center">Ev notası<select id="btE"><option value="-1">Bilmiyorum</option>${SH.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select></label><button type="button" class="ghost" id="btX">Temizle</button></div><div id="btS"></div>`;
+ const draw=()=>{keyboard($('btK'),48,2,{show:m=>sec.has(m%12)?{fill:'#9fe3f3'}:null});
+  $('btK').querySelectorAll('.kbn').forEach(g=>{const o=g.onclick;g.onclick=()=>{const p=+g.dataset.m%12;sec.has(p)?sec.delete(p):sec.add(p);o&&o();draw()}});
+  const ev=+$('btE').value;if(!sec.size){$('btS').innerHTML='<p class="mut">Notalar seçilmedi.</p>';return}
+  const c=[];ROOTS.forEach(([n,rp],ri)=>{if(n.includes('♯')&&n!=='F♯')return;[5,0,1,6].forEach(mi=>{const sc=scale(ri,MODLAR[mi][0]),set=new Set(sc.map(x=>x.pc));let ok=0;sec.forEach(p=>{if(set.has(p))ok++});
+   const fit=ok/sec.size,ex=sc.length-ok;let p=fit*100-ex*.5+(ev>=0&&sc[0].pc===ev?30:0)+(mi===5||mi===0?2:0);if(fit===1)c.push({ri,mi,p,ad:sc[0].name+' '+MODLAR[mi][1]})})});
+  c.sort((a,b)=>b.p-a.p);const top=c.slice(0,5);
+  $('btS').innerHTML=top.length?`<p style="margin:8px 0 4px"><b>Uyan tonlar:</b></p>`+top.map((x,i)=>`<button type="button" class="${i?'ghost':'pri'}" data-t="${x.ri},${x.mi}" style="margin:3px">${esc(x.ad)}</button>`).join('')+'<p class="mut" style="font-size:13px">Birine dokun: akor yürüyüşü o tona geçer.</p>':'<p class="mut">Bu notaların hepsini içeren tek bir majör/minör/doryen/miksolidyen yok. Belki kromatik bir geçiş notası var; birini çıkarıp dene.</p>';
+  $('btS').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const [r,m]=b.dataset.t.split(',').map(Number);window.besteTon&&window.besteTon(r,m)})};
+ $('btE').onchange=draw;$('btX').onclick=()=>{sec.clear();draw()};draw()}
+
+[s1,s2,s3,()=>s4('mt4g',['gtr','dd']),()=>s4('mt4b',['bas']),s5,s6,s7,s8,s9,besteY,besteT].forEach(f=>{try{f()}catch(e){console.error(e)}});
 })();
 
 </script>
