@@ -363,7 +363,7 @@ body.kid #topnav,body.kid #subnav{display:none!important}
 <div class="row kK" style="align-items:center"><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidBg" checked> Şarkıyı arkada çal</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidDr"> Davulu da duy</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidKolay"> Basit: sadece kick ve trampet</label></div>
 
 <div class="row" style="align-items:center;margin-top:12px"><span style="font-size:18px;font-weight:700">Zorluk</span><div class="row" id="kidZor" role="group" aria-label="Zorluk" style="margin:0;flex:1 1 auto"><button type="button" class="ghost" data-z="kolay">🙂 Kolay</button><button type="button" class="ghost" data-z="orta">😎 Orta</button><button type="button" class="ghost" data-z="zor">🔥 Zor</button></div></div><p class="mut" id="kidZorM" style="font-size:14px;margin:2px 0 0"></p>
-<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="kidStop" disabled style="min-height:54px;font-size:19px">⏹ Durdur</button><button type="button" class="ghost" id="kidBack" disabled style="min-height:54px;font-size:19px">⏮ Başa dön</button></div>
+<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="kidStop" disabled style="min-height:54px;font-size:19px">⏸ Durdur</button><button type="button" class="ghost" id="kidEnd" disabled style="min-height:54px;font-size:19px">⏹ Bitir</button><button type="button" class="ghost" id="kidBack" disabled style="min-height:54px;font-size:19px">⏮ Başa dön</button></div>
 <div class="row" id="kidGor" role="group" aria-label="Görünüm" style="margin-top:12px"><button type="button" class="ghost" data-g="serit" aria-pressed="true">🎼 Düşen notalar</button><button type="button" class="ghost" data-g="kit" aria-pressed="false">🥁 Davul görünümü</button></div><canvas id="kidCv" width="900" height="440" aria-label="Akan notalar"></canvas>
 <div class="kidPads"><button type="button" data-kp="Hi-hat" style="background:#7bdff2">Hi-hat</button><button type="button" data-kp="Zil" style="background:#ffd166">Zil</button><button type="button" data-kp="Trampet" style="background:#f7d6e0">Trampet</button><button type="button" data-kp="Kick" style="background:#b2f7ef">Kick</button><button type="button" data-kp="Tom 1" style="background:#f0abfc">Tom 1</button><button type="button" data-kp="Tom 2" style="background:#c4b5fd">Tom 2</button><button type="button" data-kp="Tom 3" style="background:#93c5fd">Tom 3</button><button type="button" data-kp="Ride" style="background:#fb923c">Ride</button></div>
 <p id="kidRes" aria-live="polite"></p>
@@ -950,11 +950,19 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   else{const p=x.p,bpm=+$('kidBpm').value;spb=60/bpm;const bars=4;ns=[];for(let b=0;b<bars;b++)Object.entries(p.l).forEach(([ln,str])=>[...str].forEach((ch,i)=>{if(ch==='x')ns.push({ln,t:t0+(4+b*4+i/p.bol)*spb,res:null})}));
    beats=[];for(let k=0;k<(bars+1)*4;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});end=t0+(bars+1)*4*spb+0.4}
   ns.sort((a,b)=>a.t-b.t);game={name,c,t0,spb,ns,end,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:bgq,bi:0,di:0,dr:$('kidDr').checked,done};
-  game.clk=[];beats.forEach(b=>{const o=c.createOscillator(),g=c.createGain();game.clk.push(o);o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;g.gain.setValueAtTime(b.acc===1?.5:.25,b.t);g.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(g).connect(c.destination);o.start(b.t);o.stop(b.t+.06)});
+  game.beats=beats;game.cin=t0;game.clk=[];klik(game,beats);
+
   $('kidRes').textContent='Bagetleri kaldır: 1, 2, 3, 4!';kBtn();requestAnimationFrame(draw)}
- function kBtn(){const on=!!game||!!window.__konser;$('kidStop').disabled=!on;$('kidBack').disabled=!game}
+ function klik(g,bs){const c=g.c;bs.forEach(b=>{const o=c.createOscillator(),gn=c.createGain();g.clk.push(o);o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;gn.gain.setValueAtTime(b.acc===1?.5:.25,b.t);gn.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(gn).connect(c.destination);o.start(b.t);o.stop(b.t+.06)})}
+ function duraklat(){const g=game;if(!g||g.paused)return;g.paused=g.c.currentTime;(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});g.clk=[];$('kidRes').textContent='Durdu. Devam edince 4 sayıp kaldığın yerden başlar.';kBtn()}
+ function devam(){const g=game;if(!g||!g.paused)return;const c=g.c,now=c.currentTime+.3,p=g.paused,sh=now+4*g.spb-p;
+  g.ns.forEach(n=>{n.t+=sh});g.bg.forEach(n=>{n.t+=sh});g.end+=sh;g.beats=g.beats.filter(b=>b.t>=p).map(b=>({t:b.t+sh,acc:b.acc}));
+  const cin=[];for(let k=0;k<4;k++)cin.push({t:now+k*g.spb,acc:1});g.clk=[];klik(g,cin.concat(g.beats));g.cin=now;g.paused=0;
+  $('kidRes').textContent='Bagetleri kaldır: 1, 2, 3, 4!';kBtn();requestAnimationFrame(draw)}
+ function kBtn(){const on=!!game||!!window.__konser;$('kidStop').disabled=!game;$('kidStop').textContent=game&&game.paused?'▶ Devam et':'⏸ Durdur';$('kidEnd').disabled=!on;$('kidBack').disabled=!game}
  function stopGame(sessiz){const g=game;if(!g)return null;game=null;(g.clk||[]).forEach(o=>{try{o.stop()}catch(e){}});const d=g.done;if(!sessiz&&d)d(null);kBtn();return d}
- $('kidStop').onclick=()=>{window.__kAbort=1;const had=!!game;stopGame(false);if(!had&&window.__konser)window.__konser=0;$('kidRes').textContent='Durduruldu.';setTimeout(()=>{window.__kAbort=0;kBtn()},50)};
+ $('kidStop').onclick=()=>{if(!game)return;game.paused?devam():duraklat()};
+ $('kidEnd').onclick=()=>{window.__kAbort=1;const had=!!game;stopGame(false);if(!had&&window.__konser)window.__konser=0;$('kidRes').textContent='Durduruldu.';setTimeout(()=>{window.__kAbort=0;kBtn()},50)};
  $('kidBack').onclick=()=>{if(!game)return;const d=stopGame(true);$('kidRes').textContent='Baştan…';setTimeout(()=>start(d),400)};
  const GMK={Kick:36,Trampet:38,'Hi-hat':42,'Tom 1':48,'Tom 2':45,'Tom 3':43,Zil:49,Ride:51},SFU='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/soundfont/sonivox.sf2',gmLoad=()=>GM.load(SFU).catch(()=>{});
  function drum(ln,w){if(GM.ready()){try{const c=ac();GM.note(c,128,0,GMK[ln]||38,105,c.currentTime+w,.3)}catch(e){}return}try{const c=ac(),t=c.currentTime+w,g=c.createGain();g.connect(c.destination);
@@ -1018,9 +1026,10 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   x.setTransform(1,0,0,1,0,0)}
  $('kidCv').addEventListener('pointerdown',e=>{if(gorunum!=='kit'||!game)return;const cv=$('kidCv'),b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*900/b.width,py=(e.clientY-b.top)*440/b.height;
   let best=null,bd=1e9;SIRA.slice().reverse().forEach(ln=>{const p=KIT[ln],d=Math.hypot((px-p.x)/p.r,(py-p.y)/(p.r*(p.ry||.6)));if(d<1.1&&d<bd){bd=d;best=ln}});if(best){e.preventDefault();drum(best,0);hit(best)}});
- function hit(ln){if(!game)return;(game.fl=game.fl||{})[ln]=game.c.currentTime;const t=game.c.currentTime;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<zr().w&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
+ function hit(ln){if(!game||game.paused)return;(game.fl=game.fl||{})[ln]=game.c.currentTime;const t=game.c.currentTime;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<zr().w&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
   if(best){const d=Math.abs(best.t-t);best.res=d<zr().s?'super':d<zr().i?'iyi':'kac';game.sc[best.res]++;game.msg=best.res==='super'?'Harika! 🤘':best.res==='iyi'?'İyi!':'Kaçtı';game.msgT=t}}
  function draw(){const g=game;if(!g)return;const cv=$('kidCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,t=g.c.currentTime,hx=140,pps=W/(4*g.spb*1.6),LH=(H-20)/LANES.length;
+  if(g.paused){if(!g.pd){g.pd=1;x.fillStyle='#000a';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='bold 46px system-ui';x.textAlign='center';x.fillText('⏸ Durdu',W/2,H/2);x.textAlign='start'}return}g.pd=0;
   while(g.bi<g.bg.length&&g.bg[g.bi].t<t+.4){const n=g.bg[g.bi++];if(n.t>=t-.05){try{if(GM.ready())GM.note(g.c,0,n.prog,n.key,Math.min(127,n.v||90),Math.max(t,n.t),n.dur||.3,null,.55);else(n.bas?bassN:pluck)(n.key,Math.max(0,n.t-t),.18)}catch(e){}}}
   if(g.dr)while(g.di<g.ns.length&&g.ns[g.di].t<t+.4){const n=g.ns[g.di++];if(n.t>=t-.05)drum(n.ln,Math.max(0,n.t-t))}
   if(gorunum==='kit'){kitDraw(x,W,H,t,g)}else{
@@ -1039,7 +1048,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
    if(n.res==='super'){x.font='22px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('⭐',cx,py+1);x.textAlign='start';x.textBaseline='alphabetic'}});
   VO.forEach((ln,i)=>{x.fillStyle='#0b0614ee';x.fillRect(i*CW+2,H-34,CW-4,30);x.fillStyle=COL[ln];x.font='bold 17px system-ui';x.textAlign='center';x.fillText(ln,i*CW+CW/2,H-13);x.textAlign='start'});}
   if(g.msg&&t-g.msgT<.6){x.fillStyle=g.msg[0]==='H'?'#ffd60a':'#fff';x.font='bold 40px system-ui';x.textAlign='center';x.fillText(g.msg,W/2,H*.4);x.textAlign='start'}
-  if(t<g.t0+4*g.spb){x.fillStyle='#fff';x.font='bold 60px system-ui';x.fillText(String(Math.min(4,Math.floor((t-g.t0)/g.spb)+1)),W/2-15,H/2+20)}
+  if(t>=g.cin&&t<g.cin+4*g.spb){x.fillStyle='#fff';x.font='bold 60px system-ui';x.fillText(String(Math.min(4,Math.floor((t-g.cin)/g.spb)+1)),W/2-15,H/2+20)}
   if(t>g.end){finish();return}requestAnimationFrame(draw)}
  function finish(){const g=game;game=null;kBtn();const tot=g.ns.length||1,pts=g.sc.super+g.sc.iyi*.6,pct=Math.round(100*pts/tot),st=pct>=85?3:pct>=60?2:pct>=35?1:0;
   const old=stars[g.name]||0;if(st>old){stars[g.name]=st;SJ(KEY()+'_y',stars)}
