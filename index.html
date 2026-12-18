@@ -590,7 +590,8 @@ function askUser(){$('uList').innerHTML=users.length?users.map(u=>`<button type=
  $('uList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setUser(b.dataset.u));$('uDlg').hidden=false}
 $('uForm').addEventListener('submit',e=>e.preventDefault());
 $('uChange').onclick=askUser;
-function checkUser(){if(user&&users.includes(user)){$('uName').textContent=user;window.repLoad&&window.repLoad()}else{user='';askUser()}}
+function checkUser(){if(!GS){user='Misafir';$('uName').textContent='Kayıtsız';$('uChange').hidden=true;$('uDlg').hidden=true;window.repLoad&&window.repLoad();return}
+ if(user&&users.includes(user)){$('uName').textContent=user;window.repLoad&&window.repLoad()}else{user='';askUser()}}
 if(GS){GS.withSuccessHandler(l=>{users=l||[];if(!users.length)$('uMsg').textContent='Henüz kullanıcı tanımlı değil. Tablodaki Kullanıcılar sayfasına isim ekle.';checkUser()})
  .withFailureHandler(()=>{$('uMsg').textContent='Kullanıcı listesi alınamadı.';askUser()}).kullanicilar()}else checkUser();
 $('sync').textContent=GS?'Tabloya bağlı':'Kayıt kapalı (önizleme)';
@@ -1038,7 +1039,7 @@ $('tabFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('gpv').hidden
   try{localStorage.setItem('mo_key',k)}catch(err){}$('kMsg').textContent='Bağlanıyor…';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({anahtar:k,fn:'kullanicilar',args:[]})}).then(r=>r.json())
    .then(j=>{if(j.ok){location.reload()}else $('kMsg').textContent=j.hata||'Bağlanamadı'}).catch(()=>{$('kMsg').textContent='Sunucuya ulaşılamadı. Dağıtım erişimi "Herkes" mi?'})});
- $('kSkip').onclick=()=>{$('kDlg').hidden=true};
+ $('kSkip').onclick=()=>{$('kDlg').hidden=true;$('uDlg').hidden=true};
  if(standalone&&!API_KEY)keyAsk();
  if(standalone&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}
 
