@@ -468,8 +468,18 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 
 <section class="view" id="v-teori">
 <h1>Müzik teorisi</h1>
-<p class="mut">Dersler konu konu ilerliyor. İlk konu: müzik teorisi.</p>
-<h2>Müzik teorisi</h2>
+<p class="mut">Sunumundaki sayfalar bölüm bölüm. Bir bölümü açınca sayfaları yüklenir.</p>
+<div id="mtS">
+<details class="les" data-sl="1-1"><summary>1. Ses ve frekans</summary><div class="mtP"></div></details>
+<details class="les" data-sl="2-3"><summary>2. Frekans, harmonikler ve notalar</summary><div class="mtP"></div></details>
+<details class="les" data-sl="4-4"><summary>3. Notalar ve porte</summary><div class="mtP"></div></details>
+<details class="les" data-sl="5-9"><summary>4. Gitar klavyesinde notalar</summary><div class="mtP"></div></details>
+<details class="les" data-sl="10-10"><summary>5. Piyano klavyesi: yarım ve tam ses</summary><div class="mtP"></div></details>
+<details class="les" data-sl="11-11"><summary>6. Majör ve minör gam</summary><div class="mtP"></div></details>
+<details class="les" data-sl="12-13"><summary>7. Gitarda majör ve minör dizi</summary><div class="mtP"></div></details>
+<details class="les" data-sl="14-16"><summary>8. Nota çemberi ve dereceler</summary><div class="mtP"></div></details>
+</div>
+<style>#mtS .mtP canvas{width:100%;height:auto;display:block;margin:10px 0;border-radius:10px;background:#fff}</style>
 <div class="pad">
 <h3 style="margin-top:0">Majör mü, minör mü?</h3>
 <p class="mut" style="margin-top:0">Bir akor çalınır. Parlak mı, karanlık mı?</p>
@@ -477,7 +487,7 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <div class="row"><button class="ghost" data-c="maj">Majör</button><button class="ghost" data-c="min">Minör</button></div>
 <p class="stat" id="cStat"></p>
 </div>
-<details class="les" open><summary>Ders 1 · Müzik teorisine giriş</summary>
+<details class="les"><summary>Ek notlar · Ders 1</summary>
 <p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
 <h3>1. Bir şarkının tonu nasıl bulunur?</h3>
 <p>Ton, ilk çalınan notadan değil, kulağın "eve döndüğü" yerden belli olur. Do I Wanna Know'un riff'i fa'dan başlar ama hep sol'e döner ve orada dinlenir. Bu yüzden ton sol minördür. R U Mine'da da riff fa♯'ye döner, ton fa♯ minör.</p>
@@ -726,6 +736,12 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamal
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)}
 addEventListener('hashchange',route);route();
+/* müzik teorisi: sunum sayfaları (Drive'daki özel PDF, kod MT), bölüm açılınca yüklenir */
+document.querySelectorAll('#mtS details').forEach(d=>d.addEventListener('toggle',async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok=1;const el=d.querySelector('.mtP'),[a,b]=d.dataset.sl.split('-').map(Number);
+ if(!GS||!window.bookRender){el.innerHTML='<p class="mut">Sunum sayfaları, tabloya bağlıyken burada görünür.</p>';delete d.dataset.ok;return}
+ el.innerHTML='<p class="mut mtL">Sayfalar yükleniyor…</p>';try{for(let p=a;p<=b;p++)await window.bookRender(el,'MT',p)}catch(e){el.insertAdjacentHTML('beforeend','<p class="mut">Sayfa görüntüleyici yüklenemedi.</p>');delete d.dataset.ok}
+ const l=el.querySelector('.mtL');if(l)l.remove()}));
+
 
 /* davul: metronom */
 let bpm=85,run=false,next=0,beat=0,timer,beatTimes=[],testing=false,offs=[];
@@ -1422,6 +1438,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   if(!GS){el.insertAdjacentHTML('beforeend','<p class="mut">Kitap sayfası, tabloya bağlıyken burada görünür.</p>');return}
   try{await pdfjs()}catch(e){el.insertAdjacentHTML('beforeend','<p class="mut">Sayfa görüntüleyici yüklenemedi.</p>');return}
   for(const p of list)await render(el,k,p)}
+ window.bookRender=(el,k,p)=>pdfjs().then(()=>render(el,k,p));
  function met(k,on){if(clk){clearInterval(clk.t);clk=null}if(on){const v=+document.querySelector(`.aT[data-k="${k}"]`).value||80;tick();clk={k,t:setInterval(tick,60000/Math.max(30,Math.min(260,v)))}}draw()}
  function doneEx(k){const b=BOOKS[k],n=cur[k],i=b.info(n),tempo=+document.querySelector(`.aT[data-k="${k}"]`).value||'';
   const zs=document.querySelector(`.aZ[data-k="${k}"]`),zor=zs?zs.value:'';const row={'Kullanıcı':user,'Tarih':today(),'Kitap':b.name,'No':n,'Teknik':i.tech,'Tempo':tempo,'Sayfa':i.page,'Durum':zor};recs.push(row);window.takipAero&&window.takipAero(row);
