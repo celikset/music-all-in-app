@@ -146,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 <svg id="qkb" viewBox="0 0 980 260" role="img" aria-label="Cevap klavyesi" style="width:100%;height:auto;display:block;touch-action:manipulation"></svg>
 <p class="mut" id="qkMsg" style="margin:8px 0 0;font-size:13px">Tuşlar sadece ses çıkarır, cevap vermez ve ipucu göstermez. Duyduğun notayı burada deneyerek bul, cevabını aşağıya yaz. Turuncu çizgi referans notayı gösterir. Gerçek bir MIDI klavye bağlıysa ve tarayıcı izin verirse onu da kullanabilirsin.</p>
 </div>
-<div class="ktabs" id="kTabs"><button type="button" data-k="nt" aria-pressed="true">Nota adı</button><button type="button" data-k="iv" aria-pressed="false">Aralıklar</button><button type="button" data-k="ch" aria-pressed="false">Akor türü</button><button type="button" data-k="dg" aria-pressed="false">Derece</button></div>
+<div class="ktabs" id="kTabs"><button type="button" data-k="nt" aria-pressed="true">Nota adı</button><button type="button" data-k="iv" aria-pressed="false">Aralıklar</button><button type="button" data-k="mm" aria-pressed="false">Majör / minör</button><button type="button" data-k="ch" aria-pressed="false">Akor türü</button><button type="button" data-k="dg" aria-pressed="false">Derece</button></div>
 
 <div class="pad kq on" id="kq-nt">
 <h3 style="margin-top:0">Notayı adlandır</h3>
@@ -169,6 +169,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 <div class="ans" id="ivAns"></div><p class="kres" id="ivRes"></p>
 </div>
 
+<div class="pad kq" id="kq-mm">
+<h3 style="margin-top:0">Majör mü, minör mü?</h3>
+<p class="mut" style="margin-top:0">Bir akor çalınır. Parlak mı, karanlık mı?</p>
+<div class="big"><button class="pri" id="cPlay">▶ Akoru çal</button><button class="sec" id="cNew">Yeni akor</button></div>
+<div class="row"><button class="ghost" data-c="maj">Majör</button><button class="ghost" data-c="min">Minör</button></div>
+<p class="stat" id="cStat"></p>
+</div>
 <div class="pad kq" id="kq-ch">
 <h3 style="margin-top:0">Akor türü</h3>
 <p class="mut" style="margin-top:0">Bir akor çalar. Hangi tür?</p>
@@ -480,13 +487,6 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <details class="les" data-sl="14-16"><summary>8. Nota çemberi ve dereceler</summary><div class="mtP"></div></details>
 </div>
 <style>#mtS .mtP canvas{width:100%;height:auto;display:block;margin:10px 0;border-radius:10px;background:#fff}</style>
-<div class="pad">
-<h3 style="margin-top:0">Majör mü, minör mü?</h3>
-<p class="mut" style="margin-top:0">Bir akor çalınır. Parlak mı, karanlık mı?</p>
-<div class="big"><button class="pri" id="cPlay">▶ Akoru çal</button><button class="sec" id="cNew">Yeni akor</button></div>
-<div class="row"><button class="ghost" data-c="maj">Majör</button><button class="ghost" data-c="min">Minör</button></div>
-<p class="stat" id="cStat"></p>
-</div>
 <details class="les"><summary>Ek notlar · Ders 1</summary>
 <p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
 <h3>1. Bir şarkının tonu nasıl bulunur?</h3>
