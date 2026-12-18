@@ -965,12 +965,16 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
  function latSet(v){try{localStorage.setItem('mo_kid_lat',String(Math.round(Math.max(-300,Math.min(400,v)))))}catch(e){}latDraw()}
  /* ölçüm: notalar akar ve klik çalar; her notada vur, ortalama kayma gecikme ayarı olur */
  function latOlc(){if(game||window.__konser)return;const c=ac();try{c.resume()}catch(e){}window.__kalNU=1;const spb=.6,t0=c.currentTime+.4,ns=[],beats=[];
-  for(let k=0;k<12;k++)ns.push({ln:'Kick',t:t0+(4+k)*spb,res:null});for(let k=0;k<16;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});
-  game={kal:[],name:'Gecikme ölçümü',c,t0,spb,ns,end:t0+16*spb+.5,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:[],bi:0,di:0,dr:false,beats,cin:t0,clk:[]};klik(game,beats);
+  for(let k=0;k<16;k++)ns.push({ln:'Kick',t:t0+(4+k)*spb,res:null});for(let k=0;k<20;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});
+  game={kal:[],name:'Gecikme ölçümü',c,t0,spb,ns,end:t0+20*spb+.5,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:[],bi:0,di:0,dr:false,beats,cin:t0,clk:[]};klik(game,beats);
   $('kidRes').textContent='Ölçüm: 4 sayımdan sonra her nota çizgiye gelip klik duyduğunda vur (davul, tuş ya da düğme fark etmez).';kBtn();requestAnimationFrame(draw)}
- function latSonuc(g){window.__kalNU=0;const d=[];g.kal.forEach(tp=>{let b=null;g.ns.forEach(n=>{if(b===null||Math.abs(tp-n.t)<Math.abs(tp-b))b=n.t});if(b!==null&&Math.abs(tp-b)<.3)d.push(tp-b)});
-  if(d.length<6){$('kidRes').textContent='Yeterli vuruş alınamadı, tekrar dene.';return}d.sort((a,b)=>a-b);const med=d[d.length>>1],auto=(g.c.outputLatency||0)+(g.c.baseLatency||0);
-  latSet((med-auto)*1000);$('kidRes').textContent=`Ölçüldü: toplam gecikme ${Math.round(med*1000)} ms. Bunun ${Math.round(auto*1000)} ms'i bilgisayarın ses gecikmesi, oyun onu zaten kendisi düzeltiyor. Kalan ${Math.round((med-auto)*1000)} ms'i de ek ayar olarak ekledim. Artık toplam ${Math.round(med*1000)} ms düzeltiliyor.`}
+ function latSonuc(g){window.__kalNU=0;const d=[];g.kal.forEach(tp=>{let b=null;g.ns.forEach(n=>{if(b===null||Math.abs(tp-n.t)<Math.abs(tp-b))b=n.t});if(b!==null&&Math.abs(tp-b)<.3&&b>=g.ns[2].t)d.push(tp-b)});
+  if(d.length<8){$('kidRes').textContent='Yeterli vuruş alınamadı, tekrar dene.';return}
+  /* ilk 2 vuruş ısınma sayılmaz; en uç %25'ler atılır, ortası alınır */
+  d.sort((a,b)=>a-b);const q=Math.floor(d.length/4),orta=d.slice(q,d.length-q),ort=orta.reduce((a,b)=>a+b,0)/orta.length,sap=Math.sqrt(orta.reduce((a,b)=>a+(b-ort)**2,0)/orta.length);
+  const auto=(g.c.outputLatency||0)+(g.c.baseLatency||0),son=J('mo_kid_latH',[]).concat([Math.round((ort-auto)*1000)]).slice(-3),sr=son.slice().sort((a,b)=>a-b),ayar=sr.length%2?sr[sr.length>>1]:Math.round((sr[sr.length/2-1]+sr[sr.length/2])/2);
+  SJ('mo_kid_latH',son);latSet(ayar);
+  $('kidRes').textContent=`Bu ölçüm: toplam ${Math.round(ort*1000)} ms (vuruşların ±${Math.round(sap*1000)} ms oynuyor). ${Math.round(auto*1000)} ms'i bilgisayarın ses gecikmesi, otomatik düzeliyor. Son ${son.length} ölçümün ortası alındı: ek ayar ${ayar} ms.`+(son.length<3?' Bir-iki kez daha ölçersen değer oturur.':'')}
  function hizDegis(){const g=game;if(!g)return;const v=+$('kidBpm').value;if(!v)return;const yeni=g.sarki?60/g.sarki/(v/100):60/v;if(Math.abs(yeni-g.spb)<1e-4)return;
   const r=yeni/g.spb,c=g.c,now=g.paused||c.currentTime,m=t=>t>now?now+(t-now)*r:t;
   g.ns.forEach(n=>{n.t=m(n.t)});g.bg.forEach(n=>{if(n.t>now){n.t=m(n.t);if(n.dur)n.dur*=r}});g.end=m(g.end);g.cin=g.cin+4*g.spb>now?now-(now-g.cin)*r:g.cin;
@@ -1085,7 +1089,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   if(st)gol(st===3?'ROCK YILDIZI! 🤘':'ALKIŞLAR!',st);const k=sel;list();sel=k;
   if(g.done){g.done(g.name,st,pct,yeni);return}
   if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.name,'Çalışıldı':'Evet','Süre (dk)':Math.max(1,Math.round((g.end-g.t0)/60)),'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
- $('kidLatM').onclick=()=>latSet(kLatU()-10);$('kidLatP').onclick=()=>latSet(kLatU()+10);$('kidLatO').onclick=latOlc;latDraw();
+ $('kidLatM').onclick=()=>{SJ('mo_kid_latH',[]);latSet(kLatU()-10)};$('kidLatP').onclick=()=>{SJ('mo_kid_latH',[]);latSet(kLatU()+10)};$('kidLatO').onclick=latOlc;latDraw();
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsUpd=()=>{const on=!!fsEl();$('kidFs').textContent=on?'✕ Tam ekrandan çık':'⛶ Tam ekran';$('kidFsGo').hidden=!on};
  $('kidFs').onclick=()=>{const st=$('kidStage');try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=st.requestFullscreen||st.webkitRequestFullscreen;if(r)r.call(st);else $('kidRes').textContent='Bu cihaz tam ekranı desteklemiyor.'}}catch(e){}};
  document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
