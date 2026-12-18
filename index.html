@@ -333,8 +333,21 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </section>
 <section class="view" id="v-egz-bas">
 <h1>Bas egzersizleri</h1>
+<div class="card" id="gbX" style="margin-top:12px">
+ <div class="pn"><span class="gxT" style="font-weight:600">Egzersiz</span><span class="mut gxS" style="font-size:13px;margin-left:10px"></span></div>
+ <div class="gxA" style="background:#fff;border-radius:10px;margin-top:8px;max-height:60vh;overflow-y:auto;position:relative"></div>
+ <p class="mut gxE" style="font-size:13px;margin:6px 0 0"></p>
+ <div class="row" style="margin-top:8px;align-items:center">
+  <button type="button" class="pri gxP" style="flex:0 0 auto;min-width:110px">▶ Çal</button>
+  <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto"><button type="button" class="ghost gxD" data-d="-5" style="min-width:44px">−</button><label class="mut" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">Metronom<input type="number" class="gxBpm" min="30" max="260" style="width:76px;text-align:center"> BPM</label><button type="button" class="ghost gxD" data-d="5" style="min-width:44px">+</button></span>
+  <button type="button" class="ghost gxL" style="flex:0 0 auto">🔁 Döngü</button>
+  <button type="button" class="ghost gxM" style="flex:0 0 auto">Tık sesi kapalı</button>
+ </div>
+ <div class="row" style="margin-top:6px"><button type="button" class="ghost gxB" style="flex:0 0 auto">Kitap sayfası</button></div>
+ <p class="mut gxI" style="font-size:13px;white-space:pre-line;margin:8px 0 0"></p>
+</div>
 <div class="aero" id="aeroB"></div>
-<div class="aview" id="aVB"></div>
+<div class="aview" id="aVB" hidden></div>
 
 </section>
 <section class="view" id="v-egz-davul">
@@ -1045,53 +1058,61 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   document.querySelectorAll('.aD').forEach(x=>x.onclick=()=>doneEx(x.dataset.k));
   document.querySelectorAll('.aW,.aG').forEach(x=>x.onchange=()=>{const w=+document.querySelector('.aW').value,d=+document.querySelector('.aG').value;cur.G=(w-1)*7+d;draw()});
   document.querySelectorAll('.aWo').forEach(x=>x.onchange=()=>{cur.B=+x.value;draw()});
-  Object.keys(BOOKS).forEach(k=>{if(shown[k]!==cur[k]){shown[k]=cur[k];off[k]=0;if(k==='G'){if(!$('aVG').hidden)pages(k);gaShow()}else pages(k)}})}
- /* Guitar Aerobics egzersizleri: kullanıcının Guitar Pro dosyasından (Drive'da özel), yalnızca seçilen egzersiz */
- const GA_GP='1tRRcbL9s0c04CHaVx7FgLESjiX9zH9Fc',ATV='1.8.4',ATB=`https://cdn.jsdelivr.net/npm/@coderline/alphatab@${ATV}/dist/`;
- let ga=null,gaEx=null,gaLoading=false,gaPlaying=false,gaLoop=true,gaMet=false;
- const gx=c=>document.querySelector('#gaX .'+c),gxErr=t=>{gx('gxE').textContent=t||''};
+  Object.keys(BOOKS).forEach(k=>{if(shown[k]!==cur[k]){shown[k]=cur[k];off[k]=0;if(!$(k==='G'?'aVG':'aVB').hidden)pages(k);EXP[k].show()}})}
+ /* Aerobics egzersizleri: kullanıcının Guitar Pro dosyalarından (Drive'da özel), yalnızca seçilen egzersiz */
+ const ATV='1.8.4',ATB=`https://cdn.jsdelivr.net/npm/@coderline/alphatab@${ATV}/dist/`;
  function atLib(){if(window.alphaTab)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src=ATB+'alphaTab.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
- function gaIndex(score){const t=score.tracks[0],out=[];
-  t.staves[0].bars.forEach((bar,bi)=>{const bt=bar.voices[0]&&bar.voices[0].beats[0],tx=bt&&bt.text||'',m=/Exercise:\s*#(\d+)/.exec(tx);
-   if(m)out[+m[1]]={bar:bi,text:tx}});
-  out.forEach((e,n)=>{if(!e)return;let nx=score.masterBars.length;for(let k=n+1;k<out.length;k++)if(out[k]){nx=out[k].bar;break}e.end=nx-1;
-   const mb=score.masterBars[e.bar],ta=(mb.tempoAutomations&&mb.tempoAutomations[0])||mb.tempoAutomation;e.bpm=ta?Math.round(ta.value):120});
-  return out}
- async function gaInit(){if(ga||gaLoading)return;gaLoading=true;gxErr('Egzersiz dosyası yükleniyor…');
-  try{await atLib()}catch(e){gxErr('Tab görüntüleyici yüklenemedi.');gaLoading=false;return}
-  ga=new alphaTab.AlphaTabApi(gx('gxA'),{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
-   display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollMode:alphaTab.ScrollMode.Off,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
-  try{ga.settings.notation.elements.set(alphaTab.NotationElement.EffectText,false);ga.settings.notation.elements.set(alphaTab.NotationElement.EffectMarker,false);ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreTitle,false);
-   ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreArtist,false);ga.updateSettings()}catch(e){}
-  ga.scoreLoaded.on(sc=>{gaEx=gaIndex(sc);gaLoading=false;gxErr('');gaShow()});
-  ga.midiLoaded.on(()=>{const e=gaEx&&gaEx[cur.G];if(e)gaRange=gaTicks(e);gaApply()});ga.playerFinished.on(()=>{if(gaRange)ga.tickPosition=gaRange.startTick});ga.playerStateChanged.on(e=>{gaPlaying=e.state===1;gx('gxP').textContent=gaPlaying?'⏹ Durdur':'▶ Çal'});
-  ga.error.on(()=>gxErr('Egzersiz dosyası açılamadı.'));
-  if(!GS){gxErr('Egzersizler, tabloya bağlıyken burada görünür.');gaLoading=false;return}
-  GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ga.load(u)})
-   .withFailureHandler(e=>{gxErr('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));gaLoading=false}).gpDosya(GA_GP)}
- function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const inp=gx('gxBpm');let t=+inp.value;
-  if(!t){t=+document.querySelector('.aT[data-k="G"]').value||e.bpm;inp.value=t}
-  ga.playbackSpeed=Math.max(.25,Math.min(2,t/e.bpm));gx('gxS').textContent=`orijinal ${e.bpm} BPM · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`}
- let gaRange=null;
- /* tekrarlar açılınca çalma tikleri nota tiklerinden farklıdır: aralığı çalma tablosundan al */
- function gaTicks(e){const tc=ga.tickCache;if(!tc||!tc.masterBars)return null;let a=null,z=null;
-  for(const m of tc.masterBars){const i=m.masterBar.index;if(i===e.bar&&a===null)a=m.start;if(i===e.end)z=m.end}
-  return a!==null&&z!==null?{startTick:a,endTick:z}:null}
- function gaApply(){if(!ga||!gaRange)return;ga.playbackRange=gaRange;ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;if(!gaPlaying)ga.tickPosition=gaRange.startTick}
- function gaSetBpm(v){v=Math.max(30,Math.min(260,Math.round(v)||0));gx('gxBpm').value=v;const a=document.querySelector('.aT[data-k="G"]');if(a)a.value=v;try{localStorage.setItem('mo_aT_G',v)}catch(e){}gaSpeed()}
- function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;gx('gxY').href=`https://www.youtube.com/watch?list=PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW&index=${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
-  if(!e){gxErr('Bu egzersiz dosyada bulunamadı.');return}gxErr('');if(gaPlaying)ga.stop();
-  gx('gxI').textContent=e.text.split('\n').filter(l=>!/^Exercise:/.test(l)).join('\n');
-  ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.settings.display.barsPerRow=e.end-e.bar+1;ga.updateSettings();ga.render();
-  gaRange=gaTicks(e);gaApply();
-  ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;gaSpeed()}
- gx('gxP').onclick=()=>{if(!ga||!gaEx)return gaInit();gaSpeed();if(!gaPlaying)gaApply();try{ac().resume()}catch(e){}ga.playPause()};
- gx('gxL').onclick=()=>{gaLoop=!gaLoop;gx('gxL').textContent=gaLoop?'🔁 Döngü':'1× Tek sefer';if(ga)ga.isLooping=gaLoop};
- gx('gxBpm').onchange=()=>gaSetBpm(+gx('gxBpm').value);
- document.querySelectorAll('#gaX .gxD').forEach(x=>x.onclick=()=>gaSetBpm((+gx('gxBpm').value||120)+ +x.dataset.d));
- gx('gxM').onclick=()=>{gaMet=!gaMet;gx('gxM').textContent=gaMet?'Tık sesi açık':'Tık sesi kapalı';if(ga)ga.metronomeVolume=gaMet?1:0};
- gx('gxB').onclick=()=>{const v=$('aVG');v.hidden=!v.hidden;gx('gxB').textContent=v.hidden?'Kitap sayfası':'Kitap sayfasını gizle';if(!v.hidden)pages('G')};
- document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.aT[data-k="G"]')){gx('gxBpm').value=e.target.value;gaSpeed()}});
+ function exPlayer(k,root,fileId,oneRow,yt){
+  let api=null,ex=null,loading=false,playing=false,loop=true,met=false,range=null;
+  const q=c=>document.querySelector(`#${root} .${c}`),err=t=>{q('gxE').textContent=t||''},view=k==='G'?'aVG':'aVB';
+  function index(score){const out=[];
+   score.tracks[0].staves[0].bars.forEach((bar,bi)=>{const bt=bar.voices[0]&&bar.voices[0].beats[0],tx=bt&&bt.text||'',m=/^(?:Exercise|Workout):\s*#?(\d+)/.exec(tx);
+    if(m&&!out[+m[1]])out[+m[1]]={bar:bi,text:tx}});
+   out.forEach((e,n)=>{if(!e)return;let nx=score.masterBars.length;for(let j=n+1;j<out.length;j++)if(out[j]){nx=out[j].bar;break}e.end=nx-1;
+    const mb=score.masterBars[e.bar],ta=(mb.tempoAutomations&&mb.tempoAutomations[0])||mb.tempoAutomation;e.bpm=ta?Math.round(ta.value):120});
+   return out}
+  /* tekrarlar açılınca çalma tikleri nota tiklerinden farklıdır: aralığı çalma tablosundan al */
+  function ticks(e){const tc=api.tickCache;if(!tc||!tc.masterBars)return null;let a=null,z=null;
+   for(const m of tc.masterBars){const i=m.masterBar.index;if(i===e.bar&&a===null)a=m.start;if(i===e.end)z=m.end}
+   return a!==null&&z!==null?{startTick:a,endTick:z}:null}
+  function apply(){if(!api||!range)return;api.playbackRange=range;api.isLooping=loop;api.metronomeVolume=met?1:0;api.countInVolume=1;if(!playing)api.tickPosition=range.startTick}
+  async function init(){if(api||loading)return;loading=true;err('Egzersiz dosyası yükleniyor…');
+   try{await atLib()}catch(e){err('Tab görüntüleyici yüklenemedi.');loading=false;return}
+   const box=q('gxA');
+   api=new alphaTab.AlphaTabApi(box,{core:{fontDirectory:ATB+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
+    display:{staveProfile:'Tab',layoutMode:'page',scale:.9},player:{enablePlayer:true,enableCursor:true,scrollElement:oneRow?undefined:box,scrollMode:oneRow?alphaTab.ScrollMode.Off:alphaTab.ScrollMode.Continuous,outputMode:alphaTab.PlayerOutputMode.WebAudioScriptProcessor,soundFont:ATB+'soundfont/sonivox.sf2'}});
+   try{const E=alphaTab.NotationElement;[E.EffectText,E.EffectMarker,E.ScoreTitle,E.ScoreArtist].forEach(x=>api.settings.notation.elements.set(x,false));api.updateSettings()}catch(e){}
+   api.scoreLoaded.on(sc=>{ex=index(sc);loading=false;err('');show()});
+   api.midiLoaded.on(()=>{const e=ex&&ex[cur[k]];if(e)range=ticks(e);apply()});
+   api.playerFinished.on(()=>{if(range)api.tickPosition=range.startTick});
+   api.playerStateChanged.on(e=>{playing=e.state===1;q('gxP').textContent=playing?'⏹ Durdur':'▶ Çal'});
+   api.error.on(()=>err('Egzersiz dosyası açılamadı.'));
+   if(!GS){err('Egzersizler, tabloya bağlıyken burada görünür.');loading=false;return}
+   GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);api.load(u)})
+    .withFailureHandler(e=>{err('Dosya Drive\'dan alınamadı: '+(e&&e.message||''));loading=false}).gpDosya(fileId)}
+  function speed(){if(!api||!ex)return;const e=ex[cur[k]];if(!e)return;const inp=q('gxBpm');let t=+inp.value;
+   if(!t){t=+document.querySelector(`.aT[data-k="${k}"]`).value||e.bpm;inp.value=t}
+   api.playbackSpeed=Math.max(.25,Math.min(2,t/e.bpm));q('gxS').textContent=`orijinal ${e.bpm} BPM · çalınan ${Math.round(e.bpm*api.playbackSpeed)} BPM`}
+  function setBpm(v){v=Math.max(30,Math.min(260,Math.round(v)||0));q('gxBpm').value=v;const a=document.querySelector(`.aT[data-k="${k}"]`);if(a)a.value=v;try{localStorage.setItem('mo_aT_'+k,v)}catch(e){}speed()}
+  let pending=false;
+  function show(){if(document.getElementById(root).offsetParent===null){pending=true;return}pending=false;const n=cur[k];q('gxT').textContent=`${BOOKS[k].unit} #${n}`;if(yt)q('gxY').href=`https://www.youtube.com/watch?list=${yt}&index=${n}`;
+   if(!api){init();return}if(!ex)return;const e=ex[n];
+   if(!e){err('Bu egzersiz dosyada bulunamadı.');return}err('');if(playing)api.stop();
+   q('gxI').textContent=e.text.split('\n').filter(l=>!/^(Exercise|Workout):/.test(l)).join('\n');
+   const cnt=e.end-e.bar+1;api.settings.display.startBar=e.bar+1;api.settings.display.barCount=cnt;api.settings.display.barsPerRow=oneRow?cnt:-1;api.updateSettings();api.render();
+   if(!oneRow)q('gxA').scrollTop=0;
+   range=ticks(e);apply();speed()}
+  q('gxP').onclick=()=>{if(!api||!ex)return init();Object.keys(EXP).forEach(x=>{if(x!==k)EXP[x].stop()});speed();if(!playing)apply();try{ac().resume()}catch(e){}api.playPause()};
+  q('gxL').onclick=()=>{loop=!loop;q('gxL').textContent=loop?'🔁 Döngü':'1× Tek sefer';if(api)api.isLooping=loop};
+  q('gxBpm').onchange=()=>setBpm(+q('gxBpm').value);
+  document.querySelectorAll(`#${root} .gxD`).forEach(x=>x.onclick=()=>setBpm((+q('gxBpm').value||120)+ +x.dataset.d));
+  q('gxM').onclick=()=>{met=!met;q('gxM').textContent=met?'Tık sesi açık':'Tık sesi kapalı';if(api)api.metronomeVolume=met?1:0};
+  q('gxB').onclick=()=>{const v=$(view);v.hidden=!v.hidden;q('gxB').textContent=v.hidden?'Kitap sayfası':'Kitap sayfasını gizle';if(!v.hidden)pages(k)};
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches(`.aT[data-k="${k}"]`)){q('gxBpm').value=e.target.value;speed()}});
+  return {show,stop:()=>{if(api&&playing)api.stop()},wake:()=>{if(pending)show()}}}
+ const EXP={G:exPlayer('G','gaX','1tRRcbL9s0c04CHaVx7FgLESjiX9zH9Fc',true,'PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW'),
+  B:exPlayer('B','gbX','1lBgcwbPlpYKufA_ZvguMekA8UV1SzngE',false,null)};
+ addEventListener('hashchange',()=>setTimeout(()=>Object.values(EXP).forEach(p=>p.wake()),30));
  /* kitap sayfası görüntüsü (Drive'daki özel parçalardan, pdf.js ile) */
  const shown={},off={G:0,B:0},parts={};let pdfLib=null;
  function pdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLib)return pdfLib;
@@ -1116,7 +1137,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   if(GS){save('Aerobics',row);save('Pratik',{'Enstrüman':k==='G'?'Gitar':'Bas','Çalışma':`${b.name} #${n} (${i.tech})`,'Çalışıldı':'Evet','Tempo (BPM)':tempo})}
   else{try{const all=JSON.parse(localStorage.getItem('mo_aero'))||[];all.push(row);localStorage.setItem('mo_aero',JSON.stringify(all))}catch(e){}}
   cur[k]=Math.min(b.total,n+1);if(clk)met(k,false);draw();const m=document.querySelector(`#${b.el} .aM`);if(m)m.textContent=`#${n} kaydedildi${GS?'':' (önizleme: bu cihazda)'}. Sıradaki: #${cur[k]}.`}
- addEventListener('hashchange',()=>{if(clk){clearInterval(clk.t);clk=null;draw()}});
+ addEventListener('hashchange',()=>{Object.values(EXP).forEach(p=>p.stop());if(clk){clearInterval(clk.t);clk=null;draw()}});
  window.aeroLoad=load;load()}
 
 /* tab okuyucu uygulaması */
