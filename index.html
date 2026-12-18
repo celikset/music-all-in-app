@@ -67,7 +67,7 @@ select{background:var(--soft);color:var(--ink);padding:0 12px;font-size:16px;wid
 #uDlg .list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 #uDlg .list button{background:var(--soft);color:var(--ink);padding:0 14px}
 </style>
-<div class="ubar">Kullanıcı: <b id="uName">–</b><button id="uChange">Değiştir</button><label style="display:flex;align-items:center;gap:6px">Ses <select id="snd" style="min-height:36px;font-size:15px;width:auto"><option value="g">Gitar</option><option value="p">Klavye</option></select></label><span id="sync"></span></div>
+<div class="ubar">Kullanıcı: <b id="uName">–</b><button id="uChange">Değiştir</button><span id="sync"></span></div>
 <div id="uDlg" hidden><form id="uForm"><h3 style="margin:0">Kim çalışıyor?</h3>
 <p class="mut" style="margin:4px 0 10px" id="uMsg">Adını seç. Kayıtların bu isimle tutulur.</p>
 <div class="list" id="uList"></div></form></div>
@@ -142,7 +142,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 .pl.lp[aria-pressed=true]{background:#f2c14e;color:#22150e}
 </style>
 <div class="pad" style="padding:12px">
-<h3 style="margin:0 0 8px;color:var(--bone)">Deneme klavyesi</h3>
+<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 8px"><h3 style="margin:0;color:var(--bone)">Deneme klavyesi</h3><label class="mut" style="display:flex;align-items:center;gap:8px;font-size:14px">Ses<select id="snd" style="min-height:40px;font-size:15px;width:auto;background:#2a2f3a;color:var(--bone);border:0;border-radius:10px;padding:0 10px"><option value="g">Gitar</option><option value="b">Bas</option><option value="p">Piyano</option></select></label></div>
 <svg id="qkb" viewBox="0 0 980 260" role="img" aria-label="Cevap klavyesi" style="width:100%;height:auto;display:block;touch-action:manipulation"></svg>
 <p class="mut" id="qkMsg" style="margin:8px 0 0;font-size:13px">Tuşlar sadece ses çıkarır, cevap vermez ve ipucu göstermez. Duyduğun notayı burada deneyerek bul, cevabını aşağıya yaz. Turuncu çizgi referans notayı gösterir. Gerçek bir MIDI klavye bağlıysa ve tarayıcı izin verirse onu da kullanabilirsin.</p>
 </div>
@@ -565,13 +565,18 @@ const $=id=>document.getElementById(id);
 let ctx;
 const ac=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
 let SND='g';try{SND=localStorage.getItem('mo_snd')||'g'}catch(e){}
-$('snd').value=SND;$('snd').onchange=e=>{SND=e.target.value;try{localStorage.setItem('mo_snd',SND)}catch(e){}try{pluck(60,0,.5)}catch(e){}};
+$('snd').value=SND;$('snd').onchange=e=>{SND=e.target.value;try{localStorage.setItem('mo_snd',SND)}catch(e){}try{pluck(52,0,.5)}catch(e){}};
+function bassN(m,when,vol){const c=ac(),mm=m-12,f=440*2**((mm-69)/12),sr=c.sampleRate,len=Math.floor(sr*2.2),N=Math.round(sr/f);
+ const b=c.createBuffer(1,len,sr),d=b.getChannelData(0),buf=new Float32Array(N);let lp=0;for(let i=0;i<N;i++){lp=lp*.6+(Math.random()*2-1)*.4;buf[i]=lp}
+ let p=0;for(let i=0;i<len;i++){const n=(p+1)%N;const v=0.4985*(buf[p]+buf[n]);d[i]=buf[p];buf[p]=v;p=n}
+ const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.frequency.value=1100;s.buffer=b;g.gain.value=vol*1.6;
+ s.connect(fl).connect(g).connect(c.destination);s.start(c.currentTime+when)}
 function piano(m,when,vol){const c=ac(),f=440*2**((m-69)/12),t=c.currentTime+when,dur=Math.max(.8,2.4-(m-48)*.03);
  const out=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,f*8);
  out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(vol*.5,t+.008);out.gain.exponentialRampToValueAtTime(vol*.18,t+.25);out.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  lp.connect(out).connect(c.destination);
  [[1,1],[2,.45],[3,.22],[4,.12],[5,.06]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*k*(1+0.0004*k*k);g.gain.value=a;o.connect(g).connect(lp);o.start(t);o.stop(t+dur+.05)})}
-function pluck(m,when=0,vol=0.6){if(SND==='p'){piano(m,when,vol);return}const c=ac(),f=440*2**((m-69)/12),sr=c.sampleRate,len=Math.floor(sr*1.6),N=Math.round(sr/f);
+function pluck(m,when=0,vol=0.6){const S=location.hash==='#app-kulak'?SND:'g';if(S==='p'){piano(m,when,vol);return}if(S==='b'){bassN(m,when,vol);return}const c=ac(),f=440*2**((m-69)/12),sr=c.sampleRate,len=Math.floor(sr*1.6),N=Math.round(sr/f);
  const b=c.createBuffer(1,len,sr),d=b.getChannelData(0),buf=new Float32Array(N);for(let i=0;i<N;i++)buf[i]=Math.random()*2-1;
  let p=0;for(let i=0;i<len;i++){const n=(p+1)%N;const v=0.498*(buf[p]+buf[n]);d[i]=buf[p];buf[p]=v;p=n}
  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(c.destination);s.start(c.currentTime+when)}
