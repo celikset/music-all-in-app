@@ -970,7 +970,7 @@ const GM=(()=>{let sf=null,loading=null;const bufs=new Map();
   $('kidRes').textContent='Ölçüm: 4 sayımdan sonra her nota çizgiye gelip klik duyduğunda vur (davul, tuş ya da düğme fark etmez).';kBtn();requestAnimationFrame(draw)}
  function latSonuc(g){window.__kalNU=0;const d=[];g.kal.forEach(tp=>{let b=null;g.ns.forEach(n=>{if(b===null||Math.abs(tp-n.t)<Math.abs(tp-b))b=n.t});if(b!==null&&Math.abs(tp-b)<.3)d.push(tp-b)});
   if(d.length<6){$('kidRes').textContent='Yeterli vuruş alınamadı, tekrar dene.';return}d.sort((a,b)=>a-b);const med=d[d.length>>1],auto=(g.c.outputLatency||0)+(g.c.baseLatency||0);
-  latSet((med-auto)*1000);$('kidRes').textContent=`Ölçüldü: vuruşların ortalama ${Math.round(med*1000)} ms geç geliyor. Ayar ${Math.round((med-auto)*1000)} ms yapıldı.`}
+  latSet((med-auto)*1000);$('kidRes').textContent=`Ölçüldü: toplam gecikme ${Math.round(med*1000)} ms. Bunun ${Math.round(auto*1000)} ms'i bilgisayarın ses gecikmesi, oyun onu zaten kendisi düzeltiyor. Kalan ${Math.round((med-auto)*1000)} ms'i de ek ayar olarak ekledim. Artık toplam ${Math.round(med*1000)} ms düzeltiliyor.`}
  function hizDegis(){const g=game;if(!g)return;const v=+$('kidBpm').value;if(!v)return;const yeni=g.sarki?60/g.sarki/(v/100):60/v;if(Math.abs(yeni-g.spb)<1e-4)return;
   const r=yeni/g.spb,c=g.c,now=g.paused||c.currentTime,m=t=>t>now?now+(t-now)*r:t;
   g.ns.forEach(n=>{n.t=m(n.t)});g.bg.forEach(n=>{if(n.t>now){n.t=m(n.t);if(n.dur)n.dur*=r}});g.end=m(g.end);g.cin=g.cin+4*g.spb>now?now-(now-g.cin)*r:g.cin;
