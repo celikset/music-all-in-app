@@ -589,7 +589,9 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </details>
 <details class="les"><summary>Yeni şarkı ekle</summary>
 <form class="frm" id="rAdd">
-<label>Şarkı<input name="Şarkı" required></label><label>Sanatçı<input name="Sanatçı"></label>
+<div style="position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px">
+<label>Şarkı<input name="Şarkı" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rSug" aria-expanded="false" placeholder="Şarkı ya da sanatçı yaz…"></label><label>Sanatçı<input name="Sanatçı" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rSug" aria-expanded="false"></label>
+<ul id="rSug" role="listbox" aria-label="Öneriler" hidden style="position:absolute;left:0;right:0;top:100%;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#1b1f27;border:1px solid var(--line);border-radius:12px;max-height:50vh;overflow-y:auto;box-shadow:0 8px 24px #0009"></ul></div>
 <label>Kadro<select name="Kadro"><option>Gitar</option><option>Davul</option><option>Duo</option><option>D&amp;B</option><option>Band</option><option>Bas</option><option>Klavye</option></select></label>
 <label>Ton<input name="Ton"></label>
 <button class="pri">Ekle</button><p class="fmsg"></p></form>
@@ -639,6 +641,8 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 
 <style>
 #gpv{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:flex;flex-direction:column}
+#rSug[hidden]{display:none}
+#rSug li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px}#rSug li[aria-selected=true],#rSug li:hover{background:#2a2f3a}
 #gpv[hidden]{display:none}
 #gpv .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--wood);color:var(--bone)}
 #gpv .bar b{flex:1 1 140px;font-size:16px}
@@ -912,6 +916,22 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    rows.push(Object.assign({'Kullanıcı':user},row));render();poolDraw();save('Repertuvar',row)})}
  $('rPQ').oninput=poolDraw;
  $('rPick').addEventListener('toggle',()=>{if($('rPick').open&&!pool)poolLoad()});
+
+ /* yazarken öneri: hazır listeden şarkı/sanatçı tahmini, seçince formu doldurur */
+ {const F=$('rAdd'),SI=F.elements['Şarkı'],AI=F.elements['Sanatçı'],UL=$('rSug');let cur=[],hi=-1,srcIn=null;
+  const close=()=>{UL.hidden=true;hi=-1;[SI,AI].forEach(i=>i.setAttribute('aria-expanded','false'))};
+  function list(inp){srcIn=inp;const q=normT(inp.value);if(!q||!pool){close();return}const mine=new Set(rows.map(r=>normT(r['Şarkı'])));
+   cur=pool.filter(p=>!mine.has(normT(p.s))&&normT(inp===AI?p.a:p.s+' '+p.a).includes(q)).slice(0,8);
+   if(!cur.length){close();return}hi=-1;
+   UL.innerHTML=cur.map((p,i)=>`<li role="option" id="rSug${i}" data-i="${i}" aria-selected="false"><b>${esc(p.s)}</b><br><small class="mut">${esc([p.a,p.kd,p.src].filter(Boolean).join(' · '))}</small></li>`).join('');
+   UL.hidden=false;inp.setAttribute('aria-expanded','true');UL.querySelectorAll('li').forEach(li=>li.onmousedown=e=>{e.preventDefault();pick(+li.dataset.i)})}
+  function pick(i){const p=cur[i];if(!p)return;SI.value=p.s;AI.value=p.a;const K=F.elements['Kadro'];if(p.kd&&[...K.options].some(o=>o.value===p.kd))K.value=p.kd;if(p.ton)F.elements['Ton'].value=p.ton;close();F.querySelector('button.pri').focus()}
+  function mark(){UL.querySelectorAll('li').forEach((li,j)=>li.setAttribute('aria-selected',j===hi));if(hi>=0){UL.children[hi].scrollIntoView({block:'nearest'});srcIn.setAttribute('aria-activedescendant','rSug'+hi)}}
+  [SI,AI].forEach(inp=>{inp.addEventListener('input',()=>{if(!pool){poolLoad();const w=setInterval(()=>{if(pool){clearInterval(w);list(inp)}},200);setTimeout(()=>clearInterval(w),8000)}else list(inp)});
+   inp.addEventListener('focus',()=>{if(!pool)poolLoad()});
+   inp.addEventListener('keydown',e=>{if(UL.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(cur.length-1,hi+1);mark()}else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);mark()}
+    else if(e.key==='Enter'&&hi>=0){e.preventDefault();pick(hi)}else if(e.key==='Escape')close()});
+   inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==SI&&document.activeElement!==AI)close()},150))})}
  window.repLoad=load;window.repRows=()=>rows;load()}
 
 /* bas: nota bulma */
