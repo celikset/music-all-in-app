@@ -326,19 +326,26 @@ body.kid #topnav,body.kid #subnav{display:none!important}
 .kidCards button[aria-pressed=true]{border-color:#ffb703;background:#3a2f12}
 .kidCards small{font-size:14px;font-weight:600;color:var(--mut)}
 #kidCv{width:100%;height:auto;background:#10131a;border-radius:18px;display:block;margin-top:12px;touch-action:none}
-.kidPads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.kidPads button{min-height:84px;border-radius:18px;font-size:20px;font-weight:800;color:#111}
+.kidPads{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}#kidDlg[hidden],#kidSec[hidden]{display:none!important}
+.kidPads button{min-height:84px;border-radius:18px;font-size:17px;font-weight:800;color:#111;padding:0}
 #kidRes{font-size:22px;font-weight:800;text-align:center;min-height:1.6em;margin:10px 0 0}
 </style>
 <div class="kidH"><h1>🥁 Ritim oyunu</h1><span class="kidStars" id="kidTot"></span></div>
 <p class="mut" style="font-size:17px;margin:0">Bir ritim seç, notalar çizgiye gelince vur! Davulunu bilgisayara bağladıysan onunla, yoksa aşağıdaki düğmelerle çal.</p>
 <div class="kidCards" id="kidList"></div>
-<div class="row" style="align-items:center;margin-top:12px"><label style="font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center">Hız <input type="range" id="kidBpm" min="50" max="130" step="5" value="70" style="width:180px"> <b id="kidBpmV">70</b></label>
+<div class="row" style="align-items:center;margin-top:12px"><select id="kidSec" hidden aria-label="Şarkının bölümü" style="font-size:18px;min-height:52px"></select><label style="font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center">Hız <input type="range" id="kidBpm" min="50" max="130" step="5" value="70" style="width:160px"> <b id="kidBpmV">70</b><span id="kidSpd" hidden></span></label>
  <button type="button" class="pri" id="kidGo" style="min-height:60px;font-size:22px;padding:0 28px">▶ Başla</button></div>
-<canvas id="kidCv" width="900" height="300" aria-label="Akan notalar"></canvas>
-<div class="kidPads"><button type="button" data-kp="Hi-hat" style="background:#7bdff2">Hi-hat</button><button type="button" data-kp="Trampet" style="background:#f7d6e0">Trampet</button><button type="button" data-kp="Kick" style="background:#b2f7ef">Kick</button></div>
+<div class="row" style="align-items:center"><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidBg" checked> Şarkıyı arkada çal</label><label class="chk" style="font-size:17px;margin:0"><input type="checkbox" id="kidDr"> Davulu da duy</label></div>
+<div class="row" style="align-items:center"><select id="kidSesD" aria-label="Seans süresi" style="font-size:18px;min-height:52px;width:auto"><option value="3">3 dakika</option><option value="5" selected>5 dakika</option><option value="10">10 dakika</option></select><button type="button" class="ghost" id="kidSes" style="min-height:56px;font-size:20px">⏱ Seans başlat: bütün ritimler</button></div>
+<canvas id="kidCv" width="900" height="380" aria-label="Akan notalar"></canvas>
+<div class="kidPads"><button type="button" data-kp="Zil" style="background:#ffd166">Zil</button><button type="button" data-kp="Hi-hat" style="background:#7bdff2">Hi-hat</button><button type="button" data-kp="Trampet" style="background:#f7d6e0">Trampet</button><button type="button" data-kp="Tom" style="background:#cdb4db">Tom</button><button type="button" data-kp="Kick" style="background:#b2f7ef">Kick</button></div>
 <p id="kidRes" aria-live="polite"></p>
 <p class="mut" id="kidMidi" style="font-size:14px"></p>
+<div id="kidDlg" hidden style="position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;padding:16px"><div class="pad" style="width:min(560px,100%);max-height:85vh;overflow:auto">
+ <h3 style="margin-top:0">🎵 Şarkı ekle</h3><p class="mut" style="font-size:14px">Davul izi olan bir Guitar Pro dosyası seç.</p>
+ <label class="pri" style="display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:52px;font-weight:700;cursor:pointer">📂 Cihazdan dosya seç<input type="file" id="kidFile" accept=".gp,.gpx,.gp5,.gp4,.gp3" hidden></label>
+ <input type="search" id="kidQ" placeholder="Drive'da ara…" style="margin-top:10px"><div id="kidDL" style="margin-top:6px"></div>
+ <button type="button" class="ghost" id="kidX" style="margin-top:10px">Kapat</button></div></div>
 </section>
 <section class="view" id="v-egz-takip">
 <h1>Egzersiz takibi</h1>
@@ -780,7 +787,7 @@ function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamal
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-/* çocuk arayüzü: kullanıcı başına bu cihazda açılır; ritim oyunu (MIDI davul ya da ekran düğmeleri) */
+/* çocuk arayüzü: kullanıcı başına bu cihazda açılır; ritim oyunu (MIDI davul ya da ekran düğmeleri), Guitar Pro'dan şarkı */
 {const KEY=()=>'mo_kid_'+(user||'');let kid=false;
  const PAT=[
   {ad:'Kick yürüyüşü',ip:'Dört vuruş, hep kick',bol:2,l:{Kick:'x.x.x.x.'}},
@@ -789,40 +796,96 @@ addEventListener('hashchange',route);route();
   {ad:'Rock ritmi 2',ip:'Kick biraz daha çok',bol:2,l:{'Hi-hat':'xxxxxxxx',Kick:'x...xx..',Trampet:'..x...x.'}},
   {ad:'Trampet fill',ip:'Sekiz trampet',bol:2,l:{Trampet:'xxxxxxxx'}},
   {ad:'Dans ritmi',ip:'Kick her vuruşta, hi-hat arada',bol:2,l:{Kick:'x.x.x.x.','Hi-hat':'.x.x.x.x',Trampet:'..x...x.'}}];
- const LANES=['Hi-hat','Trampet','Kick'],COL={'Hi-hat':'#7bdff2','Trampet':'#f7d6e0','Kick':'#b2f7ef'};
- const PMAP=n=>[35,36].includes(n)?'Kick':[37,38,39,40].includes(n)?'Trampet':[42,44,46,22,26].includes(n)?'Hi-hat':null;
- let sel=0,game=null,stars={};
+ const LANES=['Zil','Hi-hat','Trampet','Tom','Kick'],COL={Zil:'#ffd166','Hi-hat':'#7bdff2',Trampet:'#f7d6e0',Tom:'#cdb4db',Kick:'#b2f7ef'};
+ const PMAP=n=>[35,36].includes(n)?'Kick':[37,38,39,40].includes(n)?'Trampet':[42,44,46,22,26].includes(n)?'Hi-hat':[41,43,45,47,48,50,58].includes(n)?'Tom':[49,51,52,53,55,57,59].includes(n)?'Zil':null;
+ const SND={Kick:36,Trampet:50,'Hi-hat':74,Tom:45,Zil:81};
+ let sel=0,game=null,stars={},songs=[],chart=null;
  const set=on=>{kid=on;document.body.classList.toggle('kid',kid);$('kidBtn').textContent=kid?'🧑 Normal mod':'🧒 Çocuk modu';if(kid&&location.hash!=='#cocuk')location.hash='#cocuk';else if(!kid&&location.hash==='#cocuk')location.hash='#uygulamalar'};
- const loadKid=()=>{let on=false;try{on=localStorage.getItem(KEY())==='1'}catch(e){}try{stars=JSON.parse(localStorage.getItem(KEY()+'_y'))||{}}catch(e){stars={}}set(on);list()};
+ const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const loadKid=()=>{let on=false;try{on=localStorage.getItem(KEY())==='1'}catch(e){}stars=J(KEY()+'_y',{});songs=J(KEY()+'_s',[]);set(on);list()};
  $('kidBtn').onclick=()=>{if(!user)return;const on=!kid;try{localStorage.setItem(KEY(),on?'1':'0')}catch(e){}set(on)};
  addEventListener('hashchange',()=>{if(kid&&location.hash!=='#cocuk')location.hash='#cocuk'});
- function list(){const tot=Object.values(stars).reduce((a,b)=>a+b,0);$('kidTot').textContent=tot?'⭐ '+tot:'';
-  $('kidList').innerHTML=PAT.map((p,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===sel}">${p.ad}<small>${p.ip}</small><span style="font-size:20px">${'⭐'.repeat(stars[p.ad]||0)}${'☆'.repeat(3-(stars[p.ad]||0))}</span></button>`).join('');
-  $('kidList').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;list()})}
- $('kidBpm').oninput=e=>{$('kidBpmV').textContent=e.target.value};
- function notes(p,bars,t0,spb){const out=[];for(let b=0;b<bars;b++)Object.entries(p.l).forEach(([ln,str])=>[...str].forEach((c,i)=>{if(c==='x')out.push({ln,t:t0+(b*4+i/p.bol)*spb,res:null})}));return out.sort((a,b)=>a.t-b.t)}
- function start(){const p=PAT[sel],bpm=+$('kidBpm').value,spb=60/bpm,c=ac(),t0=c.currentTime+0.3,bars=4;
-  game={p,c,t0,spb,ns:notes(p,bars,t0+4*spb,spb),end:t0+(bars+1)*4*spb+0.4,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0};
-  for(let k=0;k<(bars+1)*4;k++){const t=t0+k*spb,o=c.createOscillator(),g=c.createGain();o.frequency.value=k<4?1500:(k%4?900:1200);g.gain.setValueAtTime(k<4?.5:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
+ const items=()=>PAT.map(p=>({ad:p.ad,ip:p.ip,p})).concat(songs.map(x=>({ad:x.ad,ip:'🎵 Şarkı',song:x})));
+ function list(){const tot=Object.values(stars).reduce((a,b)=>a+b,0);$('kidTot').textContent=tot?'⭐ '+tot:'';const it=items();if(sel>=it.length)sel=0;
+  $('kidList').innerHTML=it.map((x,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===sel}">${esc(x.ad)}<small>${esc(x.ip)}</small><span style="font-size:20px">${'⭐'.repeat(stars[x.ad]||0)}${'☆'.repeat(3-(stars[x.ad]||0))}</span></button>`).join('')+
+   `<button type="button" id="kidAdd">🎵 Şarkı ekle<small>Guitar Pro dosyasından</small></button>`;
+  $('kidList').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;list();pick()});$('kidAdd').onclick=addSong;pick()}
+ function pick(){const x=items()[sel];chart=null;$('kidSec').hidden=true;$('kidSpd').textContent=x&&x.song?'%':'';
+  if(x&&x.song)loadSong(x.song)}
+ $('kidBpm').oninput=e=>{$('kidBpmV').textContent=e.target.value+((items()[sel]||{}).song?'%':'')};
+ /* Guitar Pro'dan davul izi */
+ function at(){if(window.alphaTab)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/alphaTab.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ function bytes(song){return new Promise((ok,no)=>{if(song.yerel){const b=J(KEY()+'_f_'+song.ad,null);return b?ok(Uint8Array.from(atob(b),c=>c.charCodeAt(0))):no(new Error('Dosya bu cihazda yok'))}
+  if(!GS)return no(new Error('Tabloya bağlı değil'));GS.withSuccessHandler(r=>ok(Uint8Array.from(atob(r.veri),c=>c.charCodeAt(0)))).withFailureHandler(no).gpDosya(song.id)})}
+ async function loadSong(song){$('kidRes').textContent='Şarkı hazırlanıyor…';
+  try{await at();const u=await bytes(song),st=new alphaTab.Settings(),sc=alphaTab.importer.ScoreLoader.loadScoreFromBytes(u,st);
+   const di=sc.tracks.findIndex(t=>t.isPercussion||(t.staves&&t.staves[0]&&t.staves[0].isPercussion));if(di<0)throw new Error('Bu dosyada davul izi yok');
+   const ns=[],tempos=[],bg=[];const h={addTimeSignature(){},addRest(){},addControlChange(){},addProgramChange(){},addBend(){},addNoteBend(){},finishTrack(){},addTickShift(){},
+    addTempo(t,v){tempos.push([t,v])},addNote(tr,start,len,key,vel){if(tr===di){const ln=PMAP(key);if(ln)ns.push({tick:start,ln})}else bg.push({tick:start,len,key,vel,tr})}};
+   const gen=new alphaTab.midi.MidiFileGenerator(sc,st,h);gen.generate();tempos.sort((a,b)=>a[0]-b[0]);if(!tempos.length)tempos.push([0,120]);
+   const sec=t=>{let s=0,lt=0,bpm=tempos[0][1];for(const [tk,v] of tempos){if(tk>t)break;s+=(tk-lt)/960*60/bpm;lt=tk;bpm=v}return s+(t-lt)/960*60/bpm};
+   const bars=gen.tickLookup.masterBars.map(m=>({i:m.masterBar.index,s:m.start,e:m.end,sec:m.masterBar.section&&m.masterBar.section.text}));
+   const parts=[];bars.forEach((b,k)=>{if(b.sec&&!parts.some(p=>p.ad===b.sec&&p.k===k))parts.push({ad:b.sec,k})});
+   const opts=parts.length?parts.map((p,j)=>({ad:p.ad,s:bars[p.k].s,e:(parts[j+1]?bars[parts[j+1].k].s:bars[bars.length-1].e)})):[];
+   for(let k=0;k<bars.length;k+=16)opts.push({ad:`${k+1}–${Math.min(bars.length,k+16)}. ölçü`,s:bars[k].s,e:bars[Math.min(bars.length,k+16)-1].e});
+   const isBass=sc.tracks.map(t=>/bass|bas\b/i.test(t.name));bg.forEach(n=>n.bas=isBass[n.tr]);bg.sort((a,b)=>a.tick-b.tick);
+   chart={song,ns,bg,sec,opts,bpm0:Math.round(tempos[0][1])};
+   $('kidSec').innerHTML=opts.map((o,i)=>`<option value="${i}">${esc(o.ad)}</option>`).join('');$('kidSec').hidden=false;
+   $('kidBpm').min=40;$('kidBpm').max=100;$('kidBpm').step=5;if(+$('kidBpm').value>100)$('kidBpm').value=70;$('kidBpmV').textContent=$('kidBpm').value+'%';
+   $('kidRes').textContent=`${song.ad} hazır: ${ns.length} vuruş. Bir bölüm seç, hızı ayarla, başla!`}
+  catch(e){$('kidRes').textContent='Şarkı açılamadı: '+(e&&e.message||'')}}
+ function addSong(){const d=$('kidDlg');d.hidden=false;$('kidQ').value='';const L=$('kidDL');L.innerHTML='<p class="mut">Yükleniyor…</p>';
+  gpFiles().then(fs=>{const draw=()=>{const q=normT($('kidQ').value),li=fs.filter(f=>!q||normT(f.ad).includes(q));
+   L.innerHTML=li.length?li.map(f=>`<button type="button" class="ghost" data-id="${esc(f.id)}" data-ad="${esc(f.ad.replace(/\.\w+$/,''))}" style="display:block;width:100%;text-align:start;margin:4px 0">${esc(f.ad.replace(/\.\w+$/,''))}</button>`).join(''):'<p class="mut">Drive listesi yok. Cihazdan dosya seçebilirsin.</p>';
+   L.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const x={id:b.dataset.id,ad:b.dataset.ad};if(!songs.some(s=>s.ad===x.ad))songs.push(x);SJ(KEY()+'_s',songs);d.hidden=true;sel=PAT.length+songs.findIndex(s=>s.ad===x.ad);list()})};
+   $('kidQ').oninput=draw;draw()})}
+ $('kidFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>{const u=new Uint8Array(b);let bin='';for(let i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);
+  const ad=f.name.replace(/\.\w+$/,'');SJ(KEY()+'_f_'+ad,btoa(bin));if(!songs.some(s=>s.ad===ad))songs.push({ad,yerel:1});SJ(KEY()+'_s',songs);$('kidDlg').hidden=true;sel=PAT.length+songs.findIndex(s=>s.ad===ad);list()})};
+ $('kidX').onclick=()=>{$('kidDlg').hidden=true};
+ /* oyun */
+ function start(done){const c=ac(),x=items()[sel];let ns,beats,spb,end,t0=c.currentTime+0.3,name=x.ad,bgq=[];
+  if(x.song){if(!chart){$('kidRes').textContent='Şarkı daha hazır değil.';return}const o=chart.opts[+$('kidSec').value||0],f=(+$('kidBpm').value||70)/100,s0=chart.sec(o.s),s1=chart.sec(o.e);
+   spb=60/chart.bpm0/f;const lead=4*spb;ns=chart.ns.filter(n=>n.tick>=o.s&&n.tick<o.e).map(n=>({ln:n.ln,t:t0+lead+(chart.sec(n.tick)-s0)/f,res:null}));
+   bgq=$('kidBg').checked?chart.bg.filter(n=>n.tick>=o.s&&n.tick<o.e).map(n=>({t:t0+lead+(chart.sec(n.tick)-s0)/f,key:n.key,bas:n.bas,v:n.vel})):[];
+   beats=[];for(let k=0;k<4;k++)beats.push({t:t0+k*spb,acc:1});for(let tk=o.s;tk<o.e;tk+=960)beats.push({t:t0+lead+(chart.sec(tk)-s0)/f,acc:((tk-o.s)/960)%4===0?2:0});end=t0+lead+(s1-s0)/f+0.4}
+  else{const p=x.p,bpm=+$('kidBpm').value;spb=60/bpm;const bars=4;ns=[];for(let b=0;b<bars;b++)Object.entries(p.l).forEach(([ln,str])=>[...str].forEach((ch,i)=>{if(ch==='x')ns.push({ln,t:t0+(4+b*4+i/p.bol)*spb,res:null})}));
+   beats=[];for(let k=0;k<(bars+1)*4;k++)beats.push({t:t0+k*spb,acc:k<4?1:(k%4?0:2)});end=t0+(bars+1)*4*spb+0.4}
+  ns.sort((a,b)=>a.t-b.t);game={name,c,t0,spb,ns,end,sc:{super:0,iyi:0,kac:0},msg:'',msgT:0,bg:bgq,bi:0,di:0,dr:$('kidDr').checked,done};
+  beats.forEach(b=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=b.acc===1?1500:b.acc===2?1200:900;g.gain.setValueAtTime(b.acc===1?.5:.25,b.t);g.gain.exponentialRampToValueAtTime(.001,b.t+.05);o.connect(g).connect(c.destination);o.start(b.t);o.stop(b.t+.06)});
   $('kidRes').textContent='Hazır ol: 1, 2, 3, 4…';requestAnimationFrame(draw)}
+ function drum(ln,w){try{const c=ac(),t=c.currentTime+w,g=c.createGain();g.connect(c.destination);
+  if(ln==='Kick'||ln==='Tom'){const o=c.createOscillator();o.frequency.setValueAtTime(ln==='Kick'?120:200,t);o.frequency.exponentialRampToValueAtTime(ln==='Kick'?45:90,t+.15);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);o.start(t);o.stop(t+.26)}
+  else{const len=ln==='Trampet'?.18:ln==='Zil'?.6:.06,b=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   const s=c.createBufferSource(),f=c.createBiquadFilter();f.type=ln==='Trampet'?'bandpass':'highpass';f.frequency.value=ln==='Trampet'?1800:7000;s.buffer=b;s.connect(f).connect(g);g.gain.setValueAtTime(ln==='Trampet'?.3:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.start(t)}}catch(e){}}
  function hit(ln){if(!game)return;const t=game.c.currentTime;let best=null;game.ns.forEach(n=>{if(n.ln===ln&&!n.res&&Math.abs(n.t-t)<.2&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n});
-  try{pluck(ln==='Kick'?36:ln==='Trampet'?50:74,0,.25)}catch(e){}
-  if(best){const d=Math.abs(best.t-t);best.res=d<.05?'super':d<.1?'iyi':'kac';if(best.res!=='kac')game.sc[best.res]++;else game.sc.kac++;game.msg=best.res==='super'?'Süper! 🎉':best.res==='iyi'?'İyi!':'Biraz kaçtı';game.msgT=t}}
- function draw(){const g=game;if(!g)return;const cv=$('kidCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,t=g.c.currentTime,hx=140,pps=W/(4*g.spb*1.6);
+  try{pluck(SND[ln]||60,0,.25)}catch(e){}
+  if(best){const d=Math.abs(best.t-t);best.res=d<.05?'super':d<.1?'iyi':'kac';game.sc[best.res]++;game.msg=best.res==='super'?'Süper! 🎉':best.res==='iyi'?'İyi!':'Biraz kaçtı';game.msgT=t}}
+ function draw(){const g=game;if(!g)return;const cv=$('kidCv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,t=g.c.currentTime,hx=140,pps=W/(4*g.spb*1.6),LH=(H-20)/LANES.length;
+  while(g.bi<g.bg.length&&g.bg[g.bi].t<t+.4){const n=g.bg[g.bi++];if(n.t>=t-.05){try{(n.bas?bassN:pluck)(n.key,Math.max(0,n.t-t),.18)}catch(e){}}}
+  if(g.dr)while(g.di<g.ns.length&&g.ns[g.di].t<t+.4){const n=g.ns[g.di++];if(n.t>=t-.05)drum(n.ln,Math.max(0,n.t-t))}
   x.fillStyle='#10131a';x.fillRect(0,0,W,H);
-  LANES.forEach((ln,i)=>{const y=50+i*90;x.fillStyle='#1c212b';x.fillRect(0,y-30,W,60);x.fillStyle=COL[ln];x.font='bold 18px system-ui';x.fillText(ln,10,y+6)});
-  x.fillStyle='#ffb703';x.fillRect(hx-3,10,6,H-20);
+  LANES.forEach((ln,i)=>{const y=10+LH*(i+.5);x.fillStyle=i%2?'#1c212b':'#171b23';x.fillRect(0,y-LH/2,W,LH);x.fillStyle=COL[ln];x.font='bold 20px system-ui';x.fillText(ln,10,y+7)});
+  x.fillStyle='#ffb703';x.fillRect(hx-3,6,6,H-12);
   g.ns.forEach(n=>{if(!n.res&&t-n.t>.12){n.res='kac';g.sc.kac++}
-   const px=hx+(n.t-t)*pps;if(px<-30||px>W+30)return;const y=50+LANES.indexOf(n.ln)*90;
-   x.beginPath();x.arc(px,y,24,0,7);x.fillStyle=n.res==='super'?'#4ade80':n.res==='iyi'?'#facc15':n.res==='kac'?'#555':COL[n.ln];x.fill()});
+   const px=hx+(n.t-t)*pps;if(px<-30||px>W+30)return;const y=10+LH*(LANES.indexOf(n.ln)+.5);
+   x.beginPath();x.arc(px,y,Math.min(22,LH*.42),0,7);x.fillStyle=n.res==='super'?'#4ade80':n.res==='iyi'?'#facc15':n.res==='kac'?'#555':COL[n.ln];x.fill()});
   if(g.msg&&t-g.msgT<.6){x.fillStyle='#fff';x.font='bold 34px system-ui';x.fillText(g.msg,W/2-80,H/2)}
   if(t<g.t0+4*g.spb){x.fillStyle='#fff';x.font='bold 60px system-ui';x.fillText(String(Math.min(4,Math.floor((t-g.t0)/g.spb)+1)),W/2-15,H/2+20)}
   if(t>g.end){finish();return}requestAnimationFrame(draw)}
- function finish(){const g=game;game=null;const tot=g.ns.length,pts=g.sc.super+g.sc.iyi*.6,pct=Math.round(100*pts/tot),st=pct>=85?3:pct>=60?2:pct>=35?1:0;
-  const old=stars[g.p.ad]||0;if(st>old){stars[g.p.ad]=st;try{localStorage.setItem(KEY()+'_y',JSON.stringify(stars))}catch(e){}}
-  $('kidRes').textContent=`${'⭐'.repeat(st)||'Tekrar dene!'}  Süper ${g.sc.super} · İyi ${g.sc.iyi} · Kaçan ${g.sc.kac}`+(st>old?'  Yeni rekor!':'');list();
-  if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.p.ad,'Çalışıldı':'Evet','Süre (dk)':1,'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
+ function finish(){const g=game;game=null;const tot=g.ns.length||1,pts=g.sc.super+g.sc.iyi*.6,pct=Math.round(100*pts/tot),st=pct>=85?3:pct>=60?2:pct>=35?1:0;
+  const old=stars[g.name]||0;if(st>old){stars[g.name]=st;SJ(KEY()+'_y',stars)}
+  $('kidRes').textContent=`${'⭐'.repeat(st)||'Tekrar dene!'}  Süper ${g.sc.super} · İyi ${g.sc.iyi} · Kaçan ${g.sc.kac}`+(st>old?'  Yeni rekor!':'');const k=sel;list();sel=k;
+  if(g.done){g.done(g.name,st,pct);return}
+  if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+g.name,'Çalışıldı':'Evet','Süre (dk)':Math.max(1,Math.round((g.end-g.t0)/60)),'Tempo (BPM)':Math.round(60/g.spb),'Not':`${st} yıldız · %${pct}`})}
  $('kidGo').onclick=()=>{try{ac().resume()}catch(e){}start()};
+ /* seans: seçili süre boyunca ritimler sırayla, sonunda toplam yıldız */
+ $('kidSes').onclick=()=>{if(game)return;try{ac().resume()}catch(e){}const dk=+$('kidSesD').value||5,bitis=performance.now()+dk*60000,sonuc=[],bas=performance.now();let k=0;
+  const sira=PAT.map((p,i)=>i);
+  const sonraki=()=>{if(performance.now()>=bitis){const top=sonuc.reduce((a,r)=>a+r[1],0);
+     $('kidRes').innerHTML=`Seans bitti! ⭐ ${top} yıldız<br><span style="font-size:16px;font-weight:600">${sonuc.map(r=>esc(r[0])+' '+('⭐'.repeat(r[1])||'·')).join(' · ')}</span>`;
+     if(GS&&user)save('Pratik',{'Enstrüman':'Davul','Çalışma':'Ritim oyunu · '+dk+' dk seans','Çalışıldı':'Evet','Süre (dk)':Math.round((performance.now()-bas)/60000)||1,'Not':`${top} yıldız · ${sonuc.length} ritim`});return}
+   sel=sira[k%sira.length];k++;list();setTimeout(()=>start((ad,st,pct)=>{sonuc.push([ad,st]);$('kidRes').textContent=`${ad}: ${'⭐'.repeat(st)||'Tekrar dene!'} · sıradaki geliyor…`;setTimeout(sonraki,2500)}),300)};
+  sonraki()};
  document.querySelectorAll('[data-kp]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();hit(b.dataset.kp)}));
  try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const seen=new WeakSet(),hook=()=>{let n=0;a.inputs.forEach(i=>{n++;if(seen.has(i))return;seen.add(i);i.addEventListener('midimessage',ev=>{const [st,no,v]=ev.data;if((st&0xf0)===0x90&&v>0&&location.hash==='#cocuk'){const ln=PMAP(no);if(ln)hit(ln)}})});$('kidMidi').textContent=n?'🎹 Davul bağlı':'Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'};hook();a.onstatechange=hook}).catch(()=>{$('kidMidi').textContent='Davul bağlı değil: ekran düğmeleriyle çalabilirsin.'})}catch(e){}
  window.kidLoad=loadKid;loadKid()}
