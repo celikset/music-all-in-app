@@ -584,7 +584,7 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 <details class="les"><summary>Şarkı ekle</summary>
 <form class="frm" id="rAdd">
 <label>Şarkı<input name="Şarkı" required></label><label>Sanatçı<input name="Sanatçı"></label>
-<label>Kadro<select name="Kadro"><option>Gitar</option><option>Davul</option><option>Duo</option><option>D&amp;B</option><option>Band</option><option>Bas</option><option>Klavye</option></select></label>
+<label>Kadro<select name="Kadro"><option>Gitar</option><option>Davul</option><option>Duo</option><option>D&amp;B</option><option>Band</option><option>Bas</option><option>Klavye</option></select></label><label>Tab linki<input name="Tab linkleri" placeholder="Drive'daki .gp dosyasının linki"></label>
 <label>Ton<input name="Ton"></label>
 <button class="pri">Ekle</button><p class="fmsg"></p></form>
 </details>
@@ -678,6 +678,9 @@ function apiRun(){const mk=(ok,no)=>new Proxy({},{get(_,fn){if(fn==='withSuccess
    .catch(e=>{no&&no(e)})}}});return mk(null,null)}
 const GS=IN_GAS?google.script.run:(API_KEY&&/^https:/.test(location.protocol)&&!/claude|claudeusercontent/.test(location.host)?apiRun():null);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* repertuvar satırındaki "Tab linkleri": her satır "Etiket | link" ya da yalnızca link */
+const gpIdOf=u=>((/\/d\/([\w-]{20,})/.exec(u||'')||/[?&]id=([\w-]{20,})/.exec(u||'')||[])[1])||'';
+const tabLinks=r=>String((r&&r['Tab linkleri'])||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(.*?)\s*\|\s*(\S+)$/.exec(l);return m?[m[1]||'Link',m[2]]:[/drive\.google/.test(l)?'Guitar Pro':'Link',l]});
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 /* kullanıcı listesini yalnızca tablo sahibi belirler (Music DB > Kullanıcılar sayfası) */
 let user='',users=GS?[]:['ŞEÇ','ŞA'];
@@ -847,8 +850,15 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
 {const SEED=[];
  const ST=['Çalışılacak','Çalışıyorum','Öğrendim'];let rows=[],flt='Tümü';
  const fromSeed=()=>SEED.map(r=>({'Sıra':r[0],'Şarkı':r[1],'Sanatçı':r[2],'Kadro':r[3],'Durum':r[4],'Gitar zorluk':r[5],'Davul zorluk':r[6],'Ton':r[7],'Tempo (BPM)':r[8]}));
+ /* tek seferlik: eski sürümde koda gömülü olan tab linklerini tablodaki "Tab linkleri" sütununa taşır; sonra bu kod silinecek */
+ let migRun=false;
+ function migLinks(){if(user!=='ŞEÇ'||!window.MIG_LINKS||migRun)return;migRun=true;try{if(localStorage.getItem('mo_mig_links'))return}catch(e){}
+  let n=0,done=0;rows.forEach(r=>{if(r['Tab linkleri'])return;const L=(MIG_LINKS[r['Şarkı']]||[]).concat(r['Sanatçı']==='Arctic Monkeys'?MIG_AM:[]);if(!L.length)return;
+   const t=L.map(([a,b])=>a+' | '+b).join('\n');r['Tab linkleri']=t;n++;
+   GS.withSuccessHandler(ok=>{if(ok&&++done===n){try{localStorage.setItem('mo_mig_links','1')}catch(e){}}}).guncelle('Repertuvar',user,{'Şarkı':r['Şarkı']},{'Tab linkleri':t},false)});
+  if(!n){try{localStorage.setItem('mo_mig_links','1')}catch(e){}}else render()}
  function load(){if(!user){rows=[];render();return}
-  if(GS){$('rL').innerHTML='<p class="mut">Yükleniyor…</p>';GS.withSuccessHandler(r=>{rows=r||[];render()}).withFailureHandler(()=>{$('rL').innerHTML='<p class="mut">Repertuvar alınamadı.</p>'}).oku('Repertuvar',user)}
+  if(GS){$('rL').innerHTML='<p class="mut">Yükleniyor…</p>';GS.withSuccessHandler(r=>{rows=r||[];render();migLinks()}).withFailureHandler(()=>{$('rL').innerHTML='<p class="mut">Repertuvar alınamadı.</p>'}).oku('Repertuvar',user)}
   else{rows=user==='ŞEÇ'?fromSeed():[];render()}}
  function render(){const q=$('rQ').value.trim().toLocaleLowerCase('tr');
   const c={};ST.forEach(s=>c[s]=0);rows.forEach(r=>{c[r['Durum']||'Çalışılacak']=(c[r['Durum']||'Çalışılacak']||0)+1});
@@ -858,8 +868,10 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   const list=rows.map((r,i)=>[r,i]).filter(([r])=>(flt==='Tümü'||(r['Durum']||'Çalışılacak')===flt)&&(!q||(`${r['Şarkı']} ${r['Sanatçı']}`).toLocaleLowerCase('tr').includes(q)));
   $('rL').innerHTML=list.map(([r,i])=>{const d=r['Durum']||'Çalışılacak',k=ST.indexOf(d);
    const meta=[r['Kadro'],r['Ton'],r['Gitar zorluk']&&'Gitar: '+r['Gitar zorluk'],r['Davul zorluk']&&'Davul: '+r['Davul zorluk'],r['Tempo (BPM)']&&r['Tempo (BPM)']+' BPM',r['Son çalınma']&&'Son: '+r['Son çalınma']].filter(Boolean).map(esc).join(' · ');
-   return `<div class="rs"><b>${esc(r['Şarkı'])}</b><button type="button" class="st${k<0?0:k}" data-i="${i}">${esc(d)}</button><small>${esc(r['Sanatçı']||'')}${meta?' · '+meta:''}</small></div>`}).join('')||'<p class="mut">Eşleşen şarkı yok.</p>';
+   const tl=tabLinks(r).map(([n,u])=>{const id=gpIdOf(u);return id?`<button type="button" class="ghost" data-gp="${esc(id)}" data-gpn="${esc(r['Şarkı']+' · '+n)}" style="min-height:36px;padding:2px 10px;font-size:13px">🎸 ${esc(n)}</button><a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--mut)" aria-label="${esc(n)} dosyasını Drive'da aç">Drive ↗</a>`:`<a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--acc)">${esc(n)} ↗</a>`}).join('');
+   return `<div class="rs"><b>${esc(r['Şarkı'])}</b><button type="button" class="st${k<0?0:k}" data-i="${i}">${esc(d)}</button><small>${esc(r['Sanatçı']||'')}${meta?' · '+meta:''}</small>${tl?`<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${tl}</div>`:''}</div>`}).join('')||'<p class="mut">Eşleşen şarkı yok.</p>';
   window.rifRender&&window.rifRender();
+  $('rL').querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn));
   $('rL').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i],n=ST[(ST.indexOf(r['Durum']||'Çalışılacak')+1)%3];r['Durum']=n;r['Son çalınma']=today();render();
    if(GS)GS.withSuccessHandler(()=>{$('sync').textContent='Kaydedildi ✓'}).withFailureHandler(()=>{$('sync').textContent='Kayıt başarısız'}).repGuncelle(user,r['Şarkı'],r['Sanatçı']||'',n,today());
    else $('sync').textContent='Önizleme: kayıt tutulmuyor'})}
@@ -1003,8 +1015,8 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    if(a.inputs.size)$('qkMsg').textContent='MIDI klavye bağlı: çaldığın notalar cevap olarak alınır.'}).catch(()=>{})}catch(e){}}
 
 /* riffler: günlük riff rutini */
-{const LINKS={"R U Mine?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1kBzDCsJYzJ8YATRrZgsIdYqTeaNFpKr8/view"]], "Plug In Baby": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1CyclCas26fCeawpy1X9zBqVQ5Llnj2O1/view"]], "Why'd You Only Call Me When You're High?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1abZCTwRtlfW37Hm8bHqLe-F6f2X8IGo6/view"], ["Guitar Pro (Live)", "https://drive.google.com/file/d/1ScYPRYfOfU66Ck3-AQsYgUIEvkrB_Inu/view"]], "Crying Lightning": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1zAKUQi4nsUJpDGA2_Qg0Nx12qpJeuQSm/view"]], "Old Yellow Bricks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1g15QEXYBqsFVxSftka_Dhv5f7fkG6yaw/view"]], "Dangerous Animals": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1O9sDnO6D_UCsn2jDQM_HLzzrTw_TXUcc/view"]], "Balaclava": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1_MwSNIKtW8W2TJlhvxnSmPmdgJ1BVtyI/view"]], "Knee Socks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1ZjYqqOPUWF1FA6S2j-iPpLsu7h2kQWTk/view"]], "You Give Love a Bad Name": [["Tab sitesi", "https://www.chords-and-tabs.net/song/name/bon-jovi-you-give-love-a-bad-name-2"]], "Neighbors Blues": [["Tab sitesi", "https://www.guitartabsexplorer.com/jack-white/neighbors-blues-chords"]]};
- const AM_POT=[['Arctic Monkeys Potpurisi (Gitar)','https://drive.google.com/file/d/1XMVr1cfrsu06Sx-Lj3EgpDwY-zlOwvLf/view']];
+{window.MIG_LINKS={"R U Mine?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1kBzDCsJYzJ8YATRrZgsIdYqTeaNFpKr8/view"]], "Plug In Baby": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1CyclCas26fCeawpy1X9zBqVQ5Llnj2O1/view"]], "Why'd You Only Call Me When You're High?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1abZCTwRtlfW37Hm8bHqLe-F6f2X8IGo6/view"], ["Guitar Pro (Live)", "https://drive.google.com/file/d/1ScYPRYfOfU66Ck3-AQsYgUIEvkrB_Inu/view"]], "Crying Lightning": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1zAKUQi4nsUJpDGA2_Qg0Nx12qpJeuQSm/view"]], "Old Yellow Bricks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1g15QEXYBqsFVxSftka_Dhv5f7fkG6yaw/view"]], "Dangerous Animals": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1O9sDnO6D_UCsn2jDQM_HLzzrTw_TXUcc/view"]], "Balaclava": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1_MwSNIKtW8W2TJlhvxnSmPmdgJ1BVtyI/view"]], "Knee Socks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1ZjYqqOPUWF1FA6S2j-iPpLsu7h2kQWTk/view"]], "You Give Love a Bad Name": [["Tab sitesi", "https://www.chords-and-tabs.net/song/name/bon-jovi-you-give-love-a-bad-name-2"]], "Neighbors Blues": [["Tab sitesi", "https://www.guitartabsexplorer.com/jack-white/neighbors-blues-chords"]]};
+ window.MIG_AM=[['Arctic Monkeys Potpurisi (Gitar)','https://drive.google.com/file/d/1XMVr1cfrsu06Sx-Lj3EgpDwY-zlOwvLf/view']];
  const T6='e|----------------|\nB|----------------|\nG|----------------|\nD|----------------|\nA|----------------|\nE|----------------|',T4='G|----------------|\nD|----------------|\nA|----------------|\nE|----------------|';
  let tabs=[],list=[],pos=0,clk=null;
  const key=(s,b)=>s+'||'+b;
@@ -1016,8 +1028,9 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   return rows.filter(r=>(w&&r['Durum']==='Çalışıyorum')||(l&&r['Durum']==='Öğrendim')).sort((a,b)=>(+a['Sıra']||999)-(+b['Sıra']||999))}
  function tabHtml(s){const ts=songTabs(s);return ts.length?ts.map(t=>`<div><span class="mut">${esc(t['Bölüm']||'')}${t['Akort']?' · '+esc(t['Akort']):''}${t['Enstrüman']&&t['Enstrüman']!=='Gitar'?' · '+esc(t['Enstrüman']):''}${t['Not']?' · '+esc(t['Not']):''}</span><div class="rtab">${esc(t['Tab']||'')}</div></div>`).join(''):'<p class="mut" style="margin:4px 0">Henüz riff eklenmedi.</p>'}
  const gpId=u=>{const m=/\/d\/([\w-]+)/.exec(u);return m?m[1]:null};
- const gpBtns=(s,art)=>(LINKS[s]||[]).concat(art==='Arctic Monkeys'?AM_POT:[]).filter(([n,u])=>/Guitar Pro|Potpuri/.test(n)&&gpId(u)).map(([n,u])=>`<button type="button" class="sec" data-gp="${esc(gpId(u))}" data-gpn="${esc(s+' · '+n)}">Tabı göster: ${esc(n.replace('Guitar Pro ',''))}</button>`).join('');
- const links=(s,art)=>(LINKS[s]||[]).concat(art==='Arctic Monkeys'?AM_POT:[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ');
+ const LK=s=>tabLinks((window.repRows?window.repRows():[]).find(x=>x['Şarkı']===s));
+ const gpBtns=(s,art)=>LK(s).filter(([n,u])=>/Guitar Pro|Potpuri/.test(n)&&gpId(u)).map(([n,u])=>`<button type="button" class="sec" data-gp="${esc(gpId(u))}" data-gpn="${esc(s+' · '+n)}">Tabı göster: ${esc(n.replace('Guitar Pro ',''))}</button>`).join('');
+ const links=(s,art)=>LK(s).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ');
  function render(){list=songs();$('rfCount').textContent=list.length?`${list.length} şarkı`:'';
   $('rfSong').innerHTML=((window.repRows&&window.repRows())||[]).map(r=>r['Şarkı']).filter((v,i,a)=>a.indexOf(v)===i).map(s=>`<option>${esc(s)}</option>`).join('');
   $('rfList').innerHTML=list.map((r,i)=>`<div class="rcard"><header><b>${esc(r['Şarkı'])}</b><span class="mut">${esc(r['Sanatçı']||'')}${r['Ton']?' · '+esc(r['Ton']):''}${r['Tempo (BPM)']?' · '+esc(r['Tempo (BPM)'])+' BPM':''}</span></header>${links(r['Şarkı'],r['Sanatçı'])?`<small>${links(r['Şarkı'],r['Sanatçı'])}</small>`:''}${tabHtml(r['Şarkı'])}<div class="row">${gpBtns(r['Şarkı'],r['Sanatçı'])}<button type="button" class="sec" data-ed="${i}">Riff ekle / düzenle</button></div></div>`).join('')||'<p class="mut">Seçili durumda şarkı yok. Repertuvar sekmesinde bir şarkıyı "Çalışıyorum" yap.</p>';
