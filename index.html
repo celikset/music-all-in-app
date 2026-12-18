@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0f13">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Music AIA">
+<title>Music All In App</title>
+<meta name="claude:search" content="Music All In App. Koyu temalı kişisel müzik eğitimi uygulaması; uygulama ikonları ızgarası ile: enstrümanlar (davul, klavye, bas, elektro gitar), kulak eğitimi (aralık, akor türü, derece), müzik teorisi, repertuvar, günlük riff rutini (tab sayfası), Guitar ve Bass Aerobics günlük egzersiz takibi, mikrofon veya MIDI ile davul zamanlama analizi, jam ve beste bölümleri, kullanıcı seçimi ile. Her bölümde kısa teori dersleri ve pratik antrenörler var: metronom ve zamanlama testi, gitarda nota bulma kulak antrenörü, majör minör ayırt etme. Telefonda ve bilgisayarda çalışan tek sayfalık uygulama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0f13;--ink:#e9ecf2;--wood:#171a21;--bone:#e9ecf2;--acc:#2cc6e8;--soft:#1f232c;--mut:#97a0b0;--line:#2b303b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:18px 0 6px;font-weight:800}
+h2{font-size:24px;margin:28px 0 10px;line-height:1.15}h3{font-size:18px;margin:18px 0 6px}
+button,select{font:inherit;min-height:44px;border-radius:10px;border:0;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#111318;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(16px,calc(50% - 434px));overflow-x:auto;scrollbar-width:none}
+nav a{flex:1 0 auto;text-align:center;color:var(--bone);text-decoration:none;font-weight:700;padding:10px 6px;border-radius:10px;min-height:44px}
+nav .brand{flex:none;display:grid;place-items:center;width:36px;color:var(--acc);font-size:22px;font-weight:800}
+nav a[aria-current=page]{background:var(--acc);color:#041a22}
+.view{display:none}.view.on{display:block}
+.pad{background:var(--wood);color:var(--bone);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px}
+.pad .mut{color:#a7afbd}
+.les{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px 18px 14px;margin-top:12px}
+.les summary{font-weight:700;font-size:18px;padding:12px 0;cursor:pointer;min-height:44px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big button{min-height:60px;font-size:18px;font-weight:700}
+.pri{background:var(--acc);color:#041a22}.sec{background:#2a2f3a;color:var(--ink)}
+.ghost{background:transparent;color:var(--bone);border:2px solid #3a404c;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.row>*{flex:1 1 130px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.opts label{display:flex;flex-direction:column;font-size:13px;gap:4px;flex:1 1 160px}
+select{background:var(--soft);color:var(--ink);padding:0 12px;font-size:16px;width:100%}
+.pad select{background:#2a2f3a;color:var(--bone)}
+.stat{font-size:15px;margin:12px 0 0}
+</style>
+<nav id="topnav"><span class="brand" aria-hidden="true">♪</span><a href="#uygulamalar" data-g="app">Uygulamalar</a><a href="#teori">Müzik teorisi</a><a href="#ens-davul" data-g="ens">Enstrümanlar</a><a href="#egz-gitar" data-g="egz">Egzersiz</a><a href="#repertuvar">Repertuvar</a><a href="#jam">Jam</a><a href="#beste">Beste</a></nav>
+<style>
+#subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(16px,calc(50% - 434px));background:#0f1116;border-bottom:1px solid var(--line)}
+#subnav[hidden]{display:none}
+#subnav a{flex:1 0 auto;text-align:center;color:var(--bone);text-decoration:none;font-weight:700;font-size:15px;padding:8px 10px;border-radius:999px;min-height:40px;border:2px solid #3a404c}
+#subnav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#041a22}
+</style>
+<div id="subnav" hidden></div>
+<style>
+.ubar{max-width:900px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.ubar b{font-size:16px}.ubar button{min-height:36px;padding:0 12px;background:var(--soft);color:var(--ink);font-size:14px}
+#sync{font-size:13px;color:var(--mut);margin-inline-start:auto}
+#uDlg{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;z-index:9;padding:16px}
+#uDlg[hidden]{display:none}
+#uDlg form{background:var(--bg);border-radius:16px;padding:20px;width:min(380px,100%)}
+#uDlg input{width:100%;font:inherit;font-size:16px;min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--soft);background:var(--soft);color:var(--ink);margin:10px 0}
+#uDlg .list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#uDlg .list button{background:var(--soft);color:var(--ink);padding:0 14px}
+</style>
+<div class="ubar">Kullanıcı: <b id="uName">–</b><button id="uChange">Değiştir</button><label style="display:flex;align-items:center;gap:6px">Ses <select id="snd" style="min-height:36px;font-size:15px;width:auto"><option value="g">Gitar</option><option value="p">Klavye</option></select></label><span id="sync"></span></div>
+<div id="uDlg" hidden><form id="uForm"><h3 style="margin:0">Kim çalışıyor?</h3>
+<p class="mut" style="margin:4px 0 10px" id="uMsg">Adını seç. Kayıtların bu isimle tutulur.</p>
+<div class="list" id="uList"></div></form></div>
+<style>#kDlg[hidden]{display:none!important}</style><div id="kDlg" hidden style="position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;z-index:10;padding:16px"><form id="kForm" style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(400px,100%)">
+<h3 style="margin:0">Music All In App'e bağlan</h3><p class="mut" style="margin:6px 0 10px">Google tablondaki "Ayarlar" sayfasında yazan erişim anahtarını gir. Bir kez yeterli.</p>
+<input id="kIn" placeholder="Erişim anahtarı" autocomplete="off" style="width:100%;font:inherit;font-size:16px;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)">
+<p class="mut" id="kMsg" style="font-size:13px;min-height:1.2em"></p>
+<div class="row"><button type="button" class="sec" id="kSkip">Şimdilik kayıtsız kullan</button><button class="pri">Bağlan</button></div></form></div>
+<main>
+
+<section class="view" id="v-uygulamalar">
+<h1>Uygulamalar</h1>
+<p class="mut">Pratik araçların. Birine dokun, aç.</p>
+<style>
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:22px 14px;margin-top:18px}
+.apps a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;text-align:center;line-height:1.2}
+.apps .ic{width:76px;aspect-ratio:1;border-radius:22%;display:grid;place-items:center;box-shadow:0 8px 20px rgb(0 0 0/.45),inset 0 1px 0 rgb(255 255 255/.25)}
+.apps a:active .ic{transform:scale(.94)}
+.apps svg{width:62%;height:62%}
+.back{display:inline-block;margin:14px 0 0;color:var(--acc);text-decoration:none;font-weight:700;min-height:44px;line-height:44px}
+</style>
+<div class="apps"><a href="#app-metronom"><span class="ic" style="background:linear-gradient(145deg,#ff7a59,#c0392b)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 6h16l10 48H14z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M32 44 46 16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="22" r="4" fill="#fff"/><path d="M18 44h28" stroke="#fff" stroke-width="3"/></svg></span>Metronom</a><a href="#app-kulak"><span class="ic" style="background:linear-gradient(145deg,#36d1dc,#5b86e5)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 50c-3 6-12 6-14 0-2-5 4-8 4-14 0-6-6-7-6-13a12 12 0 0 1 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M30 23a5 5 0 0 1 10 0c0 4-4 5-4 9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></span>Kulak eğitimi</a><a href="#app-notabul"><span class="ic" style="background:linear-gradient(145deg,#f7b733,#fc4a1a)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 22h44M10 30h44M10 38h44M10 46h44" stroke="#fff" stroke-width="2.5" opacity=".85"/><path d="M22 18v32M42 18v32" stroke="#fff" stroke-width="3"/><circle cx="32" cy="34" r="6" fill="#fff"/></svg></span>Gitarda nota bul</a><a href="#app-klavye"><span class="ic" style="background:linear-gradient(145deg,#8e9eab,#3c4a5a)"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="44" height="32" rx="3" fill="#fff"/><path d="M21 16v32M32 16v32M43 16v32" stroke="#3c4a5a" stroke-width="2"/><rect x="17" y="16" width="7" height="18" fill="#222"/><rect x="28" y="16" width="7" height="18" fill="#222"/><rect x="39" y="16" width="7" height="18" fill="#222"/></svg></span>Akor klavyesi</a><a href="#app-basharita"><span class="ic" style="background:linear-gradient(145deg,#a18cd1,#6a3093)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 24h44M10 32h44M10 40h44M10 48h44" stroke="#fff" stroke-width="3.2"/><path d="M20 20v32M34 20v32M48 20v32" stroke="#fff" stroke-width="2" opacity=".6"/><circle cx="27" cy="32" r="5" fill="#fff"/></svg></span>Bas nota haritası</a><a href="#app-tab"><span class="ic" style="background:linear-gradient(145deg,#56ab2f,#1e6f3e)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 20h40M12 27h40M12 34h40M12 41h40M12 48h40" stroke="#fff" stroke-width="2" opacity=".8"/><text x="32" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Archivo,sans-serif">TAB</text></svg></span>Tab okuyucu</a></div>
+</section>
+<section class="view" id="v-app-metronom">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+
+<h1>Metronom</h1>
+<p class="mut">Standart metronom. "Tuşe kontrolü" ile mikrofon (ya da MIDI) her vuruşu dinler: click'e göre kaç ms önde/geride olduğunu ve vuruş gücünün ne kadar dengeli olduğunu gösterir.</p>
+<style>
+#bpm{font-size:56px;font-weight:800;text-align:center;line-height:1}
+.beats{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.beats i{width:22px;height:22px;border-radius:50%;background:#2a2f3a}
+.beats i.hit{background:var(--acc)}.beats i.hit.one{background:#f2c14e}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.tap{width:100%;min-height:110px;font-size:22px;font-weight:800;margin-top:12px;background:var(--bone);color:var(--wood)}
+</style>
+<div class="pad">
+<div id="bpm">85</div><div class="mut" style="text-align:center">BPM</div>
+<input type="range" id="bpmR" min="40" max="200" value="85" aria-label="Tempo">
+<div class="row"><button class="ghost" data-d="-5">−5</button><button class="ghost" data-d="-1">−1</button><button class="ghost" data-d="1">+1</button><button class="ghost" data-d="5">+5</button></div>
+<div class="opts"><label>Ölçü<select id="meter"><option>4</option><option>3</option><option>6</option></select></label>
+<label>Bölüm<select id="sub"><option value="1">Dörtlük</option><option value="2">Sekizlik</option><option value="3">Triole</option><option value="4">Onaltılık</option></select></label></div>
+<div class="beats" id="beats"></div>
+<div class="big"><button class="pri" id="mStart">▶ Başlat</button><button class="sec" id="mTest">Tuşe kontrolü</button></div>
+<div id="tIn" hidden>
+<div class="opts"><label>Vuruşları nereden alayım?<select id="tSrc"><option value="tap">Ekrana dokun / boşluk tuşu</option><option value="mic">Mikrofon (davulu dinle)</option><option value="midi">MIDI (TD-9 / elektronik davul)</option></select></label>
+<label id="tSensL" hidden>Mikrofon hassasiyeti<select id="tSens"><option value=".3">Düşük (akustik davul, yakın)</option><option value=".15" selected>Orta</option><option value=".06">Yüksek (uzak / sessiz pad)</option></select></label></div>
+<div class="row" id="tMicRow" hidden><button class="ghost" id="tCal" type="button">Gecikmeyi ölç (kalibrasyon)</button></div>
+<p class="mut" id="tInMsg" style="font-size:13px;margin:6px 0 0"></p>
+<button class="tap" id="tap">Her vuruşta dokun (veya boşluk tuşu)</button>
+<div id="tHits" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px"></div>
+</div>
+<p class="stat" id="tStat"></p>
+<button class="sec" id="tSave" hidden style="width:100%;margin-top:10px">Pratik günlüğüne kaydet</button>
+</div>
+
+</section>
+<section class="view" id="v-app-kulak">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+
+<h1>Kulak eğitimi</h1>
+<p class="mut">Duyduğunu adlandır. Her gün 10 dakika yeter; önce kolay seviyede %80'i geçince bir üst seviyeye çık.</p>
+<style>
+.ktabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ktabs button{background:var(--soft);color:var(--ink);padding:0 14px;font-weight:700}
+.ktabs button[aria-pressed=true]{background:var(--wood);color:var(--bone)}
+.kq{display:none}.kq.on{display:block}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-top:10px}
+.ans button{background:#2a2f3a;color:var(--bone);font-weight:700;min-height:52px;line-height:1.2;padding:6px}
+.ans button.ok{background:var(--acc);color:#041a22}.ans button.no{background:#ef6f6c;color:#22150e}
+.kres{font-size:15px;margin:12px 0 0;min-height:1.5em}
+.pl.lp[aria-pressed=true]{background:#f2c14e;color:#22150e}
+</style>
+<div class="pad" style="padding:12px">
+<h3 style="margin:0 0 8px;color:var(--bone)">Deneme klavyesi</h3>
+<svg id="qkb" viewBox="0 0 980 260" role="img" aria-label="Cevap klavyesi" style="width:100%;height:auto;display:block;touch-action:manipulation"></svg>
+<p class="mut" id="qkMsg" style="margin:8px 0 0;font-size:13px">Tuşlar sadece ses çıkarır, cevap vermez ve ipucu göstermez. Duyduğun notayı burada deneyerek bul, cevabını aşağıya yaz. Turuncu çizgi referans notayı gösterir. Gerçek bir MIDI klavye bağlıysa ve tarayıcı izin verirse onu da kullanabilirsin.</p>
+</div>
+<div class="ktabs" id="kTabs"><button type="button" data-k="nt" aria-pressed="true">Nota adı</button><button type="button" data-k="iv" aria-pressed="false">Aralıklar</button><button type="button" data-k="ch" aria-pressed="false">Akor türü</button><button type="button" data-k="dg" aria-pressed="false">Derece</button></div>
+
+<div class="pad kq on" id="kq-nt">
+<h3 style="margin-top:0">Notayı adlandır</h3>
+<p class="mut" style="margin-top:0">Önce seçtiğin referans notayı, sonra sorulan notayı çalar. Adını yaz. Do, re, mi… ya da C, D, E yazabilirsin; diyez için # ya da "diyez", bemol için b ya da "bemol".</p>
+<div class="opts"><label>Notalar<select id="ntSet"><option value="nat">Doğal notalar</option><option value="all">Diyez/bemol dahil</option></select></label>
+<label>Referans nota<select id="ntRef"></select></label>
+<label>Sorulan nota<select id="ntDir"><option value="up">Referanstan ince (aynı oktav, yukarıda)</option><option value="dn">Referanstan kalın (aynı oktav, aşağıda)</option><option value="rnd">Rastgele</option></select></label></div>
+<div class="big"><button class="pri" id="ntPlay">▶ Çal / tekrar</button><button class="sec" id="ntNew">Yeni nota</button></div>
+<div class="row"><button class="ghost" id="ntRefBtn" type="button">Referansı çal</button></div>
+<form id="ntForm" class="frm" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><label style="grid-column:auto">Hangi nota?<input id="ntIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Örn. sol, fa#, Bb"></label><button class="pri" style="grid-column:auto;align-self:end;padding:0 18px">Kontrol</button></form>
+<p class="kres" id="ntRes" style="font-size:17px"></p>
+</div>
+
+<div class="pad kq" id="kq-iv">
+<h3 style="margin-top:0">Aralık tanıma</h3>
+<p class="mut" style="margin-top:0">İki nota çalar. Aradaki mesafe ne?</p>
+<div class="opts"><label>Seviye<select id="ivLvl"><option value="0">Kolay: büyük 3, tam 5, oktav</option><option value="1">Orta: + büyük 2, küçük 3, tam 4</option><option value="2">Tümü (12 aralık)</option></select></label>
+<label>Çalış<select id="ivDir"><option value="up">Yukarı</option><option value="dn">Aşağı</option><option value="hm">Birlikte</option></select></label></div>
+<div class="big"><button class="pri" id="ivPlay">▶ Çal / tekrar</button><button class="sec" id="ivNew">Yeni soru</button></div>
+<div class="ans" id="ivAns"></div><p class="kres" id="ivRes"></p>
+</div>
+
+<div class="pad kq" id="kq-ch">
+<h3 style="margin-top:0">Akor türü</h3>
+<p class="mut" style="margin-top:0">Bir akor çalar. Hangi tür?</p>
+<div class="opts"><label>Seviye<select id="chLvl"><option value="0">Majör / minör</option><option value="1">+ azaltılmış, power chord</option><option value="2">+ 7'li akorlar</option></select></label></div>
+<div class="big"><button class="pri" id="chPlay">▶ Çal / tekrar</button><button class="sec" id="chNew">Yeni soru</button></div>
+<div class="ans" id="chAns"></div><p class="kres" id="chRes"></p>
+</div>
+
+<div class="pad kq" id="kq-dg">
+<h3 style="margin-top:0">Derece bulma</h3>
+<p class="mut" style="margin-top:0">Önce tonu kuran bir akor yürüyüşü, sonra tek nota çalar. O nota, ev notasına göre kaçıncı derece? Şarkıları kulaktan çıkarmanın temeli bu.</p>
+<div class="opts"><label>Ton<select id="dgMode"><option value="maj">Majör</option><option value="min">Minör</option></select></label>
+<label>Seviye<select id="dgLvl"><option value="0">1, 3, 5</option><option value="1">1-5</option><option value="2">1-7</option></select></label></div>
+<div class="big"><button class="pri" id="dgPlay">▶ Çal / tekrar</button><button class="sec" id="dgNew">Yeni soru</button></div>
+<div class="row"><button class="ghost" id="dgHome">Ev notasını çal</button><button class="ghost" id="dgNote">Sadece notayı çal</button></div>
+<div class="ans" id="dgAns"></div><p class="kres" id="dgRes"></p>
+</div>
+
+<details class="les" open><summary>Aralıkları şarkılarla hatırla</summary>
+<p>Her satırda ▶ aralığı aşağıdan yukarı, ◆ iki notayı birlikte çalar, 🔁 iki notayı art arda, durdurana kadar tekrar eder. Telif süresi dolmuş şarkılarda ♪ ile melodinin ilk birkaç notası da var. Diğerlerinde aralığı dinleyip şarkıyı kafanda devam ettir.</p>
+<div class="scroll"><table><tr><th>Aralık</th><th>Yarım ses</th><th>Akılda kalan başlangıç</th><th>Dinle</th></tr><tr><td>Küçük 2</td><td>1</td><td>Jaws teması</td><td><button class="pl" data-play="60,61" data-gap=".6" aria-label="Küçük 2 yukarı">▶</button><button class="pl" data-play="60,61" data-chord aria-label="Küçük 2 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,61" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Büyük 2</td><td>2</td><td>Happy Birthday ("-py" → "Birth")</td><td><button class="pl" data-play="60,62" data-gap=".6" aria-label="Büyük 2 yukarı">▶</button><button class="pl" data-play="60,62" data-chord aria-label="Büyük 2 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,62" aria-pressed="false" aria-label="Döngüde çal">🔁</button><button class="pl" data-play="60,60,62,60,65,64" data-gap=".38">♪ Başlangıç</button></td></tr><tr><td>Küçük 3</td><td>3</td><td>Smoke on the Water riff'inin ilk iki notası</td><td><button class="pl" data-play="60,63" data-gap=".6" aria-label="Küçük 3 yukarı">▶</button><button class="pl" data-play="60,63" data-chord aria-label="Küçük 3 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,63" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Büyük 3</td><td>4</td><td>Beethoven 5. Senfoni girişi "ta-ta-ta-taaam" (aşağı doğru: Sol → Mi♭)</td><td><button class="pl" data-play="60,64" data-gap=".6" aria-label="Büyük 3 yukarı">▶</button><button class="pl" data-play="60,64" data-chord aria-label="Büyük 3 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,64" aria-pressed="false" aria-label="Döngüde çal">🔁</button><button class="pl" data-play="67,67,67,63" data-gap=".22">♪ Başlangıç</button></td></tr><tr><td>Tam 4</td><td>5</td><td>Here Comes the Bride</td><td><button class="pl" data-play="60,65" data-gap=".6" aria-label="Tam 4 yukarı">▶</button><button class="pl" data-play="60,65" data-chord aria-label="Tam 4 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,65" aria-pressed="false" aria-label="Döngüde çal">🔁</button><button class="pl" data-play="60,65,65,65" data-gap=".38">♪ Başlangıç</button></td></tr><tr><td>Triton</td><td>6</td><td>The Simpsons teması</td><td><button class="pl" data-play="60,66" data-gap=".6" aria-label="Triton yukarı">▶</button><button class="pl" data-play="60,66" data-chord aria-label="Triton birlikte">◆</button><button class="pl lp" type="button" data-loop="60,66" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Tam 5</td><td>7</td><td>Star Wars ana teması</td><td><button class="pl" data-play="60,67" data-gap=".6" aria-label="Tam 5 yukarı">▶</button><button class="pl" data-play="60,67" data-chord aria-label="Tam 5 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,67" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Küçük 6</td><td>8</td><td>The Entertainer, 3. notadan 4.ye (Mi → Do)</td><td><button class="pl" data-play="60,68" data-gap=".6" aria-label="Küçük 6 yukarı">▶</button><button class="pl" data-play="60,68" data-chord aria-label="Küçük 6 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,68" aria-pressed="false" aria-label="Döngüde çal">🔁</button><button class="pl" data-play="62,63,64,72" data-gap=".38">♪ Başlangıç</button></td></tr><tr><td>Büyük 6</td><td>9</td><td>My Way ("And now")</td><td><button class="pl" data-play="60,69" data-gap=".6" aria-label="Büyük 6 yukarı">▶</button><button class="pl" data-play="60,69" data-chord aria-label="Büyük 6 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,69" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Küçük 7</td><td>10</td><td>Star Trek (orijinal dizi) teması</td><td><button class="pl" data-play="60,70" data-gap=".6" aria-label="Küçük 7 yukarı">▶</button><button class="pl" data-play="60,70" data-chord aria-label="Küçük 7 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,70" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Büyük 7</td><td>11</td><td>Take On Me nakaratı</td><td><button class="pl" data-play="60,71" data-gap=".6" aria-label="Büyük 7 yukarı">▶</button><button class="pl" data-play="60,71" data-chord aria-label="Büyük 7 birlikte">◆</button><button class="pl lp" type="button" data-loop="60,71" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr><tr><td>Oktav</td><td>12</td><td>Somewhere Over the Rainbow</td><td><button class="pl" data-play="60,72" data-gap=".6" aria-label="Oktav yukarı">▶</button><button class="pl" data-play="60,72" data-chord aria-label="Oktav birlikte">◆</button><button class="pl lp" type="button" data-loop="60,72" aria-pressed="false" aria-label="Döngüde çal">🔁</button></td></tr></table></div>
+<p class="mut">Kendi bildiğin bir şarkı daha akılda kalıcıysa onu kullan; önemli olan her aralığa bir "ses etiketi" bağlamak.</p>
+</details>
+
+</section>
+<section class="view" id="v-app-notabul">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+<h1>Gitarda nota bul</h1>
+<p class="mut">Üç nota çalar, gitarda bul; cevapta klavyede yerlerini gösterir.</p>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.notes button{background:#2a2f3a;color:var(--bone);font-size:22px;font-weight:800;min-height:60px}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.names div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.names b{display:block;font-size:24px}.names small{color:var(--mut);font-size:13px}
+svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
+</style>
+<div class="pad">
+<div class="opts"><label>Ton<select id="key">
+<option value="g">Sol minör (Do I Wanna Know)</option><option value="fs">Fa♯ minör (R U Mine?)</option>
+<option value="e">Mi minör (Seven Nation Army)</option><option value="c">Kromatik (tüm notalar)</option></select></label>
+<label>Aralık<select id="rng"><option value="low">Kalın teller (Mi, La, Re)</option><option value="all">Tüm gitar (0-12. perde)</option></select></label></div>
+<div class="big"><button class="pri" id="gPlay">▶ Üç notayı çal</button><button class="sec" id="gNew">Yeni 3 nota</button></div>
+<div class="notes"><button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button></div>
+<div class="row"><button class="ghost" id="gHome">Ev notasını çal</button><button class="ghost" id="gShow">Cevabı göster</button></div>
+</div>
+<div id="gAns" hidden>
+<div class="names" id="gNames"></div>
+<svg id="fb" viewBox="0 0 1000 250" role="img" aria-label="Gitar klavyesinde notaların yerleri"></svg>
+<div class="row"><button class="pri" id="gOk">Buldum ✓</button><button style="background:var(--soft);color:var(--ink)" id="gNo">Bulamadım</button></div>
+</div>
+<p class="stat mut" id="gScore"></p>
+
+</section>
+<section class="view" id="v-app-klavye">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+
+<h1>Akor klavyesi</h1>
+<p class="mut">İki oktavlık klavye. Tuşlara dokun, ya da bir akor seç: notaları yanar ve çalar.</p>
+<style>.kb2{width:100%;height:auto;display:block;margin-top:12px;touch-action:manipulation}.kb2 [data-m]{cursor:pointer}</style>
+<div class="pad">
+<div class="opts"><label>Akor kökü<select id="kRoot"></select></label>
+<label>Akor türü<select id="kType"><option value="0,4,7">Majör</option><option value="0,3,7">Minör</option><option value="0,3,6">Azaltılmış (dim)</option><option value="0,4,7,10">Dominant 7</option><option value="0,4,7,11">Majör 7</option><option value="0,3,7,10">Minör 7</option><option value="0,7">Power chord (5)</option></select></label>
+<label>Etiket<select id="kLab"><option value="tr">Do Re Mi</option><option value="en">C D E</option></select></label></div>
+<div class="big"><button class="pri" id="kPlay">▶ Akoru çal</button><button class="sec" id="kArp">Arpej</button></div>
+<svg class="kb2" id="kb2" viewBox="0 0 980 190" role="img" aria-label="İki oktavlık piyano klavyesi"></svg>
+<p class="mut" id="kInfo" style="margin:10px 0 0"></p>
+</div>
+
+</section>
+<section class="view" id="v-app-basharita">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+<h1>Bas nota haritası</h1>
+<p class="mut">Bir nota adı çıkar, bas klavyesinde bul ve dokun.</p>
+
+<div class="pad">
+<div class="opts"><label>Notalar<select id="bSet"><option value="nat">Sadece doğal notalar (Do Re Mi…)</option><option value="all">Diyezler dahil</option></select></label>
+<label>Klavyede adlar<select id="bShow"><option value="0">Gizli (alıştırma)</option><option value="1">Göster (öğrenme)</option></select></label></div>
+<div class="big"><div style="background:#2a2f3a;border-radius:10px;display:grid;place-items:center;min-height:60px"><span class="mut" style="font-size:13px">Bul:</span><b id="bTarget" style="font-size:28px">–</b></div><button class="sec" id="bNext">Yeni nota</button></div>
+<svg id="bfb" viewBox="0 0 1000 200" role="img" aria-label="Bas gitar klavyesi" style="width:100%;height:auto;display:block;margin-top:12px;border-radius:12px"></svg>
+<p class="stat" id="bStat">Kalından inceye teller: Mi (E) · La (A) · Re (D) · Sol (G).</p>
+</div>
+
+</section>
+<section class="view" id="v-app-tab">
+<a class="back" href="#uygulamalar">← Uygulamalar</a>
+<h1>Tab okuyucu</h1>
+<p class="mut">Guitar Pro dosyalarını tab olarak açar. Drive'daki dosyalarından birini seç ya da cihazından bir .gp dosyası aç.</p>
+<div class="pad"><div class="row"><label class="pri" style="display:flex;align-items:center;justify-content:center;border-radius:10px;min-height:52px;font-weight:700;cursor:pointer">📂 Cihazdan .gp dosyası aç<input type="file" id="tabFile" accept=".gp,.gpx,.gp5,.gp4,.gp3" hidden></label></div></div>
+<h3>Drive › Guitar PRO</h3>
+<div class="rl"><button type="button" class="tabgp" data-gp="1ZjYqqOPUWF1FA6S2j-iPpLsu7h2kQWTk" data-gpn="Knee Socks" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Knee Socks</button><button type="button" class="tabgp" data-gp="1kBzDCsJYzJ8YATRrZgsIdYqTeaNFpKr8" data-gpn="R U Mine?" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">R U Mine?</button><button type="button" class="tabgp" data-gp="1abZCTwRtlfW37Hm8bHqLe-F6f2X8IGo6" data-gpn="Why'd You Only Call Me When You're High?" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Why'd You Only Call Me When You're High?</button><button type="button" class="tabgp" data-gp="1zAKUQi4nsUJpDGA2_Qg0Nx12qpJeuQSm" data-gpn="Crying Lightning" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Crying Lightning</button><button type="button" class="tabgp" data-gp="1O9sDnO6D_UCsn2jDQM_HLzzrTw_TXUcc" data-gpn="Dangerous Animals" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Dangerous Animals</button><button type="button" class="tabgp" data-gp="1g15QEXYBqsFVxSftka_Dhv5f7fkG6yaw" data-gpn="Old Yellow Bricks" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Old Yellow Bricks</button><button type="button" class="tabgp" data-gp="1_MwSNIKtW8W2TJlhvxnSmPmdgJ1BVtyI" data-gpn="Balaclava" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Balaclava</button><button type="button" class="tabgp" data-gp="1PIgb1FSmbIztz_r4QGJg0fep6V6RFjk-" data-gpn="Brick By Brick" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Brick By Brick</button><button type="button" class="tabgp" data-gp="1tZhmmOmMlcScPy6R6KlmW6Ur-UpAbWay" data-gpn="Fake Tales Of San Francisco" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Fake Tales Of San Francisco</button><button type="button" class="tabgp" data-gp="1KwlZaqIEaS-4e0bpjwUhdx33lEiektcP" data-gpn="Dancing Shoes" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Dancing Shoes</button><button type="button" class="tabgp" data-gp="1vr-CM0SSy2ubYSpfR6ev9PXBqCTMMeMq" data-gpn="When The Sun Goes Down" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">When The Sun Goes Down</button><button type="button" class="tabgp" data-gp="1XMVr1cfrsu06Sx-Lj3EgpDwY-zlOwvLf" data-gpn="Arctic Monkeys Potpurisi (Gitar)" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Arctic Monkeys Potpurisi (Gitar)</button><button type="button" class="tabgp" data-gp="1CyclCas26fCeawpy1X9zBqVQ5Llnj2O1" data-gpn="Plug In Baby" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Plug In Baby</button><button type="button" class="tabgp" data-gp="1dj14S4RQDch8dTyPQPz6mfxrJOETVdqh" data-gpn="Hysteria" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Hysteria</button><button type="button" class="tabgp" data-gp="1-mVQx7puPDPtx4Xv7iJvrJnyUMg8NGTn" data-gpn="Marianne (Fontaines D.C.)" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Marianne (Fontaines D.C.)</button><button type="button" class="tabgp" data-gp="1swz4jlqFRvobcQF21uLmUSRITNeVPl84" data-gpn="Delirdiler" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Delirdiler</button><button type="button" class="tabgp" data-gp="1JXBFjVox5YUGTNBGI8d0KBkQfnNozE3e" data-gpn="Yougotmefeeling (Parcels)" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Yougotmefeeling (Parcels)</button><button type="button" class="tabgp" data-gp="1KM1baQqPkN2THL1086aF7TbmaRj8laFN" data-gpn="Tieduprightnow (Parcels)" style="text-align:start;background:var(--soft);color:var(--ink);padding:0 14px;min-height:48px">Tieduprightnow (Parcels)</button></div>
+</section>
+<section class="view" id="v-ens-davul">
+<h1>Davul</h1>
+<p class="mut">Öğrendiğin davul konuları.</p>
+<details class="les"><summary>Click'le çalmanın 3 kuralı</summary>
+<p>1. Click'i duymaya değil, onun içine gömmeye çalış. Click'i duymuyorsan tam üstündesin demektir.</p>
+<p>2. Yavaş tempoda çalış. Yavaşta zamanlama daha zor, çünkü boşluk uzun. 60 BPM'de rahat çalabiliyorsan 120 kolaylaşır.</p>
+<p>3. Hızlanma eğilimini izle. Zamanlama testinde sonuç sürekli "önde" çıkıyorsan, vuruşları bilinçli olarak biraz "geriye" bırak.</p>
+</details>
+<details class="les"><summary>Do I Wanna Know? için davul notları</summary>
+<p>Tempo yaklaşık 85 BPM. Groove'u taşıyan şey boşluklar, az nota güçtür. Kick ve snare ağır ve hafif geride oturmalı. Fill eklemeden, bridge'de dinamiği düşürüp outro'da açmayı çalış.</p>
+<p class="mut">Tempo değeri tahmini, kayıtla kontrol et.</p>
+</details>
+
+</section>
+<section class="view" id="v-ens-klavye">
+<h1>Klavye</h1>
+<div class="les" style="padding:14px 18px"><p class="mut" style="margin:0">Henüz konu yok. Klavyede öğrendiklerini buraya ekleyeceğiz.</p></div>
+</section>
+<section class="view" id="v-ens-bas">
+<h1>Bas</h1>
+<p class="mut">Öğrendiğin bas konuları.</p>
+<details class="les"><summary>Bas için ilk adımlar</summary>
+<p>Basın 4 teli gitarın 4 kalın teliyle aynı notalardır, bir oktav aşağıda: Mi, La, Re, Sol.</p>
+<p>Bas çoğunlukla akorun kök notasını çalar. Bir şarkının akorları Gm – F ise bas sol ve fa notalarını çalar. Önce kalın Mi ve La tellerinde 0–5. perdelerdeki notaları ezberle, sonra 5–12'ye geç.</p>
+<p>Davulla kilitlen: kick davul neredeyse bas da orada. Jam'de en önemli iş budur.</p>
+</details>
+
+</section>
+<section class="view" id="v-ens-gitar">
+<h1>Elektro gitar</h1>
+<p class="mut">Öğrendiğin gitar konuları.</p>
+<details class="les"><summary>Kalın Mi telinde notalar</summary>
+<p>0: Mi · 1: Fa · 3: Sol · 5: La · 7: Si · 8: Do · 10: Re · 12: Mi</p>
+<p>La teli aynı mantık, 5 perde kaydırılmış gibi: 0: La · 2: Si · 3: Do · 5: Re · 7: Mi · 8: Fa · 10: Sol.</p>
+<p>Mi–Fa ve Si–Do arasında yarım ses (1 perde) var, diğer komşu notalar arasında tam ses (2 perde).</p>
+</details>
+
+</section>
+<section class="view" id="v-egz-gitar">
+<h1>Gitar egzersizleri</h1>
+<style>
+.aero{background:var(--wood);color:var(--bone);border-radius:18px;padding:16px;margin-top:14px}
+.aero h3{margin:0;font-size:19px}.aero .mut{color:#a7afbd}
+.aero .big2{font-size:clamp(34px,9vw,48px);font-weight:800;line-height:1;margin:6px 0}
+.aero .bar{height:8px;background:#2a2f3a;border-radius:9px;overflow:hidden;margin:8px 0}.aero .bar i{display:block;height:100%;background:var(--acc)}
+.aero input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone);width:100%}
+.aero a.pri{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;font-weight:700;min-height:44px}
+.aero .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-top:8px}
+</style><div class="aero" id="aeroG"></div>
+
+</section>
+<section class="view" id="v-egz-bas">
+<h1>Bas egzersizleri</h1>
+<div class="aero" id="aeroB"></div>
+
+</section>
+<section class="view" id="v-egz-davul">
+<h1>Davul egzersizleri</h1>
+<div class="les" style="padding:14px 18px"><p class="mut" style="margin:0">Davul egzersiz programını buraya ekleyeceğiz. Şimdilik Uygulamalar › Metronom › Tuşe kontrolü ile zamanlama çalış.</p></div>
+</section>
+<section class="view" id="v-egz-riff">
+
+<h1>Günlük riffler</h1>
+<p class="mut">Çalıştığın şarkıların ana riff'leri tek yerde. Rutini başlat, şarkıları art arda çal, bitince günlüğe yazılsın.</p>
+<style>
+.rtab{font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;background:#08090c;color:#f4ead8;border-radius:10px;padding:12px;margin:8px 0}
+.rcard{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.rcard header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.rcard header b{font-size:17px}.rcard a{color:inherit}
+.rcard .row button{min-height:40px;font-size:14px}
+#rfRun .rtab{font-size:clamp(14px,3.6vw,18px)}
+.chk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.chk label{display:flex;gap:6px;align-items:center;min-height:44px}
+</style>
+<div class="chk"><label><input type="checkbox" id="rfW" checked> Çalışıyorum</label><label><input type="checkbox" id="rfL"> Öğrendim (tekrar)</label><span class="mut" id="rfCount"></span></div>
+<button class="pri" id="rfStart" style="width:100%;min-height:56px;font-size:18px;font-weight:800">▶ Rutini başlat</button>
+
+<div class="pad" id="rfRun" hidden style="margin-top:12px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="mut" id="rfPos"></span><span class="mut" id="rfMeta"></span></div>
+<h2 id="rfTitle" style="margin:4px 0 0;color:var(--bone)"></h2>
+<div id="rfBody"></div>
+<div class="opts"><label>Tempo (BPM)<input id="rfBpm" type="number" min="40" max="240" style="font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#2a2f3a;color:var(--bone)"></label></div>
+<div class="row"><button class="ghost" id="rfClick">Metronom: kapalı</button></div>
+<div class="row"><button class="ghost" id="rfPrev">◀ Önceki</button><button class="pri" id="rfNext">Tamam, sıradaki ▶</button></div>
+<button class="ghost" id="rfEnd" style="width:100%;margin-top:10px">Rutini bitir</button>
+</div>
+<p class="stat" id="rfMsg"></p>
+<div class="rl" id="rfList" style="margin-top:12px"></div>
+
+<details class="les" id="rfEdit"><summary id="rfEditT">Riff ekle / düzenle</summary>
+<form class="frm" id="rfForm">
+<label class="w">Şarkı<select name="Şarkı" id="rfSong"></select></label>
+<label>Bölüm<select name="Bölüm"><option>Ana riff</option><option>Intro</option><option>Verse</option><option>Pre-chorus</option><option>Chorus</option><option>Bridge</option><option>Outro</option><option>Solo</option></select></label>
+<label>Enstrüman<select name="Enstrüman"><option>Gitar</option><option>Bas</option><option>Davul</option><option>Klavye</option></select></label>
+<label>Akort<input name="Akort" placeholder="Standart, Drop D…"></label>
+<label class="w">Tab<textarea name="Tab" id="rfTab" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:170px;white-space:pre;overflow-x:auto"></textarea></label>
+<div class="w row" style="margin:0"><button type="button" class="sec" id="rfTpl6">Gitar şablonu</button><button type="button" class="sec" id="rfTpl4">Bas şablonu</button></div>
+<label class="w">Not<input name="Not" placeholder="Örn. palm mute, 2 kez tekrar"></label>
+<button class="pri">Kaydet</button><p class="fmsg"></p>
+</form>
+<p class="mut">Guitar Pro'da riff'i seç, Dosya › Dışa aktar › ASCII Tab (ya da seçip kopyala) ile metin olarak al ve buraya yapıştır. Kendi notlarından ya da kaynak sitesinden de yapıştırabilirsin. Aynı şarkı ve bölüm için yeniden kaydedersen eskisinin üstüne yazılır.</p>
+</details>
+
+</section>
+
+
+
+
+
+
+
+<section class="view" id="v-teori">
+<h1>Müzik teorisi</h1>
+<p class="mut">Dersler konu konu ilerliyor. İlk konu: müzik teorisi.</p>
+<h2>Müzik teorisi</h2>
+<div class="pad">
+<h3 style="margin-top:0">Majör mü, minör mü?</h3>
+<p class="mut" style="margin-top:0">Bir akor çalınır. Parlak mı, karanlık mı?</p>
+<div class="big"><button class="pri" id="cPlay">▶ Akoru çal</button><button class="sec" id="cNew">Yeni akor</button></div>
+<div class="row"><button class="ghost" data-c="maj">Majör</button><button class="ghost" data-c="min">Minör</button></div>
+<p class="stat" id="cStat"></p>
+</div>
+<details class="les" open><summary>Ders 1 · Müzik teorisine giriş</summary>
+<p class="mut">Bugünkü konular ve Music Theory slaytındaki konular, tek ders halinde.</p>
+<h3>1. Bir şarkının tonu nasıl bulunur?</h3>
+<p>Ton, ilk çalınan notadan değil, kulağın "eve döndüğü" yerden belli olur. Do I Wanna Know'un riff'i fa'dan başlar ama hep sol'e döner ve orada dinlenir. Bu yüzden ton sol minördür. R U Mine'da da riff fa♯'ye döner, ton fa♯ minör.</p>
+<p><b>Yöntem:</b> şarkıyı dinle, dinlendiği notayı mırıldan, sonra o sesi gitarda bul.</p>
+
+<h3>2. Majör mü, minör mü?</h3>
+<p>Ev notasından yukarı doğru üçüncü notaya bak. 4 yarım ses yukarıdaysa majör (parlak), 3 yarım ses yukarıdaysa minör (karanlık).</p>
+<p>Örnek: Sol'den 3 yarım ses yukarısı si♭, yani sol minör. 4 yarım ses yukarısı si olurdu, o zaman sol majör.</p>
+
+<h3>3. Neden la♯ değil de si♭?</h3>
+<p>Bir dizide her harf bir kez geçer. Sol minör: sol, la, si♭, do, re, mi♭, fa. La♯ yazsaydık la iki kez geçer, si hiç geçmezdi. Ses aynı, yazılış farklı.</p>
+
+<h3>4. Kardeş tonlar ve modlar</h3>
+<p>Sol minör ve si♭ majör aynı yedi notayı kullanır. Hangisi olduğunu ev notası belirler.</p>
+<p>Aynı notalarla farklı bir notada "eve oturursan" farklı bir renk çıkar, buna mod denir. Rock'ta en sık: majör (Ionian), doğal minör (Aeolian), Dorian (daha aydınlık minör), Mixolydian (daha "rock" majör). Do I Wanna Know doğal minördür.</p>
+
+<style>
+.scroll{overflow-x:auto}.les table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.les th,.les td{border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:6px 8px;text-align:start}
+.pl{background:var(--acc);color:#041a22;font-weight:700;padding:0 14px;margin:4px 6px 4px 0}
+.kb{width:100%;max-width:560px;height:auto}
+.tag{font-size:13px;color:var(--mut);margin-top:22px}
+</style>
+<h3>5. Ses ve frekans</h3>
+<p>İnsan kulağı yaklaşık 20 Hz ile 20.000 Hz arasını duyar. 1 Hz, saniyede bir titreşim demek.</p>
+<div class="scroll"><table><tr><th>Kavram</th><th>Neyi belirler</th><th>Müzikte</th></tr>
+<tr><td>Frekans (Hz)</td><td>Saniyedeki titreşim</td><td>Perde: ince mi kalın mı</td></tr>
+<tr><td>Genlik</td><td>Titreşimin büyüklüğü</td><td>Ses şiddeti</td></tr>
+<tr><td>Dalga boyu</td><td>Bir titreşimin havadaki uzunluğu</td><td>Frekansla ters orantılı</td></tr></table></div>
+<p><b>Oktav = frekansın iki katı.</b> Standart la (A4) 440 Hz. A3 220, A2 110, A5 880 Hz.</p>
+<div class="scroll"><table><tr><th>A0</th><th>A1</th><th>A2</th><th>A3</th><th>A4</th><th>A5</th><th>A6</th><th>A7</th></tr>
+<tr><td>27,5</td><td>55</td><td>110</td><td>220</td><td>440</td><td>880</td><td>1760</td><td>3520</td></tr></table></div>
+<button class="pl" data-play="45,57,69" data-gap=".7">▶ A2 · A3 · A4 dinle</button>
+<p><b>Harmonikler:</b> 110 Hz'lik bir tel aynı anda 220, 330, 440, 550… Hz'de de titreşir. Bunlar la, la, mi, la, do♯ gibi duyulur ve sesin rengini verir.</p>
+
+<h3>6. Klavye: yarım ses ve tam ses</h3>
+<svg class="kb" viewBox="0 0 490 160" role="img" aria-label="Bir oktavlık piyano klavyesi">
+<g id="kbw"></g></svg>
+<p>Siyah tuş olmayan iki yer var: <b>Si–Do</b> ve <b>Mi–Fa</b>. Bunların arası yarım ses, diğer komşu beyaz tuşların arası tam ses (aradaki siyah tuşla birlikte).</p>
+<p>Siyah tuşların iki adı vardır: C♯ = D♭, D♯ = E♭, F♯ = G♭, G♯ = A♭, A♯ = B♭. Hangisinin yazılacağı dizinin kuralına bağlı (ders 3).</p>
+
+<h3>7. Majör ve minör dizi formülü</h3>
+<div class="scroll"><table><tr><th>Dizi</th><th>Formül (T = tam, Y = yarım)</th></tr>
+<tr><td>Majör</td><td>T – T – Y – T – T – T – Y</td></tr>
+<tr><td>Doğal minör</td><td>T – Y – T – T – Y – T – T</td></tr></table></div>
+<p>Do majör: C D E F G A B C. La minör: A B C D E F G A. İkisi aynı notalar, ev notası farklı (ders 4, kardeş tonlar).</p>
+<button class="pl" data-play="48,50,52,53,55,57,59,60" data-gap=".35">▶ Do majör</button>
+<button class="pl" data-play="45,47,48,50,52,53,55,57" data-gap=".35">▶ La minör</button>
+<p class="mut">Slayttaki la minör formülü yarım kalmış; doğrusu yukarıdaki.</p>
+
+<h3>8. Dizinin dereceleri ve akorlar</h3>
+<p>Dizinin her notası bir derecedir. 1. derece <b>tonik</b> (ev notası), 3. derece <b>medyant</b>, 5. derece <b>dominant</b>.</p>
+<p>Her dereceden başlayıp birer nota atlayarak (1-3-5) üst üste koyunca akor çıkar. Do majörde:</p>
+<div class="scroll"><table><tr><th>Derece</th><th>Akor</th><th>Notalar</th><th>Yarım ses</th><th></th></tr>
+<tr><td>I</td><td>C</td><td>C-E-G</td><td>4+3 majör</td><td><button class="pl" data-play="48,52,55" data-chord>▶</button></td></tr>
+<tr><td>ii</td><td>Dm</td><td>D-F-A</td><td>3+4 minör</td><td><button class="pl" data-play="50,53,57" data-chord>▶</button></td></tr>
+<tr><td>iii</td><td>Em</td><td>E-G-B</td><td>3+4 minör</td><td><button class="pl" data-play="52,55,59" data-chord>▶</button></td></tr>
+<tr><td>IV</td><td>F</td><td>F-A-C</td><td>4+3 majör</td><td><button class="pl" data-play="53,57,60" data-chord>▶</button></td></tr>
+<tr><td>V</td><td>G</td><td>G-B-D</td><td>4+3 majör</td><td><button class="pl" data-play="55,59,62" data-chord>▶</button></td></tr>
+<tr><td>vi</td><td>Am</td><td>A-C-E</td><td>3+4 minör</td><td><button class="pl" data-play="57,60,64" data-chord>▶</button></td></tr>
+<tr><td>vii°</td><td>Bdim</td><td>B-D-F</td><td>3+3 azaltılmış</td><td><button class="pl" data-play="59,62,65" data-chord>▶</button></td></tr></table></div>
+<p>Büyük harfle yazılanlar majör, küçük harfle yazılanlar minör. Bu sıra her majör tonda aynıdır.</p>
+
+<h3>9. Gitar ve bas açık telleri</h3>
+<div class="scroll"><table><tr><th></th><th>Kalından inceye</th></tr>
+<tr><td>Gitar</td><td>E2 · A2 · D3 · G3 · B3 · E4 (Mi La Re Sol Si Mi)</td></tr>
+<tr><td>Bas</td><td>E1 · A1 · D2 · G2 (gitarın 4 kalın telinin bir oktav altı)</td></tr>
+<tr><td>Drop D</td><td>D2 · A2 · D3 · G3 · B3 · E4 (kalın Mi tel bir ton aşağı)</td></tr></table></div>
+<button class="pl" data-play="40,45,50,55,59,64" data-gap=".4">▶ Gitar açık teller</button>
+<button class="pl" data-play="38,45,50" data-gap=".4">▶ Drop D kalın teller</button>
+</details>
+</section>
+
+<style>
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.frm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.frm .w{grid-column:1/-1}
+.frm input,.frm textarea,.frm select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);width:100%}
+.frm textarea{min-height:90px;resize:vertical}
+.frm button{grid-column:1/-1;min-height:52px;font-weight:700}
+.fmsg{font-size:14px;color:var(--mut);grid-column:1/-1;margin:0}
+.chords{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:12px}
+.chords button{background:#2a2f3a;color:var(--bone);min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+.chords small{font-size:12px;font-weight:500;color:#a7afbd}
+</style>
+
+
+<section class="view" id="v-repertuvar">
+<h1>Repertuvar</h1>
+<p class="mut" id="rSum">Şarkılarını durumuna göre takip et. Duruma dokununca değişir.</p>
+<style>
+.rbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rbar input{flex:1 1 200px;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var(--soft);color:var(--ink)}
+.rbar button{background:var(--soft);color:var(--ink);padding:0 14px;font-size:15px}
+.rbar button[aria-pressed=true]{background:var(--wood);color:var(--bone)}
+.rl{display:grid;gap:8px}
+.rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px}
+.rs b{font-size:16px;line-height:1.25}.rs small{color:var(--mut);font-size:13px}
+.rs button{min-height:40px;padding:0 12px;font-size:14px;font-weight:700;grid-row:span 2}
+.st0{background:#d8cbb2;color:#3b2a1e}.st1{background:#f2c14e;color:#3b2a1e}.st2{background:var(--acc);color:#041a22}
+</style>
+<div class="rbar"><input id="rQ" type="search" placeholder="Şarkı veya sanatçı ara"></div>
+<div class="rbar" id="rF"></div>
+<div class="rl" id="rL"></div>
+<details class="les"><summary>Şarkı ekle</summary>
+<form class="frm" id="rAdd">
+<label>Şarkı<input name="Şarkı" required></label><label>Sanatçı<input name="Sanatçı"></label>
+<label>Kadro<select name="Kadro"><option>Gitar</option><option>Davul</option><option>Duo</option><option>D&amp;B</option><option>Band</option><option>Bas</option><option>Klavye</option></select></label>
+<label>Ton<input name="Ton"></label>
+<button class="pri">Ekle</button><p class="fmsg"></p></form>
+</details>
+</section>
+
+
+
+<section class="view" id="v-jam">
+<h1>Jam</h1>
+<p class="mut">Ev jam'lerinin kaydı: kimler vardı, neler çalındı, neler iyi gitti.</p>
+<form class="frm" data-sheet="Jam">
+<label>Tarih<input type="date" name="Tarih"></label>
+<label>Kimler<input name="Kimler" placeholder="Örn. gitar, bas, davul kim çaldı"></label>
+<label class="w">Şarkılar<input name="Şarkılar" placeholder="Virgülle ayır"></label>
+<label>Ton<input name="Ton" placeholder="Örn. Sol minör"></label>
+<label>Tempo (BPM)<input type="number" name="Tempo (BPM)" min="30" max="250"></label>
+<label class="w">Akor haritası / yapı<textarea name="Akor haritası" placeholder="Intro: Gm F | Verse: ..."></textarea></label>
+<label class="w">İyi giden<input name="İyi giden"></label>
+<label class="w">Çalışılacak<input name="Çalışılacak"></label>
+<label class="w">Kayıt linki<input name="Kayıt linki" placeholder="Drive'daki ses kaydı"></label>
+<button class="pri">Jam'i kaydet</button><p class="fmsg"></p>
+</form>
+</section>
+
+<section class="view" id="v-beste">
+<h1>Beste</h1>
+<p class="mut">Fikirleri kaybetme: riff, melodi, akor yürüyüşü. Önce tonu seç, akorları dinleyerek dene.</p>
+<div class="pad">
+<h3 style="margin-top:0">Tondaki akorlar</h3>
+<div class="opts"><label>Ev notası<select id="bRoot"></select></label>
+<label>Renk<select id="bMode"><option value="min">Minör</option><option value="maj">Majör</option></select></label></div>
+<div class="chords" id="bChords"></div>
+<p class="mut" style="margin:10px 0 0">Bir akora dokun, çalsın. Rock'ta sık yürüyüşler: minörde i–VI–VII, majörde I–V–vi–IV.</p>
+</div>
+<form class="frm" data-sheet="Beste">
+<label>Beste<input name="Beste" placeholder="Örn. Beste 1" required></label>
+<label>Bölüm<select name="Bölüm"><option>Riff</option><option>Intro</option><option>Verse</option><option>Pre-chorus</option><option>Chorus</option><option>Bridge</option><option>Outro</option><option>Melodi</option></select></label>
+<label>Ton<input name="Ton" id="bTon"></label>
+<label>Tempo (BPM)<input type="number" name="Tempo (BPM)" min="30" max="250"></label>
+<label class="w">Akorlar / tab<textarea name="Akorlar" placeholder="Gm – Eb – F | e|---3--5--"></textarea></label>
+<label class="w">Fikir notu<textarea name="Not"></textarea></label>
+<label class="w">Ses kaydı linki<input name="Kayıt linki" placeholder="Drive'daki ses notu"></label>
+<button class="pri">Fikri kaydet</button><p class="fmsg"></p>
+</form>
+</section>
+
+<style>
+#gpv{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:flex;flex-direction:column}
+#gpv[hidden]{display:none}
+#gpv .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--wood);color:var(--bone)}
+#gpv .bar b{flex:1 1 140px;font-size:16px}
+#gpv select,#gpv button,#gpv label.fl{min-height:40px;font-size:15px;border-radius:10px;border:0;padding:0 12px}
+#gpv button{background:var(--bone);color:var(--wood);font-weight:700}
+#gpv label.fl{display:inline-flex;align-items:center;background:#2a2f3a;color:var(--bone);cursor:pointer}
+#gpvBody{flex:1;overflow:auto;padding:8px}
+#gpvMsg{padding:16px;color:#444}
+</style>
+<div id="gpv" hidden><div class="bar"><b id="gpvT">Tab</b><select id="gpvTr" aria-label="Enstrüman"></select><select id="gpvZ" aria-label="Boyut"><option value=".7">Küçük</option><option value=".9" selected>Orta</option><option value="1.15">Büyük</option></select><label class="fl">Dosya aç<input type="file" id="gpvFile" accept=".gp,.gpx,.gp5,.gp4,.gp3" hidden></label><button id="gpvX">Kapat ✕</button></div>
+<div id="gpvBody"><p id="gpvMsg"></p><div id="gpvAt"></div></div></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+let ctx;
+const ac=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
+let SND='g';try{SND=localStorage.getItem('mo_snd')||'g'}catch(e){}
+$('snd').value=SND;$('snd').onchange=e=>{SND=e.target.value;try{localStorage.setItem('mo_snd',SND)}catch(e){}try{pluck(60,0,.5)}catch(e){}};
+function piano(m,when,vol){const c=ac(),f=440*2**((m-69)/12),t=c.currentTime+when,dur=Math.max(.8,2.4-(m-48)*.03);
+ const out=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,f*8);
+ out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(vol*.5,t+.008);out.gain.exponentialRampToValueAtTime(vol*.18,t+.25);out.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ lp.connect(out).connect(c.destination);
+ [[1,1],[2,.45],[3,.22],[4,.12],[5,.06]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*k*(1+0.0004*k*k);g.gain.value=a;o.connect(g).connect(lp);o.start(t);o.stop(t+dur+.05)})}
+function pluck(m,when=0,vol=0.6){if(SND==='p'){piano(m,when,vol);return}const c=ac(),f=440*2**((m-69)/12),sr=c.sampleRate,len=Math.floor(sr*1.6),N=Math.round(sr/f);
+ const b=c.createBuffer(1,len,sr),d=b.getChannelData(0),buf=new Float32Array(N);for(let i=0;i<N;i++)buf[i]=Math.random()*2-1;
+ let p=0;for(let i=0;i<len;i++){const n=(p+1)%N;const v=0.498*(buf[p]+buf[n]);d[i]=buf[p];buf[p]=v;p=n}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(c.destination);s.start(c.currentTime+when)}
+
+/* kullanıcı ve kayıt (Apps Script içinde çalışınca Music DB tablosuna yazar) */
+/* Veri servisi: Google linkinde google.script.run, PWA'da (GitHub Pages) Apps Script'e fetch */
+const API_URL_VARS='https://script.google.com/macros/s/AKfycbwg93DaW50Pe7y6-SZBhCAgKb7UAa2EsCCvRlbAmsJf_mpRn4Vq6hvbb14Ma3ux6RtCAA/exec';
+const IN_GAS=!!(window.google&&google.script&&google.script.run);
+let API_KEY='',API_URL=API_URL_VARS;try{API_KEY=localStorage.getItem('mo_key')||'';API_URL=localStorage.getItem('mo_api')||API_URL_VARS}catch(e){}
+function apiRun(){const mk=(ok,no)=>new Proxy({},{get(_,fn){if(fn==='withSuccessHandler')return h=>mk(h,no);if(fn==='withFailureHandler')return h=>mk(ok,h);
+  return(...args)=>{fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({anahtar:API_KEY,fn,args})})
+   .then(r=>r.json()).then(j=>{if(j.ok){ok&&ok(j.sonuc)}else{if(/anahtar/i.test(j.hata||''))window.keyAsk&&window.keyAsk(j.hata);no&&no(new Error(j.hata))}})
+   .catch(e=>{no&&no(e)})}}});return mk(null,null)}
+const GS=IN_GAS?google.script.run:(API_KEY&&/^https:/.test(location.protocol)&&!/claude|claudeusercontent/.test(location.host)?apiRun():null);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+/* kullanıcı listesini yalnızca tablo sahibi belirler (Music DB > Kullanıcılar sayfası) */
+let user='',users=GS?[]:['ŞEÇ','ŞA'];
+try{user=localStorage.getItem('mo_user')||''}catch(e){}
+function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad()}
+function askUser(){$('uList').innerHTML=users.length?users.map(u=>`<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join(''):'<p class="mut">Liste yükleniyor…</p>';
+ $('uList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setUser(b.dataset.u));$('uDlg').hidden=false}
+$('uForm').addEventListener('submit',e=>e.preventDefault());
+$('uChange').onclick=askUser;
+function checkUser(){if(user&&users.includes(user)){$('uName').textContent=user;window.repLoad&&window.repLoad()}else{user='';askUser()}}
+if(GS){GS.withSuccessHandler(l=>{users=l||[];if(!users.length)$('uMsg').textContent='Henüz kullanıcı tanımlı değil. Tablodaki Kullanıcılar sayfasına isim ekle.';checkUser()})
+ .withFailureHandler(()=>{$('uMsg').textContent='Kullanıcı listesi alınamadı.';askUser()}).kullanicilar()}else checkUser();
+$('sync').textContent=GS?'Tabloya bağlı':'Kayıt kapalı (önizleme)';
+function save(sayfa,satir,cb){if(!GS||!user){cb&&cb(false);return}
+ satir=Object.assign({Kullanıcı:user,Tarih:today()},satir);
+ GS.withSuccessHandler(()=>{$('sync').textContent='Kaydedildi ✓';cb&&cb(true)}).withFailureHandler(()=>{$('sync').textContent='Kayıt başarısız';cb&&cb(false)}).kaydet(sayfa,satir)}
+
+/* routing */
+const views=[...document.querySelectorAll('section.view')].map(s=>s.id.slice(2));
+const SUB={ens:[['ens-davul','Davul'],['ens-klavye','Klavye'],['ens-bas','Bas'],['ens-gitar','Elektro gitar']],egz:[['egz-gitar','Gitar'],['egz-bas','Bas'],['egz-davul','Davul'],['egz-riff','Riff rutini']]};
+const grp=v=>v==='uygulamalar'||v.startsWith('app-')?'app':v.startsWith('ens-')?'ens':v.startsWith('egz-')?'egz':null;
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamalar',g=grp(v);
+ views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
+ const sn=$('subnav');if(SUB[g]){sn.hidden=false;sn.innerHTML=SUB[g].map(([k,n])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('')}else sn.hidden=true;
+ document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.g?a.dataset.g===g:a.getAttribute('href')==='#'+v;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+/* davul: metronom */
+let bpm=85,run=false,next=0,beat=0,timer,beatTimes=[],testing=false,offs=[];
+try{bpm=+localStorage.getItem('mo_bpm')||85}catch(e){}
+function setB(v){bpm=Math.max(40,Math.min(200,v));$('bpm').textContent=bpm;$('bpmR').value=bpm;try{localStorage.setItem('mo_bpm',bpm)}catch(e){}}
+setB(bpm);
+const meter=()=>+$('meter').value,sub=()=>+$('sub').value;
+function dots(){$('beats').innerHTML=Array.from({length:meter()},(_,i)=>`<i class="${i?'':'one'}"></i>`).join('')}
+dots();
+function click(t,acc,main){const c=ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:main?1000:700;
+ g.gain.setValueAtTime(main?0.5:0.22,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+0.06)}
+function sched(){const c=ctx,step=60/bpm/sub();
+ while(next<c.currentTime+0.12){const s=sub(),isMain=beat%s===0,bi=Math.floor(beat/s)%meter();
+  click(next,isMain&&bi===0,isMain);
+  if(isMain){beatTimes.push(next);if(beatTimes.length>16)beatTimes.shift();const t=next,idx=bi;
+   setTimeout(()=>{const ds=$('beats').children;for(const d of ds)d.classList.remove('hit');ds[idx]&&ds[idx].classList.add('hit')},Math.max(0,(t-c.currentTime)*1000))}
+  next+=step;beat=(beat+1)%(meter()*s)}}
+function start(){ac();next=ctx.currentTime+0.1;beat=0;beatTimes=[];run=true;timer=setInterval(sched,25);$('mStart').textContent='■ Durdur'}
+function stop(){run=false;clearInterval(timer);$('mStart').textContent='▶ Başlat';for(const d of $('beats').children)d.classList.remove('hit')}
+$('mStart').onclick=()=>{try{run?stop():start()}catch(e){$('tStat').textContent='Ses başlatılamadı.'}};
+$('bpmR').oninput=e=>setB(+e.target.value);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setB(bpm+ +b.dataset.d));
+$('meter').onchange=()=>{dots();beat=0};$('sub').onchange=()=>{beat=0};
+$('mTest').onclick=()=>{testing=!testing;lv=[];$('tIn').hidden=!testing;$('tHits').innerHTML='';if(!testing)inputStop();else inputStart();offs=[];$('mTest').textContent=testing?'Testi bitir':'Zamanlama testi';
+ $('tStat').textContent=testing?'Metronomla birlikte 16 vuruş dokun.':'';if(testing&&!run)start()};
+let lv=[];
+function tap(tt,lvl){if(!testing||!run)return;const t=(tt===undefined?ctx.currentTime:tt);let best=1e9;
+ for(const b of beatTimes){const d=t-b;if(Math.abs(d)<Math.abs(best))best=d}
+ const per=60/bpm;if(Math.abs(best)>per/2)return;offs.push(best*1000);if(lvl!==undefined&&isFinite(lvl))lv.push(lvl);
+ {const ms=Math.round(best*1000),c=Math.abs(ms)<15?'var(--acc)':Math.abs(ms)<35?'#f2c14e':'#ef6f6c',s=document.createElement('span');
+  s.textContent=(ms>0?'+':'')+ms;s.title=ms<0?'önde':'geride';s.style.cssText=`background:${c};color:#22150e;border-radius:6px;padding:2px 6px;font:600 13px ui-monospace,monospace`;
+  $('tHits').appendChild(s);while($('tHits').children.length>24)$('tHits').firstChild.remove()}
+ const n=offs.length,avg=offs.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(offs.reduce((a,b)=>a+(b-avg)**2,0)/n);
+ const dir=Math.abs(avg)<10?'tam üstünde':avg<0?'önde (acele)':'geride';
+ let dyn='';if(lv.length>=3){const m=lv.reduce((a,b)=>a+b,0)/lv.length,s=Math.sqrt(lv.reduce((a,b)=>a+(b-m)**2,0)/lv.length);dyn=` · güç dengesi ±${s.toFixed(1)} dB ${s<1.5?'(çok dengeli)':s<3?'(iyi)':'(dengesiz)'}`}
+ const txt=`${n} vuruş · ortalama ${Math.round(Math.abs(avg))} ms ${dir} · dağılım ±${Math.round(sd)} ms${dyn}`;
+ $('tStat').textContent=txt+(n>=16?' · Test tamam.':'');
+ if(n>=16){$('tSave').hidden=false;$('tSave').disabled=false;$('tSave').textContent='Pratik günlüğüne kaydet';$('tSave').dataset.not=txt}}
+$('tSave').onclick=()=>{const b=$('tSave');b.disabled=true;
+ save('Pratik',{'Enstrüman':'Davul','Çalışma':'Zamanlama testi','Çalışıldı':'Evet','Tempo (BPM)':bpm,'Not':b.dataset.not},ok=>{b.textContent=ok?'Kaydedildi ✓':'Kayıt yalnızca uygulama linkinde çalışır'})};
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();if($('tSrc').value==='tap')tap()});
+/* mikrofon ve MIDI girişi */
+let micSt=null,micNode=null,midiA=null,LAT=0,calib=null;
+try{LAT=+localStorage.getItem('mo_lat')||0}catch(e){}
+const inMsg=t=>{$('tInMsg').textContent=t};
+const WK=`class O extends AudioWorkletProcessor{constructor(){super();this.th=.15;this.hold=0;this.port.onmessage=e=>{this.th=e.data}}
+process(i){const x=i[0]&&i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){if(this.hold>0){this.hold--;if(this.pk){const v=Math.abs(x[k]);this.pm=Math.max(this.pm,v);if(--this.pk===0)this.port.postMessage({f:this.pf,v:this.pm})}continue}const v=Math.abs(x[k]);if(this.pk){this.pm=Math.max(this.pm,v);if(--this.pk===0)this.port.postMessage({f:this.pf,v:this.pm});continue}if(v>this.th){this.pf=currentFrame+k;this.pm=v;this.pk=Math.round(sampleRate*.015);this.hold=Math.round(sampleRate*.08)}}return true}}
+registerProcessor('onset',O);`;
+async function micStart(){ac();if(micSt)return true;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){inMsg('Mikrofon bu sayfada hiç sunulmuyor (güvenli olmayan bağlam). Kod: NO_MEDIADEVICES · '+where());return false}
+ let pol='?';try{pol=document.featurePolicy?String(document.featurePolicy.allowsFeature('microphone')):'?'}catch(e){}
+ try{micSt=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){micSt=null;
+  inMsg(`Mikrofona erişilemedi. Kod: ${e&&e.name||'?'} · izin politikası: ${pol} · ${where()}. `+(pol==='false'?'Sayfayı saran çerçeve mikrofona izin vermiyor; Chrome ayarından açılamaz.':e&&e.name==='NotAllowedError'?'Chrome\'da adres çubuğundaki kilit simgesi › Site ayarları › Mikrofon › İzin ver, sonra sayfayı yenile.':''));return false}
+ try{const u=URL.createObjectURL(new Blob([WK],{type:'application/javascript'}));await ctx.audioWorklet.addModule(u);
+  const src=ctx.createMediaStreamSource(micSt);micNode=new AudioWorkletNode(ctx,'onset');micNode.port.postMessage(+$('tSens').value);
+  micNode.port.onmessage=e=>{const t=e.data.f/ctx.sampleRate;if(calib){calib.push(t);return}tap(t-LAT/1000,20*Math.log10(Math.max(1e-4,e.data.v)))};src.connect(micNode)}
+ catch(e){inMsg('Mikrofon analizi başlatılamadı bu tarayıcıda. ('+(e&&e.message||e)+')');return false}
+ inMsg(LAT?`Mikrofon dinliyor. Kayıtlı gecikme düzeltmesi: ${Math.round(LAT)} ms. Click'i kulaklıktan dinle ki mikrofon sadece davulu duysun.`:'Mikrofon dinliyor. Önce bir kez "Gecikmeyi ölç" yap. Click\'i kulaklıktan dinle ki mikrofon sadece davulu duysun.');return true}
+function where(){let s='';try{s=window.top===window?'üst sayfa':'çerçeve içinde'}catch(e){s='çerçeve içinde'}return s+' · '+location.host}
+function micStop(){if(micSt){micSt.getTracks().forEach(t=>t.stop());micSt=null}if(micNode){try{micNode.disconnect()}catch(e){}micNode=null}}
+async function midiStart(){if(!navigator.requestMIDIAccess){inMsg('Bu tarayıcı MIDI desteklemiyor (Chrome kullan).');return}
+ try{midiA=await navigator.requestMIDIAccess()}catch(e){inMsg('MIDI izni verilmedi ya da bu sayfada MIDI kapalı.');return}
+ const hook=()=>{midiA.inputs.forEach(i=>i.onmidimessage=e=>{const[s,n,v]=e.data;if((s&0xf0)===0x90&&v>0&&ctx){tap(ctx.currentTime-(performance.now()-e.timeStamp)/1000,40*Math.log10(v/127))}});
+  inMsg(midiA.inputs.size?`MIDI bağlı: ${[...midiA.inputs.values()].map(i=>i.name).join(', ')}. Pad'lere vur.`:'MIDI cihazı bulunamadı. TD-9\'u USB/MIDI arayüzüyle bağla.')};
+ hook();midiA.onstatechange=hook}
+function midiStop(){if(midiA){midiA.inputs.forEach(i=>i.onmidimessage=null);midiA.onstatechange=null}}
+function inputStop(){micStop();midiStop()}
+async function inputStart(){inputStop();const s=$('tSrc').value;$('tSensL').hidden=s!=='mic';$('tMicRow').hidden=s!=='mic';$('tap').hidden=s!=='tap';inMsg('');
+ if(s==='mic')await micStart();else if(s==='midi')await midiStart()}
+$('tSrc').onchange=()=>{if(testing)inputStart()};
+$('tSens').onchange=()=>{if(micNode)micNode.port.postMessage(+$('tSens').value)};
+$('tCal').onclick=async()=>{if(!(await micStart()))return;const was=run;if(run)stop();calib=[];const t0=ctx.currentTime+.5,n=8,ts=[];
+ inMsg('Kalibrasyon: telefonu sessiz ortamda tut, 8 click çalıyor…');
+ for(let i=0;i<n;i++){const t=t0+i*.6;ts.push(t);click(t,false,true)}
+ setTimeout(()=>{const d=[];calib.forEach(h=>{let b=1e9;ts.forEach(t=>{if(Math.abs(h-t)<Math.abs(b))b=h-t});if(Math.abs(b)<.3)d.push(b*1000)});calib=null;
+  if(d.length<4){inMsg(`Kalibrasyon olmadı (${d.length}/8 click duyuldu). Hassasiyeti "Yüksek" yap ve sesi aç, tekrar dene.`)}
+  else{d.sort((a,b)=>a-b);LAT=d[Math.floor(d.length/2)];try{localStorage.setItem('mo_lat',LAT)}catch(e){}inMsg(`Gecikme ölçüldü: ${Math.round(LAT)} ms. Bundan sonra vuruşlardan düşülecek. Şimdi click'i kulaklıktan dinleyerek testi yap.`)}
+  if(was)start()},(n*.6+1.2)*1000)};
+addEventListener('keydown',e=>{if(e.code==='Space'&&testing){e.preventDefault();tap()}});
+
+/* gitar: kulak antrenörü */
+const NAMES=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],FLAT={3:'Mi♭',10:'Si♭',1:'Re♭',8:'La♭',6:'Sol♭'};
+const LET=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],LETF={3:'E♭',10:'B♭',1:'D♭',8:'A♭',6:'G♭'};
+const MIN=[0,2,3,5,7,8,10],KEYS={g:{t:7,s:MIN,fl:1},fs:{t:6,s:MIN},e:{t:4,s:MIN},c:{t:0,s:[0,1,2,3,4,5,6,7,8,9,10,11]}};
+const STR=[64,59,55,50,45,40],SL=['e','B','G','D','A','E'],COL=['#13b5a6','#f2c14e','#ef6f6c'];
+let cur=[],gs={ok:0,no:0},gDone=false;
+try{gs=JSON.parse(localStorage.getItem('kulakSkor'))||gs}catch(e){}
+const K=()=>KEYS[$('key').value];
+const nm=(m,k)=>{const p=m%12;return k.fl&&FLAT[p]?FLAT[p]:NAMES[p]},lt=(m,k)=>{const p=m%12;return k.fl&&LETF[p]?LETF[p]:LET[p]};
+function fresh(){const k=K(),hi=$('rng').value==='low'?62:76,pool=[];for(let m=40;m<=hi;m++)if(k.s.includes((m-k.t+12)%12))pool.push(m);
+ cur=[];while(cur.length<3){const m=pool[Math.floor(Math.random()*pool.length)];if(m!==cur[cur.length-1])cur.push(m)}$('gAns').hidden=true;gDone=false}
+const gPlay=()=>{try{cur.forEach((m,i)=>pluck(m,i*0.85))}catch(e){}};
+const pos=m=>{const o=[];STR.forEach((s,i)=>{const f=m-s;if(f>=0&&f<=12)o.push([i,f])});return o};
+function draw(){const k=K(),W=1000,x0=60,fw=(W-x0-20)/13,y0=30,g=38;let s=`<rect width="${W}" height="250" fill="#4a2a1a"/>`;
+ for(let f=0;f<=13;f++){const x=x0+f*fw;s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+g*5}" stroke="${f?'#8d96a6':'#efe3c8'}" stroke-width="${f?3:9}"/>`}
+ [[3,2.5],[5,2.5],[7,2.5],[9,2.5],[12,1.5],[12,3.5]].forEach(([f,r])=>s+=`<circle cx="${x0+(f+.5)*fw}" cy="${y0+g*r}" r="8" fill="#7a5038"/>`);
+ STR.forEach((_,i)=>{const y=y0+i*g;s+=`<line x1="${x0}" y1="${y}" x2="${W-20}" y2="${y}" stroke="#d8d0c0" stroke-width="${1.5+i*.6}"/><text x="22" y="${y+8}" fill="#efe3c8" font-size="24" font-weight="700">${SL[i]}</text>`});
+ for(let f=0;f<=12;f+=3)s+=`<text x="${x0+(f+.5)*fw}" y="245" fill="#8d96a6" font-size="20" text-anchor="middle">${f}</text>`;
+ const seen={};cur.forEach((m,n)=>pos(m).forEach(([i,f])=>{const key=i+'-'+f,off=(seen[key]=(seen[key]||0)+1)-1,x=x0+(f+.5)*fw+off*14,y=y0+i*g;
+  s+=`<circle cx="${x}" cy="${y}" r="17" fill="${COL[n]}" stroke="#22150e" stroke-width="2"/><text x="${x}" y="${y+7}" font-size="20" font-weight="800" text-anchor="middle" fill="#22150e">${n+1}</text>`}));
+ $('fb').innerHTML=s;
+ $('gNames').innerHTML=cur.map((m,n)=>{const p=pos(m).sort((a,b)=>b[0]-a[0])[0];return `<div style="border-top:5px solid ${COL[n]}"><small>${n+1}. nota</small><b>${nm(m,k)}</b><small>${lt(m,k)} · ${SL[p[0]]} teli ${p[1]}. perde</small></div>`}).join('')}
+const gScore=()=>{const t=gs.ok+gs.no;$('gScore').textContent=t?`Skor: ${gs.ok} / ${t} turda üç notayı buldun.`:'Her turdan sonra buldun mu, işaretle.'};
+function gMark(ok){if(gDone)return;gDone=true;gs[ok?'ok':'no']++;
+ save('Skor',{'Antrenör':'Gitar kulak · '+$('key').selectedOptions[0].text,'Doğru':ok?1:0,'Toplam':1});try{localStorage.setItem('kulakSkor',JSON.stringify(gs))}catch(e){}gScore();fresh();gPlay()}
+$('gPlay').onclick=gPlay;$('gNew').onclick=()=>{fresh();gPlay()};
+document.querySelectorAll('.notes button').forEach(b=>b.onclick=()=>{try{pluck(cur[+b.dataset.i])}catch(e){}});
+$('gHome').onclick=()=>{const r=40+((K().t-4+12)%12);try{pluck(r);pluck(r+12,0.05)}catch(e){}};
+$('gShow').onclick=()=>{draw();$('gAns').hidden=false;$('gAns').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('gOk').onclick=()=>gMark(true);$('gNo').onclick=()=>gMark(false);
+$('key').onchange=$('rng').onchange=fresh;fresh();gScore();
+
+/* teori: ders çalma düğmeleri ve klavye */
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dataset.play.split(',').map(Number),g=b.hasAttribute('data-chord')?0:+(b.dataset.gap||.4);
+ try{n.forEach((m,i)=>pluck(m,i*g,b.hasAttribute('data-chord')?0.4:0.55))}catch(e){}});
+{const W=['Do','Re','Mi','Fa','Sol','La','Si'],L='CDEFGAB',WM=[48,50,52,53,55,57,59],BK=[[0,'C♯',49],[1,'D♯',51],[3,'F♯',54],[4,'G♯',56],[5,'A♯',58]];let s='';
+ W.forEach((w,i)=>s+=`<g data-m="${WM[i]}" style="cursor:pointer"><rect x="${i*70}" y="0" width="68" height="158" rx="6" fill="#efe3c8" stroke="#4a2a1a" stroke-width="2"/><text x="${i*70+34}" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="#4a2a1a">${L[i]}</text><text x="${i*70+34}" y="148" text-anchor="middle" font-size="13" fill="#6b5848">${w}</text></g>`);
+ BK.forEach(([i,n,m])=>s+=`<g data-m="${m}" style="cursor:pointer"><rect x="${i*70+48}" y="0" width="42" height="96" rx="4" fill="#22150e"/><text x="${i*70+69}" y="84" text-anchor="middle" font-size="13" fill="#efe3c8">${n}</text></g>`);
+ s+=`<text x="210" y="110" text-anchor="middle" font-size="14" fill="#ef6f6c" font-weight="800">Y</text><text x="484" y="110" text-anchor="end" font-size="14" fill="#ef6f6c" font-weight="800">Y</text>`;
+ $('kbw').innerHTML=s;$('kbw').querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>{try{pluck(+k.dataset.m)}catch(e){}})}
+
+/* klavye */
+{const N=48,KEYS=24,WH=[0,2,4,5,7,9,11],TR=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+ $('kRoot').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n} (${LET[i]})</option>`).join('');
+ const lab=pc=>$('kLab').value==='tr'?TR[pc]:LET[pc];let lit=[];
+ function draw(){const ww=70;let s='',x=0,wx={};
+  for(let m=N;m<N+KEYS;m++){const pc=m%12;if(WH.includes(pc)){wx[m]=x;const on=lit.includes(m);
+   s+=`<g data-m="${m}"><rect x="${x}" y="0" width="${ww-2}" height="188" rx="6" fill="${on?'#13b5a6':'#efe3c8'}" stroke="#4a2a1a" stroke-width="2"/><text x="${x+ww/2-1}" y="172" text-anchor="middle" font-size="16" font-weight="700" fill="#4a2a1a">${lab(pc)}</text></g>`;x+=ww}}
+  for(let m=N;m<N+KEYS;m++){const pc=m%12;if(!WH.includes(pc)){const bx=wx[m-1]+ww-22,on=lit.includes(m);
+   s+=`<g data-m="${m}"><rect x="${bx}" y="0" width="42" height="112" rx="4" fill="${on?'#13b5a6':'#22150e'}"/><text x="${bx+21}" y="100" text-anchor="middle" font-size="11" fill="${on?'#041a22':'#efe3c8'}">${lab(pc)}</text></g>`}}
+  $('kb2').innerHTML=s;$('kb2').querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>{try{pluck(+k.dataset.m,0,0.5)}catch(e){}})}
+ function chord(){const r=+$('kRoot').value,iv=$('kType').value.split(',').map(Number);lit=iv.map(i=>N+r+i);draw();
+  $('kInfo').textContent=`${NAMES[r]} ${$('kType').selectedOptions[0].text}: `+lit.map(m=>TR[m%12]).join(' – ')+` · aralıklar: `+iv.slice(1).map((v,i)=>v-iv[i]).join('+')+' yarım ses';return lit}
+ $('kPlay').onclick=()=>{try{chord().forEach(m=>pluck(m,0,0.4))}catch(e){}};
+ $('kArp').onclick=()=>{try{chord().forEach((m,i)=>pluck(m,i*0.3,0.5))}catch(e){}};
+ $('kRoot').onchange=$('kType').onchange=chord;$('kLab').onchange=draw;chord()}
+
+/* repertuvar */
+{const SEED=[];
+ const ST=['Çalışılacak','Çalışıyorum','Öğrendim'];let rows=[],flt='Tümü';
+ const fromSeed=()=>SEED.map(r=>({'Sıra':r[0],'Şarkı':r[1],'Sanatçı':r[2],'Kadro':r[3],'Durum':r[4],'Gitar zorluk':r[5],'Davul zorluk':r[6],'Ton':r[7],'Tempo (BPM)':r[8]}));
+ function load(){if(!user){rows=[];render();return}
+  if(GS){$('rL').innerHTML='<p class="mut">Yükleniyor…</p>';GS.withSuccessHandler(r=>{rows=r||[];render()}).withFailureHandler(()=>{$('rL').innerHTML='<p class="mut">Repertuvar alınamadı.</p>'}).oku('Repertuvar',user)}
+  else{rows=user==='ŞEÇ'?fromSeed():[];render()}}
+ function render(){const q=$('rQ').value.trim().toLocaleLowerCase('tr');
+  const c={};ST.forEach(s=>c[s]=0);rows.forEach(r=>{c[r['Durum']||'Çalışılacak']=(c[r['Durum']||'Çalışılacak']||0)+1});
+  $('rSum').textContent=rows.length?`${user}: ${rows.length} şarkı · ${c['Öğrendim']} öğrenildi · ${c['Çalışıyorum']} çalışılıyor`:`${user||'Kullanıcı'} için henüz şarkı yok. Aşağıdan ekleyebilirsin.`;
+  $('rF').innerHTML=['Tümü',...ST].map(f=>`<button type="button" aria-pressed="${f===flt}" data-f="${f}">${f}${f==='Tümü'?'':' '+c[f]}</button>`).join('');
+  $('rF').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;render()});
+  const list=rows.map((r,i)=>[r,i]).filter(([r])=>(flt==='Tümü'||(r['Durum']||'Çalışılacak')===flt)&&(!q||(`${r['Şarkı']} ${r['Sanatçı']}`).toLocaleLowerCase('tr').includes(q)));
+  $('rL').innerHTML=list.map(([r,i])=>{const d=r['Durum']||'Çalışılacak',k=ST.indexOf(d);
+   const meta=[r['Kadro'],r['Ton'],r['Gitar zorluk']&&'Gitar: '+r['Gitar zorluk'],r['Davul zorluk']&&'Davul: '+r['Davul zorluk'],r['Tempo (BPM)']&&r['Tempo (BPM)']+' BPM',r['Son çalınma']&&'Son: '+r['Son çalınma']].filter(Boolean).map(esc).join(' · ');
+   return `<div class="rs"><b>${esc(r['Şarkı'])}</b><button type="button" class="st${k<0?0:k}" data-i="${i}">${esc(d)}</button><small>${esc(r['Sanatçı']||'')}${meta?' · '+meta:''}</small></div>`}).join('')||'<p class="mut">Eşleşen şarkı yok.</p>';
+  window.rifRender&&window.rifRender();
+  $('rL').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i],n=ST[(ST.indexOf(r['Durum']||'Çalışılacak')+1)%3];r['Durum']=n;r['Son çalınma']=today();render();
+   if(GS)GS.withSuccessHandler(()=>{$('sync').textContent='Kaydedildi ✓'}).withFailureHandler(()=>{$('sync').textContent='Kayıt başarısız'}).repGuncelle(user,r['Şarkı'],r['Sanatçı']||'',n,today());
+   else $('sync').textContent='Önizleme: kayıt tutulmuyor'})}
+ $('rQ').oninput=render;
+ $('rAdd').addEventListener('submit',e=>{e.preventDefault();const f=e.target,row={};new FormData(f).forEach((v,k)=>row[k]=v);row['Durum']='Çalışılacak';
+  rows.push(row);render();f.querySelector('.fmsg').textContent=GS?'Kaydediliyor…':'Önizleme: kayıt tutulmuyor';
+  save('Repertuvar',row,ok=>{f.querySelector('.fmsg').textContent=ok?'Eklendi ✓':'Kayıt yalnızca uygulama linkinde çalışır';if(ok)f.reset()})});
+ window.repLoad=load;window.repRows=()=>rows;load()}
+
+/* bas: nota bulma */
+{const BS=[43,38,33,28],BL=['G','D','A','E'],NAT=[0,2,4,5,7,9,11];let tgt=-1,bs={ok:0,n:0},marks={};
+ function bdraw(){const W=1000,x0=50,fw=(W-x0-20)/13,y0=36,g=42,show=$('bShow').value==='1';let s=`<rect width="${W}" height="200" fill="#4a2a1a"/>`;
+  for(let f=0;f<=13;f++){const x=x0+f*fw;s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+g*3}" stroke="${f?'#8d96a6':'#efe3c8'}" stroke-width="${f?3:9}"/>`}
+  [[3,1.5],[5,1.5],[7,1.5],[9,1.5],[12,.5],[12,2.5]].forEach(([f,r])=>s+=`<circle cx="${x0+(f+.5)*fw}" cy="${y0+g*r}" r="8" fill="#7a5038"/>`);
+  BS.forEach((o,i)=>{const y=y0+i*g;s+=`<line x1="${x0}" y1="${y}" x2="${W-20}" y2="${y}" stroke="#d8d0c0" stroke-width="${3+i*1.2}"/><text x="18" y="${y+8}" fill="#efe3c8" font-size="24" font-weight="700">${BL[i]}</text>`;
+   for(let f=0;f<=12;f++){const m=o+f,pc=m%12,x=x0+(f+.5)*fw-(f===0?fw*.2:0),k=i+'-'+f,mk=marks[k];
+    const fill=mk==='ok'?'#13b5a6':mk==='no'?'#ef6f6c':show?'#efe3c8':'transparent';
+    s+=`<g data-m="${m}" data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="18" fill="${fill}"/>`+((show||mk)?`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="15" font-weight="800" fill="#22150e">${NAMES[pc].replace('Sol','Sol')}</text>`:'')+`</g>`}});
+  for(let f=0;f<=12;f+=3)s+=`<text x="${x0+(f+.5)*fw}" y="196" fill="#8d96a6" font-size="18" text-anchor="middle">${f}</text>`;
+  $('bfb').innerHTML=s;
+  $('bfb').querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const m=+el.dataset.m;try{pluck(m+12,0,0.6)}catch(e){}
+   if(tgt<0)return;const ok=m%12===tgt;marks[el.dataset.k]=ok?'ok':'no';
+   if(ok){bs.ok++;bs.n++;$('bStat').textContent=`Doğru! ${NAMES[tgt]} · ${bs.ok}/${bs.n} · Aynı notanın başka yerlerini de bulabilirsin.`;save('Skor',{'Antrenör':'Bas nota bulma','Doğru':1,'Toplam':1});}
+   else{bs.n++;$('bStat').textContent=`Bu ${NAMES[m%12]}. Aranan: ${NAMES[tgt]} · ${bs.ok}/${bs.n}`;save('Skor',{'Antrenör':'Bas nota bulma','Doğru':0,'Toplam':1});}
+   bdraw()})}
+ function bnext(){const set=$('bSet').value==='nat'?NAT:[...Array(12).keys()];let t;do{t=set[Math.floor(Math.random()*set.length)]}while(t===tgt&&set.length>1);tgt=t;marks={};$('bTarget').textContent=NAMES[tgt]+' ('+LET[tgt]+')';bdraw()}
+ $('bNext').onclick=bnext;$('bShow').onchange=bdraw;$('bSet').onchange=bnext;bdraw()}
+
+/* aralık tablosu: döngü */
+{let lt=null,lb=null;
+ function stop(){clearInterval(lt);lt=null;if(lb){lb.setAttribute('aria-pressed','false');lb.textContent='🔁'}lb=null}
+ function once(a,b){try{pluck(a,0,.5);pluck(b,.7,.5)}catch(e){}}
+ document.querySelectorAll('[data-loop]').forEach(b=>b.onclick=()=>{const was=b===lb;stop();if(was)return;
+  const [x,y]=b.dataset.loop.split(',').map(Number);lb=b;b.setAttribute('aria-pressed','true');b.textContent='⏹';once(x,y);lt=setInterval(()=>once(x,y),1900)});
+ addEventListener('hashchange',stop)}
+
+/* kulak: nota adı */
+{const BASE={do:0,c:0,re:2,d:2,mi:4,e:4,fa:5,f:5,sol:7,g:7,la:9,a:9,si:11,b:11,h:11},NAT=[0,2,4,5,7,9,11];
+ const ALT={1:'Do♯ / Re♭',3:'Re♯ / Mi♭',6:'Fa♯ / Sol♭',8:'Sol♯ / La♭',10:'La♯ / Si♭'};
+ const full=pc=>ALT[pc]?`${ALT[pc]} (${LET[pc]})`:`${NAMES[pc]} (${LET[pc]})`;
+ function parse(s){s=s.toLocaleLowerCase('tr').replace(/\s+/g,'').replace('ı','i');let acc=0;
+  if(/(#|♯|diyez|diez)$/.test(s)){acc=1;s=s.replace(/(#|♯|diyez|diez)$/,'')}
+  else if(/(♭|bemol)$/.test(s)){acc=-1;s=s.replace(/(♭|bemol)$/,'')}
+  else if(s.length>1&&s.endsWith('b')&&BASE[s.slice(0,-1)]!==undefined){acc=-1;s=s.slice(0,-1)}
+  return BASE[s]===undefined?null:(BASE[s]+acc+12)%12}
+ let nt=null,st=[0,0];
+ const P=(m,t,v)=>{try{pluck(m,t,v)}catch(e){}};
+ const R=$('ntRef');R.innerHTML='<option value="-1">Referans yok</option>'+NAMES.map((n,i)=>`<option value="${i}">${ALT[i]||n} (${LET[i]})</option>`).join('');
+ let rv='9';try{rv=localStorage.getItem('mo_ref')??'9'}catch(e){}R.value=rv;
+ R.onchange=()=>{try{localStorage.setItem('mo_ref',R.value)}catch(e){}refPlay();next()};
+ const refM=()=>{const r=+R.value;return r<0?null:48+r+(r<4?12:0)};
+ function refPlay(){const m=refM();if(m!==null)P(m,0,.5)}
+ $('ntRefBtn').onclick=refPlay;
+ function play(){if(!nt)return;let t=0;const m=refM();if(m!==null){P(m,0,.45);t=1}P(nt.m,t,.6)}
+ /* torba usulü: her nota bir kez çıkmadan hiçbiri tekrar gelmez, art arda aynı nota da gelmez */
+ const rint=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+ let bag=[],bagKey='';
+ function draw(set){const k=set.join(',');if(k!==bagKey){bag=[];bagKey=k}
+  if(!bag.length){bag=set.slice();for(let i=bag.length-1;i>0;i--){const j=rint(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
+   if(nt&&bag.length>1&&bag[bag.length-1]===nt.m%12){[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]]}}
+  return bag.pop()}
+ const D=$('ntDir');try{D.value=localStorage.getItem('mo_dir')||'rnd'}catch(e){}D.onchange=()=>{try{localStorage.setItem('mo_dir',D.value)}catch(e){}next()};
+ function place(pc){const a=refM()??60,ap=a%12,d=D.value==='rnd'?(rint(2)?'up':'dn'):D.value;
+  return d==='up'?a+(((pc-ap+12)%12)||12):a-(((ap-pc+12)%12)||12)}
+ function next(){const rm=refM();let set=$('ntSet').value==='nat'?NAT:[...Array(12).keys()];if(rm!==null)set=set.filter(x=>x!==rm%12);const pc=draw(set),m=place(pc);
+  nt={m,done:false};$('ntIn').value='';$('ntRes').textContent='';window.qkDraw&&window.qkDraw();play();$('ntIn').focus()}
+ $('ntPlay').onclick=()=>nt?play():next();$('ntNew').onclick=next;
+ $('ntForm').addEventListener('submit',e=>{e.preventDefault();if(!nt){next();return}if(nt.done){next();return}
+  const v=parse($('ntIn').value);if(v===null){$('ntRes').textContent='Bunu nota olarak okuyamadım. Örn: sol, fa#, Bb, C';return}
+  answer(v)});
+ window.ntAnswer=v=>{if(!nt||nt.done)return false;$('ntIn').value=full(v).split(' (')[0];answer(v);return true};
+ window.ntState=()=>nt?{pc:nt.m%12,done:nt.done}:null;
+ window.ntTry=()=>{if(!nt||nt.done)return 0;nt.tries=(nt.tries||0)+1;$('ntRes').textContent=`Deneme ${nt.tries}… Duyduğun notayı bulana kadar dene. (▶ ile soruyu tekrar dinleyebilirsin)`;return nt.tries};
+ window.ntFound=()=>{if(!nt||nt.done)return;const pc=nt.m%12,t=(nt.tries||0)+1;nt.done=true;st[1]++;if(t===1)st[0]++;
+  $('ntRes').innerHTML=`<b style="color:var(--acc)">Buldun!</b> ${esc(full(pc))} · ${t===1?'ilk denemede':t+'. denemede'} · ilk denemede bulunan: ${st[0]}/${st[1]} · Yeni nota için Enter'a ya da Yeni nota'ya bas.`;
+  save('Skor',{'Antrenör':'Kulak: nota bul (klavye)','Doğru':t===1?1:0,'Toplam':1,'Not':t+' deneme'});window.qkDraw&&window.qkDraw(pc,pc)};window.ntRefPc=()=>{const m=refM();return m===null?-1:m%12};
+ function answer(v){
+  const pc=nt.m%12,ok=v===pc;nt.done=true;st[1]++;if(ok)st[0]++;
+  $('ntRes').innerHTML=(ok?`<b style="color:var(--acc)">Doğru!</b> ${esc(full(pc))}`:`<b style="color:#ef6f6c">Yanlış.</b> Çalan nota: <b>${esc(full(pc))}</b> · Senin cevabın: ${esc(full(v))}`)+` · ${st[0]}/${st[1]} · Yeni nota için tekrar Enter'a bas.`;
+  if(!ok){P(nt.m,.1,.55)}
+  save('Skor',{'Antrenör':'Kulak: nota adı','Doğru':ok?1:0,'Toplam':1});window.qkDraw&&window.qkDraw(v,pc)}
+ R.addEventListener('change',()=>window.qkDraw&&window.qkDraw())}
+
+/* kulak eğitimi */
+{const IV=[['Küçük 2',1],['Büyük 2',2],['Küçük 3',3],['Büyük 3',4],['Tam 4',5],['Triton',6],['Tam 5',7],['Küçük 6',8],['Büyük 6',9],['Küçük 7',10],['Büyük 7',11],['Oktav',12]];
+ const IVL=[[4,7,12],[2,3,4,5,7,12],[1,2,3,4,5,6,7,8,9,10,11,12]];
+ const CH=[['Majör',[0,4,7]],['Minör',[0,3,7]],['Azaltılmış',[0,3,6]],['Power chord',[0,7,12]],['Dominant 7',[0,4,7,10]],['Majör 7',[0,4,7,11]],['Minör 7',[0,3,7,10]]];
+ const CHL=[[0,1],[0,1,2,3],[0,1,2,3,4,5,6]];
+ const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]},DGL=[[1,3,5],[1,2,3,4,5],[1,2,3,4,5,6,7]];
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ const P=(m,t,v)=>{try{pluck(m,t,v)}catch(e){}};
+ document.querySelectorAll('#kTabs [data-k]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#kTabs [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.kq').forEach(q=>q.classList.toggle('on',q.id==='kq-'+b.dataset.k))});
+ function quiz(id,opts,label,onAns){/* ortak cevap düğmeleri */
+  const box=$(id+'Ans');box.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}">${esc(o)}</button>`).join('');
+  let done=false;box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done){return}const ok=onAns(+b.dataset.i);
+   if(ok){done=true;b.classList.add('ok')}else b.classList.add('no')})}
+ const st={iv:[0,0],ch:[0,0],dg:[0,0]};
+ function res(k,ok,txt,ant){if(ok!==null){st[k][1]++;if(ok)st[k][0]++;save('Skor',{'Antrenör':ant,'Doğru':ok?1:0,'Toplam':1})}
+  $(k+'Res').textContent=txt+` · ${st[k][0]}/${st[k][1]}`}
+
+ /* aralık */
+ let iv=null;
+ function ivPlay(){if(!iv)return;const d=$('ivDir').value,a=iv.r,b=d==='dn'?iv.r-iv.s:iv.r+iv.s;if(d==='hm'){P(a,0,.5);P(b,0,.5)}else{P(a,0,.55);P(b,.75,.55)}}
+ function ivNew(){const L=IVL[+$('ivLvl').value],s=rnd(L);iv={s,r:52+Math.floor(Math.random()*10),tried:false};
+  const opts=IV.filter(x=>L.includes(x[1]));$('ivRes').textContent='';
+  quiz('iv',opts.map(x=>x[0]),'',i=>{const ok=opts[i][1]===iv.s;if(!iv.tried){iv.tried=true;res('iv',ok,ok?'Doğru!':'Olmadı, tekrar dinle ve dene','Kulak: aralık')}else if(ok)$('ivRes').textContent='Doğru · '+st.iv[0]+'/'+st.iv[1];return ok});ivPlay()}
+ $('ivPlay').onclick=()=>iv?ivPlay():ivNew();$('ivNew').onclick=ivNew;$('ivLvl').onchange=ivNew;
+
+ /* akor türü */
+ let ch=null;
+ function chPlay(){if(!ch)return;const n=ch.c[1].map(i=>ch.r+i);n.forEach((m,i)=>P(m,i*.28,.45));n.forEach(m=>P(m,n.length*.28+.35,.35))}
+ function chNew(){const L=CHL[+$('chLvl').value];ch={c:CH[rnd(L)],r:48+Math.floor(Math.random()*10),tried:false};const opts=L.map(i=>CH[i]);$('chRes').textContent='';
+  quiz('ch',opts.map(x=>x[0]),'',i=>{const ok=opts[i]===ch.c;if(!ch.tried){ch.tried=true;res('ch',ok,ok?'Doğru!':'Olmadı, tekrar dinle ve dene','Kulak: akor türü')}else if(ok)$('chRes').textContent='Doğru · '+st.ch[0]+'/'+st.ch[1];return ok});chPlay()}
+ $('chPlay').onclick=()=>ch?chPlay():chNew();$('chNew').onclick=chNew;$('chLvl').onchange=chNew;
+
+ /* derece */
+ let dg=null;
+ function cadence(t0){const m=$('dgMode').value,s=SC[m],r=dg.r,tri=d=>[0,2,4].map(k=>{const j=d+k;return r+s[j%7]+12*Math.floor(j/7)});
+  [0,3,4,0].forEach((d,i)=>tri(d).forEach(n=>P(n,t0+i*.6,.3)));return t0+4*.6+.3}
+ function dgNote(t){const s=SC[$('dgMode').value];P(dg.r+s[dg.d-1]+12,t||0,.6)}
+ function dgPlay(){if(!dg)return;dgNote(cadence(0))}
+ function dgNew(){const L=DGL[+$('dgLvl').value];dg={d:rnd(L),r:48+Math.floor(Math.random()*7),tried:false};$('dgRes').textContent='';
+  quiz('dg',L.map(x=>x+'. derece'),'',i=>{const ok=L[i]===dg.d;if(!dg.tried){dg.tried=true;res('dg',ok,ok?`Doğru! ${dg.d}. derece`:'Olmadı, ev notasını çalıp karşılaştır','Kulak: derece')}else if(ok)$('dgRes').textContent='Doğru · '+st.dg[0]+'/'+st.dg[1];return ok});dgPlay()}
+ $('dgPlay').onclick=()=>dg?dgPlay():dgNew();$('dgNew').onclick=dgNew;$('dgLvl').onchange=dgNew;$('dgMode').onchange=dgNew;
+ $('dgHome').onclick=()=>{if(dg)P(dg.r+12,0,.6)};$('dgNote').onclick=()=>{if(dg)dgNote(0)};
+ $('ivAns').innerHTML=$('chAns').innerHTML=$('dgAns').innerHTML='<p class="mut">Başlamak için ▶ Çal\'a bas.</p>'}
+
+/* kulak: cevap klavyesi (ekran + MIDI) */
+{const N=48,K=25,WH=[0,2,4,5,7,9,11];let mark={};
+ function draw(v,pc){mark={};if(v!==undefined){if(v===pc)mark[v]='ok';else{mark[v]='no';mark[pc]='ok'}}
+  const rp=window.ntRefPc?window.ntRefPc():-1,ww=980/15;let s='',x=0,wx={};
+  const col=p=>mark[p]==='ok'?'#13b5a6':mark[p]==='no'?'#ef6f6c':null;
+  for(let m=N;m<N+K;m++){const p=m%12;if(!WH.includes(p))continue;wx[m]=x;const c=col(p);
+   s+=`<g data-m="${m}" style="cursor:pointer"><rect x="${x+1}" y="0" width="${ww-3}" height="256" rx="6" fill="${c||'#efe3c8'}" stroke="#4a2a1a" stroke-width="2"/>`+(p===rp?`<rect x="${x+6}" y="240" width="${ww-13}" height="8" rx="3" fill="#f28c28"/>`:'')+`<text x="${x+ww/2}" y="225" text-anchor="middle" font-size="20" font-weight="700" fill="#4a2a1a">${NAMES[p]}</text></g>`;x+=ww}
+  for(let m=N;m<N+K;m++){const p=m%12;if(WH.includes(p))continue;const bx=wx[m-1]+ww-ww*.3,c=col(p);
+   s+=`<g data-m="${m}" style="cursor:pointer"><rect x="${bx}" y="0" width="${ww*.6}" height="160" rx="4" fill="${c||'#22150e'}"/>`+(p===rp?`<rect x="${bx+5}" y="144" width="${ww*.6-10}" height="7" rx="2" fill="#f28c28"/>`:'')+`</g>`}
+  $('qkb').innerHTML=s;$('qkb').querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>press(+k.dataset.m))}
+ function press(m){try{pluck(m,0,.55)}catch(e){}}
+ window.qkDraw=draw;draw();
+ try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const hook=()=>a.inputs.forEach(i=>i.onmidimessage=e=>{const[s,n,v]=e.data;if((s&0xf0)===0x90&&v>0)press(n)});hook();a.onstatechange=hook;
+   if(a.inputs.size)$('qkMsg').textContent='MIDI klavye bağlı: çaldığın notalar cevap olarak alınır.'}).catch(()=>{})}catch(e){}}
+
+/* riffler: günlük riff rutini */
+{const LINKS={"R U Mine?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1kBzDCsJYzJ8YATRrZgsIdYqTeaNFpKr8/view"]], "Plug In Baby": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1CyclCas26fCeawpy1X9zBqVQ5Llnj2O1/view"]], "Why'd You Only Call Me When You're High?": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1abZCTwRtlfW37Hm8bHqLe-F6f2X8IGo6/view"], ["Guitar Pro (Live)", "https://drive.google.com/file/d/1ScYPRYfOfU66Ck3-AQsYgUIEvkrB_Inu/view"]], "Crying Lightning": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1zAKUQi4nsUJpDGA2_Qg0Nx12qpJeuQSm/view"]], "Old Yellow Bricks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1g15QEXYBqsFVxSftka_Dhv5f7fkG6yaw/view"]], "Dangerous Animals": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1O9sDnO6D_UCsn2jDQM_HLzzrTw_TXUcc/view"]], "Balaclava": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1_MwSNIKtW8W2TJlhvxnSmPmdgJ1BVtyI/view"]], "Knee Socks": [["Guitar Pro (Band)", "https://drive.google.com/file/d/1ZjYqqOPUWF1FA6S2j-iPpLsu7h2kQWTk/view"]], "You Give Love a Bad Name": [["Tab sitesi", "https://www.chords-and-tabs.net/song/name/bon-jovi-you-give-love-a-bad-name-2"]], "Neighbors Blues": [["Tab sitesi", "https://www.guitartabsexplorer.com/jack-white/neighbors-blues-chords"]]};
+ const AM_POT=[['Arctic Monkeys Potpurisi (Gitar)','https://drive.google.com/file/d/1XMVr1cfrsu06Sx-Lj3EgpDwY-zlOwvLf/view']];
+ const T6='e|----------------|\nB|----------------|\nG|----------------|\nD|----------------|\nA|----------------|\nE|----------------|',T4='G|----------------|\nD|----------------|\nA|----------------|\nE|----------------|';
+ let tabs=[],list=[],pos=0,clk=null;
+ const key=(s,b)=>s+'||'+b;
+ function loadTabs(){if(!user){tabs=[];render();return}
+  if(GS)GS.withSuccessHandler(r=>{tabs=r||[];render()}).withFailureHandler(()=>{tabs=[];render()}).oku('Tablar',user);
+  else{try{tabs=(JSON.parse(localStorage.getItem('mo_tabs'))||[]).filter(t=>t['Kullanıcı']===user)}catch(e){tabs=[]}render()}}
+ const songTabs=s=>tabs.filter(t=>t['Şarkı']===s);
+ function songs(){const rows=(window.repRows&&window.repRows())||[],w=$('rfW').checked,l=$('rfL').checked;
+  return rows.filter(r=>(w&&r['Durum']==='Çalışıyorum')||(l&&r['Durum']==='Öğrendim')).sort((a,b)=>(+a['Sıra']||999)-(+b['Sıra']||999))}
+ function tabHtml(s){const ts=songTabs(s);return ts.length?ts.map(t=>`<div><span class="mut">${esc(t['Bölüm']||'')}${t['Akort']?' · '+esc(t['Akort']):''}${t['Enstrüman']&&t['Enstrüman']!=='Gitar'?' · '+esc(t['Enstrüman']):''}${t['Not']?' · '+esc(t['Not']):''}</span><div class="rtab">${esc(t['Tab']||'')}</div></div>`).join(''):'<p class="mut" style="margin:4px 0">Henüz riff eklenmedi.</p>'}
+ const gpId=u=>{const m=/\/d\/([\w-]+)/.exec(u);return m?m[1]:null};
+ const gpBtns=(s,art)=>(LINKS[s]||[]).concat(art==='Arctic Monkeys'?AM_POT:[]).filter(([n,u])=>/Guitar Pro|Potpuri/.test(n)&&gpId(u)).map(([n,u])=>`<button type="button" class="sec" data-gp="${esc(gpId(u))}" data-gpn="${esc(s+' · '+n)}">Tabı göster: ${esc(n.replace('Guitar Pro ',''))}</button>`).join('');
+ const links=(s,art)=>(LINKS[s]||[]).concat(art==='Arctic Monkeys'?AM_POT:[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ');
+ function render(){list=songs();$('rfCount').textContent=list.length?`${list.length} şarkı`:'';
+  $('rfSong').innerHTML=((window.repRows&&window.repRows())||[]).map(r=>r['Şarkı']).filter((v,i,a)=>a.indexOf(v)===i).map(s=>`<option>${esc(s)}</option>`).join('');
+  $('rfList').innerHTML=list.map((r,i)=>`<div class="rcard"><header><b>${esc(r['Şarkı'])}</b><span class="mut">${esc(r['Sanatçı']||'')}${r['Ton']?' · '+esc(r['Ton']):''}${r['Tempo (BPM)']?' · '+esc(r['Tempo (BPM)'])+' BPM':''}</span></header>${links(r['Şarkı'],r['Sanatçı'])?`<small>${links(r['Şarkı'],r['Sanatçı'])}</small>`:''}${tabHtml(r['Şarkı'])}<div class="row">${gpBtns(r['Şarkı'],r['Sanatçı'])}<button type="button" class="sec" data-ed="${i}">Riff ekle / düzenle</button></div></div>`).join('')||'<p class="mut">Seçili durumda şarkı yok. Repertuvar sekmesinde bir şarkıyı "Çalışıyorum" yap.</p>';
+  $('rfList').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(list[+b.dataset.ed]['Şarkı']));
+  document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn))}
+ function edit(s){$('rfSong').value=s;fill();$('rfEdit').open=true;$('rfEdit').scrollIntoView({behavior:'smooth'})}
+ function fill(){const f=$('rfForm'),t=tabs.find(x=>x['Şarkı']===f['Şarkı'].value&&x['Bölüm']===f['Bölüm'].value);
+  f['Tab'].value=t?t['Tab']:'';f['Akort'].value=t?t['Akort']:'';f['Not'].value=t?t['Not']:'';if(t&&t['Enstrüman'])f['Enstrüman'].value=t['Enstrüman']}
+ $('rfSong').onchange=fill;$('rfForm')['Bölüm'].onchange=fill;
+ $('rfTpl6').onclick=()=>{$('rfTab').value=T6};$('rfTpl4').onclick=()=>{$('rfTab').value=T4};
+ $('rfForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,row={};new FormData(f).forEach((v,k)=>row[k]=v);
+  const r=((window.repRows&&window.repRows())||[]).find(x=>x['Şarkı']===row['Şarkı']);row['Sanatçı']=r?r['Sanatçı']||'':'';row['Tarih']=today();row['Kullanıcı']=user;
+  const i=tabs.findIndex(x=>x['Şarkı']===row['Şarkı']&&x['Bölüm']===row['Bölüm']),m=f.querySelector('.fmsg');
+  if(i>=0)tabs[i]=Object.assign(tabs[i],row);else tabs.push(row);render();
+  if(!GS){try{const all=(JSON.parse(localStorage.getItem('mo_tabs'))||[]).filter(t=>!(t['Kullanıcı']===user&&t['Şarkı']===row['Şarkı']&&t['Bölüm']===row['Bölüm']));all.push(row);localStorage.setItem('mo_tabs',JSON.stringify(all));m.textContent='Bu cihazda kaydedildi (önizleme).'}catch(e){m.textContent='Kaydedilemedi.'}return}
+  m.textContent='Kaydediliyor…';
+  GS.withSuccessHandler(found=>{if(found){m.textContent='Güncellendi ✓';return}save('Tablar',row,ok=>{m.textContent=ok?'Kaydedildi ✓':'Kayıt başarısız'})})
+   .withFailureHandler(()=>{m.textContent='Kayıt başarısız'}).guncelle('Tablar',user,{'Şarkı':row['Şarkı'],'Bölüm':row['Bölüm']},{'Tab':row['Tab'],'Akort':row['Akort'],'Not':row['Not'],'Enstrüman':row['Enstrüman'],'Tarih':row['Tarih']},false)});
+ /* rutin */
+ function tick(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.setValueAtTime(.35,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.05);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(e){}}
+ function clkSet(on){clearInterval(clk);clk=null;if(on){const b=Math.max(40,Math.min(240,+$('rfBpm').value||90));tick();clk=setInterval(tick,60000/b)}$('rfClick').textContent='Metronom: '+(on?'açık':'kapalı')}
+ $('rfClick').onclick=()=>clkSet(!clk);$('rfBpm').onchange=()=>{if(clk)clkSet(true)};
+ function show(){const r=list[pos];$('rfPos').textContent=`${pos+1} / ${list.length}`;$('rfTitle').textContent=r['Şarkı'];
+  $('rfMeta').textContent=[r['Sanatçı'],r['Ton']].filter(Boolean).join(' · ');$('rfBody').innerHTML=(links(r['Şarkı'],r['Sanatçı'])?`<p style="margin:4px 0"><small>${links(r['Şarkı'],r['Sanatçı'])}</small></p>`:'')+tabHtml(r['Şarkı']);
+  $('rfBody').insertAdjacentHTML('beforeend',`<div class="row">${gpBtns(r['Şarkı'],r['Sanatçı'])}</div>`);$('rfBody').querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn));
+  $('rfBpm').value=r['Tempo (BPM)']||'';if(clk)clkSet(true);$('rfNext').textContent=pos===list.length-1?'Bitir ✓':'Tamam, sıradaki ▶'}
+ let doneSet=new Set(),t0=0;
+ $('rfStart').onclick=()=>{list=songs();if(!list.length){$('rfMsg').textContent='Rutinde şarkı yok.';return}pos=0;doneSet=new Set();t0=Date.now();$('rfRun').hidden=false;$('rfStart').hidden=true;$('rfMsg').textContent='';show();$('rfRun').scrollIntoView({behavior:'smooth'})};
+ $('rfPrev').onclick=()=>{if(pos>0){pos--;show()}};
+ $('rfNext').onclick=()=>{doneSet.add(list[pos]['Şarkı']);if(pos<list.length-1){pos++;show()}else finish()};
+ $('rfEnd').onclick=finish;
+ function finish(){clkSet(false);$('rfRun').hidden=true;$('rfStart').hidden=false;const n=doneSet.size,dk=Math.max(1,Math.round((Date.now()-t0)/60000));
+  $('rfMsg').textContent=n?`Rutin bitti: ${n} şarkı, yaklaşık ${dk} dk.`:'Rutin kapatıldı.';
+  if(n)save('Pratik',{'Enstrüman':'Gitar','Çalışma':'Riff rutini','Çalışıldı':'Evet','Süre (dk)':dk,'Şarkı':[...doneSet].join(', ')},ok=>{if(ok)$('rfMsg').textContent+=' Pratik günlüğüne yazıldı ✓'})}
+ $('rfW').onchange=$('rfL').onchange=render;addEventListener('hashchange',()=>clkSet(false));
+ window.rifRender=render;window.rifLoad=loadTabs;loadTabs()}
+
+/* Guitar Pro tab görüntüleyici (alphaTab, yalnızca tab) */
+{const VER='1.8.4',BASE=`https://cdn.jsdelivr.net/npm/@coderline/alphatab@${VER}/dist/`;let api=null,score=null,loading=null;
+ function lib(){if(window.alphaTab)return Promise.resolve();if(loading)return loading;
+  loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=BASE+'alphaTab.min.js';s.onload=ok;s.onerror=()=>{loading=null;no()};document.head.appendChild(s)});return loading}
+ const msg=t=>{$('gpvMsg').textContent=t;$('gpvMsg').hidden=!t};
+ function ensure(){if(api)return;api=new alphaTab.AlphaTabApi($('gpvAt'),{core:{fontDirectory:BASE+'font/',engine:'svg',useWorkers:false,enableLazyLoading:false},
+  display:{staveProfile:'Tab',scale:+$('gpvZ').value,layoutMode:'page'},player:{enablePlayer:false}});
+  api.scoreLoaded.on(s=>{score=s;const pick=Math.max(0,s.tracks.findIndex(t=>/guitar|gitar/i.test(t.name)&&!/bass|bas\b/i.test(t.name)));
+   $('gpvTr').innerHTML=s.tracks.map((t,i)=>`<option value="${i}" ${i===pick?'selected':''}>${esc(t.name)}</option>`).join('');api.renderTracks([s.tracks[pick]]);msg('')});
+  api.error.on(()=>msg('Dosya açılamadı.'))}
+ async function show(bytes,title){$('gpvT').textContent=title;msg('Tab hazırlanıyor…');
+  try{await lib()}catch(e){msg('Tab görüntüleyici yüklenemedi. İnternet bağlantını kontrol et.');return}
+  ensure();api.load(bytes)}
+ function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+ window.gpOpen=(id,title)=>{$('gpv').hidden=false;document.body.style.overflow='hidden';$('gpvT').textContent=title||'Tab';
+  if(!GS){msg('Bu önizlemede Drive dosyası açılamıyor. Uygulama linkinden aç ya da "Dosya aç" ile cihazındaki .gp dosyasını seç.');return}
+  msg('Dosya Drive\'dan alınıyor…');GS.withSuccessHandler(r=>show(b64(r.veri),title||r.ad)).withFailureHandler(e=>msg('Dosya alınamadı: '+(e&&e.message||'')))
+   .gpDosya(id)};
+ $('gpvX').onclick=()=>{$('gpv').hidden=true;document.body.style.overflow=''};
+ $('gpvTr').onchange=()=>{if(api&&score)api.renderTracks([score.tracks[+$('gpvTr').value]])};
+ $('gpvZ').onchange=()=>{if(api){api.settings.display.scale=+$('gpvZ').value;api.updateSettings();api.render()}};
+ $('gpvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>show(new Uint8Array(b),f.name))};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gpv').hidden)$('gpvX').click()})}
+
+/* Aerobics kitapları: günlük egzersiz takibi (yalnızca sıra, sayfa ve takip; notalar kitaptan okunur) */
+{const GT=['Alternate picking','Tel atlama (string skipping)','Bend (string bending)','Arpej','Sweep picking','Legato','Ritim'];
+ const BC=[[1,10,'Kromatik'],[11,20,'Gamlar ve arpejler'],[21,30,'Tel geçişi (string crossing)'],[31,40,'Slap ve pop'],[41,52,'İleri bas']];
+ const BOOKS={
+  G:{el:'aeroG',name:'Guitar Aerobics',total:365,unit:'Egzersiz',url:'https://drive.google.com/file/d/1jfbt2Depkyu9LtJOTL6oHxCkC80Nu_oW/view',
+   info:n=>({tech:GT[(n-1)%7],sub:`Hafta ${Math.ceil(n/7)} · Gün ${(n-1)%7+1}`,page:Math.round(7.376+0.2858*n)}),
+   note:'Her gün bir egzersiz. Haftanın her günü ayrı teknik: Pzt alternate picking, Sal tel atlama, Çar bend, Per arpej, Cum sweep, Cmt legato, Paz ritim.'},
+  B:{el:'aeroB',name:'Bass Aerobics',total:52,unit:'Workout',url:null,
+   info:n=>{const c=BC.find(x=>n>=x[0]&&n<=x[1]);return{tech:c?c[2]:'',sub:`Bölüm ${BC.indexOf(c)+1}`,page:6+2*n}},
+   note:'52 workout, 5 bölüm. Her workout\'u birkaç gün çalış; temiz ve rahat çalınca sıradakine geç.'}};
+ let recs=[],clk=null;
+ const P=(m,t,v)=>{try{pluck(m,t,v)}catch(e){}};
+ function tick(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=1100;g.gain.setValueAtTime(.35,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.05);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(e){}}
+ function load(){if(!user){recs=[];draw();return}
+  if(GS)GS.withSuccessHandler(r=>{recs=r||[];draw()}).withFailureHandler(()=>{recs=[];draw()}).oku('Aerobics',user);
+  else{try{recs=(JSON.parse(localStorage.getItem('mo_aero'))||[]).filter(r=>r['Kullanıcı']===user)}catch(e){recs=[]}draw()}
+  if(GS&&!BOOKS.B.url)GS.withSuccessHandler(u=>{if(u){BOOKS.B.url=u;draw()}}).kitapBul('Bass Aerobics')}
+ const cur={};
+ function lastDone(k){const ns=recs.filter(r=>r['Kitap']===BOOKS[k].name).map(r=>+r['No']||0);return ns.length?Math.max(...ns):0}
+ function draw(){Object.keys(BOOKS).forEach(k=>{const b=BOOKS[k],ld=lastDone(k);if(cur[k]===undefined||cur[k]<1)cur[k]=Math.min(b.total,ld+1);
+  const n=cur[k],i=b.info(n),done=recs.filter(r=>r['Kitap']===b.name).length,pct=Math.round(100*ld/b.total);
+  const best={};recs.filter(r=>r['Kitap']===b.name&&+r['Tempo']).forEach(r=>{const t=b.info(+r['No']).tech;best[t]=Math.max(best[t]||0,+r['Tempo'])});
+  const prev=recs.filter(r=>r['Kitap']===b.name&&+r['No']===n).map(r=>r['Tempo']).filter(Boolean);
+  $(b.el).innerHTML=`<h3>${esc(b.name)} · günün çalışması</h3>
+   <div class="big2">${b.unit} #${n}</div><div><b>${esc(i.tech)}</b> · <span class="mut">${esc(i.sub)} · kitapta sayfa ${i.page}${k==='G'?' (yaklaşık)':''}</span></div>
+   <div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:13px">${ld}/${b.total} tamamlandı · ${done} kayıt${prev.length?' · bu egzersizdeki tempoların: '+esc(prev.join(', ')):''}</div>
+   <div class="row">${b.url?`<a class="pri" href="${esc(b.url)}" target="_blank" rel="noopener">📖 Kitabı aç (s. ${i.page})</a>`:`<span class="mut" style="font-size:14px">Kitap linki için PDF'i Drive'a "Bass Aerobics" adıyla yükle.</span>`}</div>
+   <div class="row"><label style="flex:1 1 120px;font-size:13px" class="mut">Tempo (BPM)<input type="number" min="30" max="260" data-k="${k}" class="aT" value="${esc(localStorage.getItem('mo_aT_'+k)||'')}"></label><button class="ghost aC" data-k="${k}" style="align-self:end">${clk&&clk.k===k?'⏹ Metronom':'▶ Metronom'}</button></div>
+   <div class="row"><button class="ghost aP" data-k="${k}">◀</button><button class="pri aD" data-k="${k}">Bitti ✓ sıradaki</button><button class="ghost aN" data-k="${k}">▶</button></div>
+   <p class="mut" style="font-size:13px;margin:8px 0 0">${esc(b.note)} Notalar kitapta; uygulama sırayı, sayfayı ve tempolarını tutar.</p>
+   ${Object.keys(best).length?`<div class="tl">${Object.entries(best).map(([t,v])=>`<span>${esc(t)}</span><b>${v} BPM</b>`).join('')}</div>`:''}
+   <p class="mut aM" style="font-size:13px;margin:6px 0 0"></p>`});
+  document.querySelectorAll('.aT').forEach(x=>x.onchange=()=>{try{localStorage.setItem('mo_aT_'+x.dataset.k,x.value)}catch(e){}if(clk&&clk.k===x.dataset.k)met(x.dataset.k,true)});
+  document.querySelectorAll('.aC').forEach(x=>x.onclick=()=>met(x.dataset.k,!(clk&&clk.k===x.dataset.k)));
+  document.querySelectorAll('.aP').forEach(x=>x.onclick=()=>{const k=x.dataset.k;cur[k]=Math.max(1,cur[k]-1);draw()});
+  document.querySelectorAll('.aN').forEach(x=>x.onclick=()=>{const k=x.dataset.k;cur[k]=Math.min(BOOKS[k].total,cur[k]+1);draw()});
+  document.querySelectorAll('.aD').forEach(x=>x.onclick=()=>doneEx(x.dataset.k))}
+ function met(k,on){if(clk){clearInterval(clk.t);clk=null}if(on){const v=+document.querySelector(`.aT[data-k="${k}"]`).value||80;tick();clk={k,t:setInterval(tick,60000/Math.max(30,Math.min(260,v)))}}draw()}
+ function doneEx(k){const b=BOOKS[k],n=cur[k],i=b.info(n),tempo=+document.querySelector(`.aT[data-k="${k}"]`).value||'';
+  const row={'Kullanıcı':user,'Tarih':today(),'Kitap':b.name,'No':n,'Teknik':i.tech,'Tempo':tempo,'Sayfa':i.page};recs.push(row);
+  if(GS){save('Aerobics',row);save('Pratik',{'Enstrüman':k==='G'?'Gitar':'Bas','Çalışma':`${b.name} #${n} (${i.tech})`,'Çalışıldı':'Evet','Tempo (BPM)':tempo})}
+  else{try{const all=JSON.parse(localStorage.getItem('mo_aero'))||[];all.push(row);localStorage.setItem('mo_aero',JSON.stringify(all))}catch(e){}}
+  cur[k]=Math.min(b.total,n+1);if(clk)met(k,false);draw();const m=document.querySelector(`#${b.el} .aM`);if(m)m.textContent=`#${n} kaydedildi${GS?'':' (önizleme: bu cihazda)'}. Sıradaki: #${cur[k]}.`}
+ addEventListener('hashchange',()=>{if(clk){clearInterval(clk.t);clk=null;draw()}});
+ window.aeroLoad=load;load()}
+
+/* tab okuyucu uygulaması */
+document.querySelectorAll('.tabgp').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn));
+$('tabFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('gpv').hidden=false;document.body.style.overflow='hidden';const dt=new DataTransfer();dt.items.add(f);$('gpvFile').files=dt.files;$('gpvFile').dispatchEvent(new Event('change'))};
+
+/* PWA: erişim anahtarı ve servis çalışanı */
+{const standalone=!IN_GAS&&/^https:/.test(location.protocol)&&!/claude|claudeusercontent/.test(location.host);
+ window.keyAsk=m=>{if(!standalone)return;$('kMsg').textContent=m||'';$('kDlg').hidden=false;$('kIn').focus()};
+ $('kForm').addEventListener('submit',e=>{e.preventDefault();const k=$('kIn').value.trim();if(!k)return;
+  try{localStorage.setItem('mo_key',k)}catch(err){}$('kMsg').textContent='Bağlanıyor…';
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({anahtar:k,fn:'kullanicilar',args:[]})}).then(r=>r.json())
+   .then(j=>{if(j.ok){location.reload()}else $('kMsg').textContent=j.hata||'Bağlanamadı'}).catch(()=>{$('kMsg').textContent='Sunucuya ulaşılamadı. Dağıtım erişimi "Herkes" mi?'})});
+ $('kSkip').onclick=()=>{$('kDlg').hidden=true};
+ if(standalone&&!API_KEY)keyAsk();
+ if(standalone&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}
+
+/* jam ve beste formları */
+document.querySelectorAll('form[data-sheet]').forEach(f=>{const d=f.querySelector('[type=date]');if(d)d.value=today();
+ f.addEventListener('submit',e=>{e.preventDefault();const row={};new FormData(f).forEach((v,k)=>row[k]=v);const m=f.querySelector('.fmsg');
+  if(!GS){m.textContent='Bu önizlemede kayıt tutulmuyor; uygulama linkinden açınca tabloya yazar.';return}
+  m.textContent='Kaydediliyor…';save(f.dataset.sheet,row,ok=>{m.textContent=ok?'Kaydedildi ✓':'Kayıt başarısız, tekrar dene.';if(ok){f.querySelectorAll('textarea,input:not([type=date]):not([name=Beste]):not([name=Ton])').forEach(i=>i.value='')}})})});
+
+/* beste: tondaki akorlar */
+{const R=$('bRoot');R.innerHTML=NAMES.map((n,i)=>`<option value="${i}" ${i===7?'selected':''}>${n} (${LET[i]})</option>`).join('');
+ const MODES={maj:{o:[0,2,4,5,7,9,11],q:['','m','m','','','m','°'],r:['I','ii','iii','IV','V','vi','vii°']},
+  min:{o:[0,2,3,5,7,8,10],q:['m','°','','m','m','',''],r:['i','ii°','III','iv','v','VI','VII']}};
+ const FL={1:'D♭',3:'E♭',6:'G♭',8:'A♭',10:'B♭'};
+ function draw(){const r=+R.value,M=MODES[$('bMode').value],flat=[5,10,3,8,1].includes(r)||($('bMode').value==='min'&&[2,7,0,5].includes(r));
+  $('bTon').value=`${NAMES[r]} ${$('bMode').value==='min'?'minör':'majör'}`;
+  $('bChords').innerHTML=M.o.map((o,i)=>{const pc=(r+o)%12,nm=(flat&&FL[pc])?FL[pc]:LET[pc];return `<button type="button" data-i="${i}">${nm}${M.q[i]}<small>${M.r[i]}</small></button>`}).join('');
+  $('bChords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,root=48+((r+M.o[i])%12),q=M.q[i],th=q==='m'||q==='°'?3:4,fi=q==='°'?6:7;
+   try{[root,root+th,root+fi].forEach(m=>pluck(m,0,0.4));pluck(root-12,0,0.35)}catch(e){}})}
+ R.onchange=draw;$('bMode').onchange=draw;draw()}
+
+/* teori: majör/minör */
+let chord=null,cs={ok:0,n:0},cDone=false;
+function cNew(){const r=48+Math.floor(Math.random()*12);chord={r,q:Math.random()<.5?'maj':'min'};cDone=false;$('cStat').textContent=''}
+function cPlay(){if(!chord)cNew();const {r,q}=chord,n=[r,r+(q==='maj'?4:3),r+7];try{n.forEach((m,i)=>pluck(m,i*0.35,0.45));n.forEach(m=>pluck(m,1.3,0.35))}catch(e){}}
+$('cPlay').onclick=cPlay;$('cNew').onclick=()=>{cNew();cPlay()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!chord)return;if(cDone){cNew();cPlay();return}cDone=true;cs.n++;
+ const ok=b.dataset.c===chord.q;if(ok)cs.ok++;const k={fl:0};
+ save('Skor',{'Antrenör':'Majör/minör','Doğru':ok?1:0,'Toplam':1});
+ $('cStat').textContent=`${ok?'Doğru!':'Olmadı.'} ${nm(chord.r,k)} ${chord.q==='maj'?'majör':'minör'} · ${cs.ok}/${cs.n} · Yeni akor için bir cevaba daha bas.`});
+}
+</script>
+</body>
+</html>
