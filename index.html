@@ -1064,7 +1064,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   try{ga.settings.notation.elements.set(alphaTab.NotationElement.EffectText,false);ga.settings.notation.elements.set(alphaTab.NotationElement.EffectMarker,false);ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreTitle,false);
    ga.settings.notation.elements.set(alphaTab.NotationElement.ScoreArtist,false);ga.updateSettings()}catch(e){}
   ga.scoreLoaded.on(sc=>{gaEx=gaIndex(sc);gaLoading=false;gxErr('');gaShow()});
-  ga.playerStateChanged.on(e=>{gaPlaying=e.state===1;gx('gxP').textContent=gaPlaying?'⏹ Durdur':'▶ Çal'});
+  ga.midiLoaded.on(()=>{const e=gaEx&&gaEx[cur.G];if(e)gaRange=gaTicks(e);gaApply()});ga.playerFinished.on(()=>{if(gaRange)ga.tickPosition=gaRange.startTick});ga.playerStateChanged.on(e=>{gaPlaying=e.state===1;gx('gxP').textContent=gaPlaying?'⏹ Durdur':'▶ Çal'});
   ga.error.on(()=>gxErr('Egzersiz dosyası açılamadı.'));
   if(!GS){gxErr('Egzersizler, tabloya bağlıyken burada görünür.');gaLoading=false;return}
   GS.withSuccessHandler(r=>{const b=atob(r.veri),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ga.load(u)})
@@ -1072,14 +1072,20 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  function gaSpeed(){if(!ga||!gaEx)return;const e=gaEx[cur.G];if(!e)return;const inp=gx('gxBpm');let t=+inp.value;
   if(!t){t=+document.querySelector('.aT[data-k="G"]').value||e.bpm;inp.value=t}
   ga.playbackSpeed=Math.max(.25,Math.min(2,t/e.bpm));gx('gxS').textContent=`orijinal ${e.bpm} BPM · çalınan ${Math.round(e.bpm*ga.playbackSpeed)} BPM`}
+ let gaRange=null;
+ /* tekrarlar açılınca çalma tikleri nota tiklerinden farklıdır: aralığı çalma tablosundan al */
+ function gaTicks(e){const tc=ga.tickCache;if(!tc||!tc.masterBars)return null;let a=null,z=null;
+  for(const m of tc.masterBars){const i=m.masterBar.index;if(i===e.bar&&a===null)a=m.start;if(i===e.end)z=m.end}
+  return a!==null&&z!==null?{startTick:a,endTick:z}:null}
+ function gaApply(){if(!ga||!gaRange)return;ga.playbackRange=gaRange;ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;if(!gaPlaying)ga.tickPosition=gaRange.startTick}
  function gaSetBpm(v){v=Math.max(30,Math.min(260,Math.round(v)||0));gx('gxBpm').value=v;const a=document.querySelector('.aT[data-k="G"]');if(a)a.value=v;try{localStorage.setItem('mo_aT_G',v)}catch(e){}gaSpeed()}
  function gaShow(){const n=cur.G;gx('gxT').textContent=`Egzersiz #${n}`;gx('gxY').href=`https://www.youtube.com/watch?list=PL-eSLbraVsjo4uu58mQuyPD2Dn0O4aRVW&index=${n}`;if(!ga){gaInit();return}if(!gaEx)return;const e=gaEx[n];
   if(!e){gxErr('Bu egzersiz dosyada bulunamadı.');return}gxErr('');if(gaPlaying)ga.stop();
   gx('gxI').textContent=e.text.split('\n').filter(l=>!/^Exercise:/.test(l)).join('\n');
   ga.settings.display.startBar=e.bar+1;ga.settings.display.barCount=e.end-e.bar+1;ga.settings.display.barsPerRow=e.end-e.bar+1;ga.updateSettings();ga.render();
-  const sc=ga.score,a=sc.masterBars[e.bar],z=sc.masterBars[e.end];ga.playbackRange={startTick:a.start,endTick:z.start+z.calculateDuration()};
+  gaRange=gaTicks(e);gaApply();
   ga.isLooping=gaLoop;ga.metronomeVolume=gaMet?1:0;ga.countInVolume=1;gaSpeed()}
- gx('gxP').onclick=()=>{if(!ga||!gaEx)return gaInit();gaSpeed();try{ac().resume()}catch(e){}ga.playPause()};
+ gx('gxP').onclick=()=>{if(!ga||!gaEx)return gaInit();gaSpeed();if(!gaPlaying)gaApply();try{ac().resume()}catch(e){}ga.playPause()};
  gx('gxL').onclick=()=>{gaLoop=!gaLoop;gx('gxL').textContent=gaLoop?'🔁 Döngü':'1× Tek sefer';if(ga)ga.isLooping=gaLoop};
  gx('gxBpm').onchange=()=>gaSetBpm(+gx('gxBpm').value);
  document.querySelectorAll('#gaX .gxD').forEach(x=>x.onclick=()=>gaSetBpm((+gx('gxBpm').value||120)+ +x.dataset.d));
