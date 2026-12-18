@@ -48,7 +48,7 @@ select{background:var(--soft);color:var(--ink);padding:0 12px;font-size:16px;wid
 .pad select{background:#2a2f3a;color:var(--bone)}
 .stat{font-size:15px;margin:12px 0 0}
 </style>
-<nav id="topnav"><span class="brand" aria-hidden="true">♪</span><a href="#uygulamalar" data-g="app">Uygulamalar</a><a href="#teori">Müzik teorisi</a><a href="#ens-davul" data-g="ens">Enstrümanlar</a><a href="#egz-gitar" data-g="egz">Egzersiz</a><a href="#repertuvar">Repertuvar</a><a href="#jam">Jam</a><a href="#beste">Beste</a></nav>
+<nav id="topnav"><span class="brand" aria-hidden="true">♪</span><a href="#uygulamalar" data-g="app">Uygulamalar</a><a href="#teori">Müzik teorisi</a><a href="#ens-davul" data-g="ens">Enstrümanlar</a><a href="#egz-takip" data-g="egz">Egzersiz</a><a href="#repertuvar">Repertuvar</a><a href="#jam">Jam</a><a href="#beste">Beste</a></nav>
 <style>
 #subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(16px,calc(50% - 434px));background:#0f1116;border-bottom:1px solid var(--line)}
 #subnav[hidden]{display:none}
@@ -300,6 +300,52 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 </details>
 
 </section>
+<section class="view" id="v-egz-takip">
+<h1>Egzersiz takibi</h1>
+<style>
+.tk .pad h3{margin:0 0 8px}
+.tkS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tkS div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.tkS b{display:block;font-size:26px}
+.tkH{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;margin-top:12px;overflow-x:auto}
+.tkH i{border-radius:3px;background:#20242d}.tkH i.l1{background:#1d5a68}.tkH i.l2{background:#228ba3}.tkH i.l3{background:#2cc6e8}.tkH i.t{outline:2px solid var(--bone)}
+.tkL{display:grid;gap:8px}
+.tkI{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.tkI .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tkI .h b{flex:1 1 auto}
+.tkI .ok{color:#7fe3a0;font-weight:700}
+.tkI .pb{height:8px;background:#2a2f3a;border-radius:9px;overflow:hidden}.tkI .pb i{display:block;height:100%;background:var(--acc)}
+.tkI button,.tkI a.b{min-height:38px;padding:4px 12px;font-size:14px}
+.tkQ{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.tkQ label{font-size:13px;color:var(--mut);display:grid;gap:4px}.tkQ input{width:90px}
+.tkZ button[aria-pressed=true]{background:var(--acc);color:#041a22;border-color:var(--acc)}
+.tkF{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tk [hidden]{display:none!important}
+.tkF button[aria-pressed=true]{background:var(--acc);color:#041a22;border-color:var(--acc)}
+</style>
+<div class="tk">
+ <div class="pad"><h3>Seri</h3><div class="tkS"><div><b id="tkSeri">0</b><span class="mut">gün üst üste</span></div><div><b id="tkHafta">0</b><span class="mut">dk bu hafta</span></div><div><b id="tkGun">0</b><span class="mut">gün bu hafta</span></div></div>
+  <div class="tkH" id="tkHeat" aria-label="Son 12 haftanın çalışma günleri"></div><p class="mut" style="font-size:13px;margin:6px 0 0">Son 12 hafta: koyu kare = çalışılan gün, renk koyulaştıkça daha uzun çalışma.</p></div>
+ <div class="pad"><h3>Bugünün seansı</h3><p class="fmsg" id="tkMsg2" style="margin:0 0 6px"></p>
+  <div class="tkF" id="tkIns" aria-label="Enstrüman"></div>
+  <div id="tkRun" hidden style="background:var(--soft);border-radius:14px;padding:14px;margin:8px 0;text-align:center">
+   <div class="mut" style="font-size:14px" id="tkRunI"></div><div style="font-size:22px;font-weight:800" id="tkRunB"></div>
+   <div style="font-size:48px;font-weight:800;font-variant-numeric:tabular-nums" id="tkRunT">0:00</div>
+   <div class="pb" style="height:8px;background:#2a2f3a;border-radius:9px;overflow:hidden"><i id="tkRunP" style="display:block;height:100%;background:var(--acc);width:0"></i></div>
+   <div class="row" style="justify-content:center"><button type="button" class="ghost" id="tkPause">⏸ Duraklat</button><button type="button" class="ghost" id="tkNext">Sonraki blok ⏭</button><button type="button" class="ghost" id="tkEnd">Bitir ve kaydet</button></div></div>
+  <div class="row" id="tkGoRow" style="align-items:center"><button type="button" class="pri" id="tkGo">▶ Seansı başlat</button><span class="mut" style="font-size:14px">Süreleri bloklardaki − / + ile ayarla. Ayar tabloya kaydedilir.</span></div>
+  <div class="tkL" id="tkBugun" style="margin-top:10px"></div></div>
+ <div class="pad"><h3>Egzersizlerim</h3><div class="tkF" id="tkFil"></div><div class="tkL" id="tkList"></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:44px;line-height:44px">+ Yeni egzersiz ekle</summary>
+   <form class="frm" id="tkAdd"><label class="mut">Enstrüman<select name="Enstrüman"><option>Gitar</option><option>Bas</option><option>Davul</option><option>Klavye</option><option>Mızıka</option></select></label>
+    <label class="mut">Ad<input name="Ad" required placeholder="ör. Kromatik 1-2-3-4"></label>
+    <label class="mut">Seanstaki bloğu<select name="Kategori"><option>Isınma</option><option selected>Teknik</option><option>Şarkı</option><option>Serbest</option></select></label>
+    <label class="mut">Hedef tempo (BPM)<input name="Hedef tempo" type="number" min="30" max="300"></label>
+    <label class="mut">Kaynak<input name="Kaynak" placeholder="Drive'daki .gp dosyasının linki ya da bir web linki"></label>
+    <label class="mut">Not<input name="Not"></label>
+    <label class="chk"><input type="checkbox" name="Rutinde" checked> Her gün listemde olsun</label>
+    <button class="pri" type="submit">Ekle</button><p class="fmsg" id="tkMsg"></p></form></details></div>
+</div>
+</section>
+<div id="tkBar" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:40;background:var(--acc);color:#041a22;border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:0 6px 20px #0008;cursor:pointer" role="button" tabindex="0"></div>
 <section class="view" id="v-egz-gitar">
 <h1>Gitar egzersizleri</h1>
 <div class="card" id="gaX" style="margin-top:12px">
@@ -622,13 +668,13 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 /* kullanıcı listesini yalnızca tablo sahibi belirler (Music DB > Kullanıcılar sayfası) */
 let user='',users=GS?[]:['ŞEÇ','ŞA'];
 try{user=localStorage.getItem('mo_user')||''}catch(e){}
-function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad()}
+function setUser(n){user=n;try{localStorage.setItem('mo_user',user)}catch(e){}$('uName').textContent=user;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.rifLoad&&window.rifLoad();window.aeroLoad&&window.aeroLoad();window.takipLoad&&window.takipLoad()}
 function askUser(){$('uList').innerHTML=users.length?users.map(u=>`<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join(''):'<p class="mut">Liste yükleniyor…</p>';
  $('uList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>setUser(b.dataset.u));$('uDlg').hidden=false}
 $('uForm').addEventListener('submit',e=>e.preventDefault());
 $('uChange').onclick=askUser;
-function checkUser(){if(!GS){user='Misafir';$('uName').textContent='Kayıtsız';$('uChange').hidden=true;$('uDlg').hidden=true;window.repLoad&&window.repLoad();return}
- if(user&&users.includes(user)){$('uName').textContent=user;window.repLoad&&window.repLoad()}else{user='';askUser()}}
+function checkUser(){if(!GS){user='Misafir';$('uName').textContent='Kayıtsız';$('uChange').hidden=true;$('uDlg').hidden=true;window.repLoad&&window.repLoad();window.takipLoad&&window.takipLoad();return}
+ if(user&&users.includes(user)){$('uName').textContent=user;window.repLoad&&window.repLoad();window.takipLoad&&window.takipLoad()}else{user='';askUser()}}
 if(GS){GS.withSuccessHandler(l=>{users=l||[];if(!users.length)$('uMsg').textContent='Henüz kullanıcı tanımlı değil. Tablodaki Kullanıcılar sayfasına isim ekle.';checkUser()})
  .withFailureHandler(()=>{$('uMsg').textContent='Kullanıcı listesi alınamadı.';askUser()}).kullanicilar()}else checkUser();
 $('sync').textContent=GS?'Tabloya bağlı':'Kayıt kapalı (önizleme)';
@@ -638,7 +684,7 @@ function save(sayfa,satir,cb){if(!GS||!user){cb&&cb(false);return}
 
 /* routing */
 const views=[...document.querySelectorAll('section.view')].map(s=>s.id.slice(2));
-const SUB={ens:[['ens-davul','Davul'],['ens-klavye','Klavye'],['ens-bas','Bas'],['ens-gitar','Elektro gitar']],egz:[['egz-gitar','Gitar'],['egz-bas','Bas'],['egz-davul','Davul'],['egz-riff','Riff rutini']]};
+const SUB={ens:[['ens-davul','Davul'],['ens-klavye','Klavye'],['ens-bas','Bas'],['ens-gitar','Elektro gitar']],egz:[['egz-takip','Takip'],['egz-gitar','Gitar'],['egz-bas','Bas'],['egz-davul','Davul'],['egz-riff','Riff rutini']]};
 const grp=v=>v==='uygulamalar'||v.startsWith('app-')?'app':v.startsWith('ens-')?'ens':v.startsWith('egz-')?'egz':null;
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'uygulamalar',g=grp(v);
  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
@@ -1019,6 +1065,116 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
  $('gpvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>show(new Uint8Array(b),f.name))};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gpv').hidden)$('gpvX').click()})}
 
+/* Egzersiz takibi: liste "Egzersizler", kayıtlar "Egzersiz kayıtları" sayfasında; seri "Pratik"ten */
+{const ZOR=['Temiz','Kolay','Zorlandım'],AERO={G:['Guitar Aerobics','Gitar','egz-gitar','Egzersiz',365],B:['Bass Aerobics','Bas','egz-bas','Workout',52]};
+ let ex=[],logs=[],prat=[],aero=[],plan=[],fil='Hepsi',open=null,ins='Gitar',run=null;
+ try{ins=localStorage.getItem('mo_tkIns')||'Gitar'}catch(e){}
+ const BL=[['Isınma','Isınma',5],['Teknik','Teknik / Aerobics',10],['Şarkı','Şarkı çalışma',10],['Serbest','Serbest (doğaçlama, kulak, jam)',5]];
+ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return[]}};
+ function rd(ad,cb){if(GS)GS.withSuccessHandler(r=>cb(r||[])).withFailureHandler(()=>cb([])).oku(ad,user);else cb(LS('mo_'+ad).filter(r=>r['Kullanıcı']===user))}
+ function load(){if(!user){ex=logs=prat=aero=plan=[];draw();return}let n=5;const d=()=>{if(!--n)draw()};rd('Seans planı',r=>{plan=r;d()});
+  rd('Egzersizler',r=>{ex=r;d()});rd('Egzersiz kayıtları',r=>{logs=r;d()});rd('Pratik',r=>{prat=r;d()});rd('Aerobics',r=>{aero=r;d()})}
+ function put(ad,row,cb){row=Object.assign({'Kullanıcı':user,'Tarih':today()},row);
+  if(GS)save(ad,row,cb);else{const a=LS('mo_'+ad);a.push(row);LS('mo_'+ad,a);cb&&cb(true)}return row}
+ function upd(ad,esl,deg,sil,cb){if(GS)GS.withSuccessHandler(r=>cb&&cb(r!==false)).withFailureHandler(()=>cb&&cb(false)).guncelle(ad,user,esl,deg||{},!!sil);
+  else{let a=LS('mo_'+ad);const i=a.findIndex(r=>r['Kullanıcı']===user&&Object.keys(esl).every(k=>String(r[k])===String(esl[k])));
+   if(i>=0){if(sil)a.splice(i,1);else Object.assign(a[i],deg)}LS('mo_'+ad,a);cb&&cb(i>=0)}}
+ const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const tnum=v=>+String(v||'').replace(',','.')||0;
+ function days(){const m={};prat.forEach(r=>{const t=String(r['Tarih']||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(t))return;m[t]=m[t]||{n:0,dk:0};m[t].n++;m[t].dk+=tnum(r['Süre (dk)'])});return m}
+ function seri(){const m=days(),dd=new Date();let s=0;if(!m[dkey(dd)])dd.setDate(dd.getDate()-1);while(m[dkey(dd)]){s++;dd.setDate(dd.getDate()-1)}
+  const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));let dk=0,g=0;
+  for(let x=new Date(mon);x<=now;x.setDate(x.getDate()+1)){const v=m[dkey(x)];if(v){g++;dk+=v.dk}}
+  $('tkSeri').textContent=s;$('tkHafta').textContent=Math.round(dk);$('tkGun').textContent=g;
+  const st=new Date(mon);st.setDate(st.getDate()-77);let h='';const tk=dkey(now);
+  for(let x=new Date(st);x<=now;x.setDate(x.getDate()+1)){const k=dkey(x),v=m[k],l=!v?'':v.dk>=45?'l3':v.dk>=20?'l2':'l1';h+=`<i class="${l}${k===tk?' t':''}" title="${k}${v?` · ${v.n} kayıt${v.dk?`, ${Math.round(v.dk)} dk`:''}`:''}"></i>`}
+  $('tkHeat').innerHTML=h}
+ const lg=id=>logs.filter(r=>r['Kimlik']===id).sort((a,b)=>String(a['Tarih']).localeCompare(String(b['Tarih'])));
+ function spark(v,goal){if(v.length<2)return'';const W=160,H=34,mx=Math.max(goal||0,...v),mn=Math.min(...v)*0.9,f=y=>H-3-(y-mn)/((mx-mn)||1)*(H-6);
+  const p=v.map((y,i)=>`${(i/(v.length-1)*(W-4)+2).toFixed(1)},${f(y).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="Tempo gidişatı"><polyline points="${p}" fill="none" stroke="#2cc6e8" stroke-width="2"/>${goal?`<line x1="0" x2="${W}" y1="${f(goal)}" y2="${f(goal)}" stroke="#97a0b0" stroke-dasharray="3 3"/>`:''}</svg>`}
+ function src(e){const k=String(e['Kaynak']||'').trim();if(!k)return'';const id=(/\/d\/([\w-]{20,})/.exec(k)||/[?&]id=([\w-]{20,})/.exec(k)||[])[1]||(/^[\w-]{25,}$/.test(k)?k:'');
+  if(id)return `<button type="button" class="ghost" data-gp="${esc(id)}" data-gpn="${esc(e['Ad'])}">Tabı aç</button>`;
+  if(/^https?:\/\//.test(k))return `<a class="ghost b" href="${esc(k)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Kaynağı aç ↗</a>`;return''}
+ function quick(id,last){return `<div class="tkQ" data-q="${esc(id)}"><label>Tempo<input type="number" class="qT" min="20" max="300" value="${esc(last||'')}"></label><label>Süre (dk)<input type="number" class="qD" min="1" max="240" value="10"></label>
+  <span class="tkZ" style="display:flex;gap:6px;flex-wrap:wrap">${ZOR.map((z,i)=>`<button type="button" class="ghost" data-z="${z}" aria-pressed="${i===0}">${z}</button>`).join('')}</span>
+  <label style="flex:1 1 160px">Not<input class="qN" style="width:100%"></label><button type="button" class="pri qS">Kaydet</button></div>`}
+ function item(e,todayList){const id=e['Kimlik'],L=lg(id),tv=L.map(r=>tnum(r['Tempo'])).filter(Boolean),best=tv.length?Math.max(...tv):0,goal=tnum(e['Hedef tempo']),last=L[L.length-1],done=L.some(r=>String(r['Tarih']).slice(0,10)===today());
+  const pct=goal&&best?Math.min(100,Math.round(100*best/goal)):0;
+  return `<div class="tkI"><div class="h">${done?'<span class="ok" aria-label="bugün yapıldı">✓</span>':''}<b>${esc(e['Ad'])}</b><span class="mut" style="font-size:13px">${esc(e['Enstrüman']||'')}${e['Kategori']?' · '+esc(e['Kategori']):''}</span></div>
+   <div class="mut" style="font-size:13px">${best?`En iyi ${best} BPM`:'Henüz tempo kaydı yok'}${goal?` · hedef ${goal} BPM`:''}${last?` · son: ${esc(String(last['Tarih']).slice(0,10))}${last['Durum']?' ('+esc(last['Durum'])+')':''}`:''} · ${L.length} kayıt</div>
+   ${goal?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}${spark(tv,goal)}
+   <div class="row" style="margin-top:2px"><button type="button" class="${done?'ghost':'pri'} qO" data-id="${esc(id)}">${open===id?'Kapat':done?'Bir kayıt daha':'Çalıştım ✓'}</button>${src(e)}
+    ${todayList?'':`<button type="button" class="ghost qR" data-id="${esc(id)}">${e['Rutinde']==='Evet'?'Listeden çıkar':'Günlük listeye ekle'}</button><button type="button" class="ghost qX" data-id="${esc(id)}" aria-label="${esc(e['Ad'])} egzersizini sil">Sil</button>`}</div>
+   ${open===id?quick(id,last&&last['Tempo']):''}</div>`}
+ function aeroItem(k){const [nm,ins,href,unit,tot]=AERO[k],r=aero.filter(x=>x['Kitap']===nm),nx=Math.min(tot,(r.length?Math.max(...r.map(x=>+x['No']||0)):0)+1),done=r.some(x=>String(x['Tarih']).slice(0,10)===today());
+  return `<div class="tkI"><div class="h">${done?'<span class="ok">✓</span>':''}<b>${nm}</b><span class="mut" style="font-size:13px">${ins} · ${done?'bugün yapıldı':`sıradaki: ${unit} #${nx}`}</span></div>
+   <div class="row" style="margin-top:2px"><a class="${done?'ghost':'pri'} b" href="#${href}" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">${done?'Aç':'Çalışmaya git'}</a></div></div>`}
+
+ /* seans: bloklar ve süreleri (Seans planı sayfası), sayaç sayfalar arasında da çalışır */
+ const mins=b=>{const r=plan.find(x=>x['Blok']===b[0]);return r&&r['Süre (dk)']!==''&&r['Süre (dk)']!==undefined?tnum(r['Süre (dk)']):b[2]};
+ function setMin(b,v){v=Math.max(0,Math.min(120,v));const r=plan.find(x=>x['Blok']===b[0]);if(r)r['Süre (dk)']=v;else plan.push({'Kullanıcı':user,'Blok':b[0],'Süre (dk)':v});draw();
+  upd('Seans planı',{'Blok':b[0]},{'Süre (dk)':v},false,ok=>{if(!ok)put('Seans planı',{'Blok':b[0],'Süre (dk)':v})})}
+ const cat=e=>BL.some(b=>b[0]===e['Kategori'])?e['Kategori']:'Teknik';
+ const AK={Gitar:'G',Bas:'B'};
+ function blockItems(b){const rut=ex.filter(e=>e['Rutinde']==='Evet'&&(e['Enstrüman']||'Gitar')===ins&&cat(e)===b[0]);let h='';
+  if(b[0]==='Teknik'&&AK[ins])h+=aeroItem(AK[ins]);
+  if(b[0]==='Şarkı'){const songs=(window.repRows?window.repRows():[]).filter(r=>r['Durum']==='Çalışıyorum');
+   h+=`<div class="tkI"><div class="h"><b>Çalıştığın şarkılar</b><span class="mut" style="font-size:13px">${songs.length?songs.slice(0,6).map(r=>esc(r['Şarkı'])).join(' · '):'Repertuvarda "Çalışıyorum" durumunda şarkı yok'}</span></div><div class="row" style="margin-top:2px"><a class="ghost b" href="#egz-riff" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Riff rutinine git</a></div></div>`}
+  if(b[0]==='Serbest'&&!rut.length)h+=`<div class="tkI"><div class="h"><b>Serbest</b><span class="mut" style="font-size:13px">Doğaçlama, kulak eğitimi ya da jam</span></div><div class="row" style="margin-top:2px"><a class="ghost b" href="#app-kulak" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px">Kulak eğitimi</a></div></div>`;
+  return h+rut.map(e=>item(e,true)).join('')}
+ function sessDraw(){const tot=BL.reduce((a,b)=>a+mins(b),0);
+  $('tkIns').innerHTML=['Gitar','Bas','Davul','Klavye','Mızıka'].map(x=>`<button type="button" class="ghost" data-i="${x}" aria-pressed="${x===ins}">${x}</button>`).join('');
+  $('tkIns').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ins=b.dataset.i;try{localStorage.setItem('mo_tkIns',ins)}catch(e){}draw()});
+  $('tkGo').textContent=`▶ Seansı başlat (${tot} dk)`;$('tkGoRow').hidden=!!run;
+  $('tkBugun').innerHTML=BL.map((b,i)=>`<div style="margin-top:${i?14:0}px"><div class="h" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto;font-size:17px">${i+1}. ${b[1]}</b>
+   <button type="button" class="ghost" data-m="${i}" data-d="-5" aria-label="${b[1]} süresini azalt" style="min-height:38px;padding:2px 12px">−</button><span style="min-width:52px;text-align:center;font-weight:700">${mins(b)} dk</span><button type="button" class="ghost" data-m="${i}" data-d="5" aria-label="${b[1]} süresini artır" style="min-height:38px;padding:2px 12px">+</button></div>
+   <div class="tkL" style="margin-top:6px">${mins(b)?blockItems(b):'<p class="mut" style="font-size:13px;margin:0">Bu blok bugün kapalı.</p>'}</div></div>`).join('');
+  $('tkBugun').querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{const b=BL[+x.dataset.m];setMin(b,mins(b)+ +x.dataset.d)})}
+ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ let wl=null;
+ function beep(){try{const c=ac(),t=c.currentTime;[0,.25,.5].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.4,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.2);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+.22)})}catch(e){}}
+ function blocks(){return BL.filter(b=>mins(b)>0)}
+ function tick(){if(!run||run.paused)return;const now=Date.now(),dt=(now-run.t)/1000;run.t=now;run.used[run.i]+=dt;const B=blocks(),len=mins(B[run.i])*60;
+  if(run.used[run.i]>=len){beep();if(run.i<B.length-1)run.i++;else return finish()}
+  show()}
+ function show(){const bar=$('tkBar');if(!run){$('tkRun').hidden=true;bar.hidden=true;$('tkGoRow').hidden=false;return}
+  const B=blocks(),b=B[run.i],len=mins(b)*60,left=Math.max(0,len-run.used[run.i]);
+  $('tkRun').hidden=false;$('tkGoRow').hidden=true;$('tkRunI').textContent=`Blok ${run.i+1}/${B.length} · ${ins}${run.paused?' · duraklatıldı':''}`;$('tkRunB').textContent=b[1];$('tkRunT').textContent=fmt(left);$('tkRunP').style.width=(100*(1-left/len)).toFixed(1)+'%';
+  $('tkPause').textContent=run.paused?'▶ Devam':'⏸ Duraklat';$('tkNext').hidden=run.i>=B.length-1;
+  bar.hidden=location.hash==='#egz-takip';bar.textContent=`${run.paused?'⏸':'⏱'} ${b[1]} · ${fmt(left)}`}
+ function start(){if(!blocks().length)return;run={i:0,used:BL.map(()=>0),t:Date.now(),paused:false,ins};run.used=blocks().map(()=>0);try{ac().resume()}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{})}catch(e){}
+  run.iv=setInterval(tick,500);beep();show()}
+ function finish(){if(!run)return;clearInterval(run.iv);const B=blocks(),r=run;run=null;try{wl&&wl.release()}catch(e){}wl=null;
+  let tot=0;B.forEach((b,i)=>{const m=Math.round(r.used[i]/60);if(m>0){tot+=m;prat.push(put('Pratik',{'Enstrüman':r.ins,'Çalışma':'Seans · '+b[1],'Çalışıldı':'Evet','Süre (dk)':m}))}});
+  show();draw();const m=$('tkMsg2');if(m)m.textContent=tot?`Seans kaydedildi: ${tot} dk.`:'Seans 1 dakikadan kısa sürdü, kaydedilmedi.'}
+ $('tkGo').onclick=start;$('tkPause').onclick=()=>{if(!run)return;run.paused=!run.paused;run.t=Date.now();show()};
+ $('tkNext').onclick=()=>{if(!run)return;const B=blocks();if(run.i<B.length-1){run.i++;run.t=Date.now();beep();show()}};
+ $('tkEnd').onclick=()=>{if(run&&confirm('Seansı bitirip çalıştığın süreyi kaydedeyim mi?'))finish()};
+ $('tkBar').onclick=()=>{location.hash='#egz-takip'};$('tkBar').onkeydown=e=>{if(e.key==='Enter')location.hash='#egz-takip'};
+ addEventListener('hashchange',show);
+ function draw(){const tl=$('tkBugun');if(!tl)return;seri();
+  if(!user){tl.innerHTML='<p class="mut">Önce kullanıcı seç.</p>';$('tkList').innerHTML='';return}
+  sessDraw();show();
+  const fl=['Hepsi',...new Set(ex.map(e=>e['Enstrüman']).filter(Boolean))];if(!fl.includes(fil))fil='Hepsi';
+  $('tkFil').innerHTML=fl.length>2?fl.map(x=>`<button type="button" class="ghost" data-f="${esc(x)}" aria-pressed="${x===fil}">${esc(x)}</button>`).join(''):'';
+  const li=ex.filter(e=>fil==='Hepsi'||e['Enstrüman']===fil);
+  $('tkList').innerHTML=li.length?li.map(e=>item(e,false)).join(''):'<p class="mut">Henüz egzersiz yok. Aşağıdan ilkini ekle.</p>';
+  document.querySelectorAll('#tkFil [data-f]').forEach(b=>b.onclick=()=>{fil=b.dataset.f;draw()});
+  document.querySelectorAll('.tk .qO').forEach(b=>b.onclick=()=>{open=open===b.dataset.id?null:b.dataset.id;draw();const q=document.querySelector(`.tk [data-q="${CSS.escape(b.dataset.id)}"] .qT`);if(q)q.focus()});
+  document.querySelectorAll('.tk .qR').forEach(b=>b.onclick=()=>{const e=ex.find(x=>x['Kimlik']===b.dataset.id);e['Rutinde']=e['Rutinde']==='Evet'?'Hayır':'Evet';draw();upd('Egzersizler',{'Kimlik':e['Kimlik']},{'Rutinde':e['Rutinde']})});
+  document.querySelectorAll('.tk .qX').forEach(b=>b.onclick=()=>{const e=ex.find(x=>x['Kimlik']===b.dataset.id);if(!confirm(`"${e['Ad']}" silinsin mi? Kayıtların tabloda kalır.`))return;ex=ex.filter(x=>x!==e);draw();upd('Egzersizler',{'Kimlik':e['Kimlik']},null,true)});
+  document.querySelectorAll('.tk [data-gp]').forEach(b=>b.onclick=()=>window.gpOpen(b.dataset.gp,b.dataset.gpn));
+  document.querySelectorAll('.tk .tkQ').forEach(q=>{q.querySelectorAll('[data-z]').forEach(z=>z.onclick=()=>q.querySelectorAll('[data-z]').forEach(o=>o.setAttribute('aria-pressed',o===z)));
+   q.querySelector('.qS').onclick=()=>{const e=ex.find(x=>x['Kimlik']===q.dataset.q),t=+q.querySelector('.qT').value||'',dk=+q.querySelector('.qD').value||'',z=(q.querySelector('[data-z][aria-pressed=true]')||{}).dataset.z||'',nt=q.querySelector('.qN').value.trim();
+    logs.push(put('Egzersiz kayıtları',{'Kimlik':e['Kimlik'],'Egzersiz':e['Ad'],'Enstrüman':e['Enstrüman'],'Tempo':t,'Süre (dk)':dk,'Durum':z,'Not':nt}));
+    const p=put('Pratik',{'Enstrüman':e['Enstrüman'],'Çalışma':e['Ad'],'Çalışıldı':'Evet','Süre (dk)':dk,'Tempo (BPM)':t,'Not':[z,nt].filter(Boolean).join(' · ')});prat.push(p);open=null;draw()}})}
+ $('tkAdd').addEventListener('submit',ev=>{ev.preventDefault();if(!user){$('tkMsg').textContent='Önce kullanıcı seç.';return}
+  const f=new FormData(ev.target),row={'Kimlik':'E'+Date.now().toString(36)};['Enstrüman','Ad','Kategori','Hedef tempo','Kaynak','Not'].forEach(k=>row[k]=String(f.get(k)||'').trim());row['Rutinde']=f.get('Rutinde')?'Evet':'Hayır';
+  if(!row['Ad']){$('tkMsg').textContent='Bir ad yaz.';return}
+  ex.push(put('Egzersizler',row,ok=>{$('tkMsg').textContent=ok?`"${row['Ad']}" eklendi.`:'Kaydedilemedi, tekrar dene.'}));ev.target.reset();draw()});
+ window.takipLoad=load;window.takipAero=r=>{aero.push(r);draw()};load()}
 /* Aerobics kitapları: günlük egzersiz takibi (yalnızca sıra, sayfa ve takip; notalar kitaptan okunur) */
 {const GT=['Alternate picking','Tel atlama (string skipping)','Bend (string bending)','Arpej','Sweep picking','Legato','Ritim'];
  const BC=[[1,10,'Kromatik'],[11,20,'Gamlar ve arpejler'],[21,30,'Tel geçişi (string crossing)'],[31,40,'Slap ve pop'],[41,52,'İleri bas']];
@@ -1047,7 +1203,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
    <div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:13px">${ld}/${b.total} tamamlandı · ${done} kayıt${prev.length?' · bu egzersizdeki tempoların: '+esc(prev.join(', ')):''}</div>
    <div class="row">${k==='G'?`<label class="mut" style="font-size:13px;flex:1 1 120px">Hafta<select class="aW" data-k="G">${Array.from({length:52},(_,x)=>`<option value="${x+1}" ${Math.ceil(n/7)===x+1?'selected':''}>${x+1}. hafta</option>`).join('')}</select></label><label class="mut" style="font-size:13px;flex:1 1 120px">Gün<select class="aG" data-k="G">${['Pzt · Alternate picking','Sal · Tel atlama','Çar · Bend','Per · Arpej','Cum · Sweep','Cmt · Legato','Paz · Ritim'].map((d,x)=>`<option value="${x+1}" ${(n-1)%7===x?'selected':''}>${d}</option>`).join('')}</select></label>`:`<label class="mut" style="font-size:13px;flex:1 1 200px">Workout<select class="aWo" data-k="B">${Array.from({length:52},(_,x)=>`<option value="${x+1}" ${n===x+1?'selected':''}>Workout ${x+1} · ${esc(b.info(x+1).tech)}</option>`).join('')}</select></label>`}</div>
    <div class="row"><label style="flex:1 1 120px;font-size:13px" class="mut">Tempo (BPM)<input type="number" min="30" max="260" data-k="${k}" class="aT" value="${esc(localStorage.getItem('mo_aT_'+k)||'')}"></label><button class="ghost aC" data-k="${k}" style="align-self:end">${clk&&clk.k===k?'⏹ Metronom':'▶ Metronom'}</button></div>
-   <div class="row"><button class="ghost aP" data-k="${k}">◀</button><button class="pri aD" data-k="${k}">Bitti ✓ sıradaki</button><button class="ghost aN" data-k="${k}">▶</button></div>
+   <div class="row"><button class="ghost aP" data-k="${k}">◀</button><select class="aZ" data-k="${k}" aria-label="Nasıl geçti" style="flex:0 0 auto;width:auto"><option>Temiz</option><option>Kolay</option><option>Zorlandım</option></select><button class="pri aD" data-k="${k}">Bitti ✓ sıradaki</button><button class="ghost aN" data-k="${k}">▶</button></div>
    <p class="mut" style="font-size:13px;margin:8px 0 0">${esc(b.note)} Seçtiğin egzersizin kitap sayfası kartın altında görünür; uygulama sırayı ve tempolarını tutar.</p>
    ${Object.keys(best).length?`<div class="tl">${Object.entries(best).map(([t,v])=>`<span>${esc(t)}</span><b>${v} BPM</b>`).join('')}</div>`:''}
    <p class="mut aM" style="font-size:13px;margin:6px 0 0"></p>`});
@@ -1133,8 +1289,8 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   for(const p of list)await render(el,k,p)}
  function met(k,on){if(clk){clearInterval(clk.t);clk=null}if(on){const v=+document.querySelector(`.aT[data-k="${k}"]`).value||80;tick();clk={k,t:setInterval(tick,60000/Math.max(30,Math.min(260,v)))}}draw()}
  function doneEx(k){const b=BOOKS[k],n=cur[k],i=b.info(n),tempo=+document.querySelector(`.aT[data-k="${k}"]`).value||'';
-  const row={'Kullanıcı':user,'Tarih':today(),'Kitap':b.name,'No':n,'Teknik':i.tech,'Tempo':tempo,'Sayfa':i.page};recs.push(row);
-  if(GS){save('Aerobics',row);save('Pratik',{'Enstrüman':k==='G'?'Gitar':'Bas','Çalışma':`${b.name} #${n} (${i.tech})`,'Çalışıldı':'Evet','Tempo (BPM)':tempo})}
+  const zs=document.querySelector(`.aZ[data-k="${k}"]`),zor=zs?zs.value:'';const row={'Kullanıcı':user,'Tarih':today(),'Kitap':b.name,'No':n,'Teknik':i.tech,'Tempo':tempo,'Sayfa':i.page,'Durum':zor};recs.push(row);window.takipAero&&window.takipAero(row);
+  if(GS){save('Aerobics',row);save('Pratik',{'Enstrüman':k==='G'?'Gitar':'Bas','Çalışma':`${b.name} #${n} (${i.tech})`,'Çalışıldı':'Evet','Tempo (BPM)':tempo,'Not':zor})}
   else{try{const all=JSON.parse(localStorage.getItem('mo_aero'))||[];all.push(row);localStorage.setItem('mo_aero',JSON.stringify(all))}catch(e){}}
   cur[k]=Math.min(b.total,n+1);if(clk)met(k,false);draw();const m=document.querySelector(`#${b.el} .aM`);if(m)m.textContent=`#${n} kaydedildi${GS?'':' (önizleme: bu cihazda)'}. Sıradaki: #${cur[k]}.`}
  addEventListener('hashchange',()=>{Object.values(EXP).forEach(p=>p.stop());if(clk){clearInterval(clk.t);clk=null;draw()}});
