@@ -49,6 +49,8 @@ h1{letter-spacing:-.01em}
 #mp[hidden]{display:none}
 #mpLogo{font-weight:800;font-size:clamp(34px,10vw,72px);letter-spacing:-.02em;text-align:center;line-height:1;background:linear-gradient(135deg,#2cc6e8,#7b5cff 50%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent;animation:mpZoom 1.5s cubic-bezier(.2,.8,.2,1) forwards}
 #mpLogo small{display:block;font-size:.28em;letter-spacing:.02em;margin-top:10px;-webkit-text-fill-color:#9aa3b2}
+#mpLogo small.tag{font-size:.26em;font-weight:600;margin:0 0 12px;-webkit-text-fill-color:#dfe5ee}
+#mpLogo small.ver{font-size:.17em;font-weight:500;margin-top:16px;-webkit-text-fill-color:#6f7888}
 @keyframes mpZoom{0%{transform:scale(.6);opacity:0;filter:blur(8px)}35%{transform:scale(1);opacity:1;filter:blur(0)}80%{transform:scale(1.04);opacity:1}100%{transform:scale(1.9);opacity:0}}
 #mpPick{text-align:center;animation:mpIn .5s ease both}
 #mpPick[hidden]{display:none}
@@ -69,6 +71,14 @@ h1{letter-spacing:-.01em}
 /* Müzisyen */
 body.m-muz{--acc:#ff8a3d;--acc2:#ff3d6e;--glow:rgb(255 138 61/.35)}
 
+/* Çocuk: yalnızca davul dersleri, ritim kayıt ve konser */
+body.m-cocuk #sgHome>h2,body.m-cocuk #sgHome>h2+p.mut,body.m-cocuk #sgHome>.sgBar,body.m-cocuk #sgHome>.row,body.m-cocuk #sgList,body.m-cocuk #sgMsg,body.m-cocuk #v-sarkilar>h1,body.m-cocuk #v-sarkilar>p.mut,body.m-cocuk #sgSync,body.m-cocuk #sgFilesH,body.m-cocuk #edTab,body.m-cocuk #edMidi{display:none!important}
+body.m-cocuk #sgRit button,body.m-cocuk #sgMy button{min-height:72px;font-size:20px}
+body.m-cocuk #sgHome[data-kf=song] #sgList,body.m-cocuk #sgHome[data-kf=full] #sgList{display:grid!important}
+.kt2:has(button:nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.kt2 button{min-height:200px;border-radius:28px;color:#fff;font-size:26px;font-weight:800;box-shadow:0 16px 40px rgb(0 0 0/.35)}
+.kBM{display:flex;align-items:center;justify-content:center;min-height:72px;border-radius:18px;text-decoration:none;font-size:20px;font-weight:800;margin-top:8px}
+body.m-cocuk #kDlg,body.m-cocuk #uDlg{display:none!important}
 /* Çocuk */
 body.m-cocuk{--acc:#ff5fa2;--acc2:#7b5cff;--glow:rgb(255 95 162/.4);font-size:18px}
 body.m-cocuk .k-only{display:flex!important}
@@ -87,6 +97,16 @@ body.m-cocuk [data-c]{min-height:90px;font-size:26px}
 .sw{width:58px;height:34px;min-height:34px;border-radius:999px;background:#3a404c;position:relative;padding:0}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
 .sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:28px}
+/* Çocuk üst çubuğu: solda Home, sağda Kullanıcı; sekmeler yok */
+body.m-cocuk #topnav>a:not(.kHome),body.m-cocuk #topnav .brand{display:none!important}
+body.m-cocuk #topnav a.kHome{display:flex!important;align-items:center;gap:8px;font-weight:800;padding:0 14px;min-height:44px;border-radius:999px;background:#1f232c;color:var(--ink);text-decoration:none}
+body.m-cocuk #topnav a.kHome svg{width:22px;height:22px}
+body.m-cocuk #modeChip{margin-inline-start:auto;min-height:44px}
+#fsXBtn{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#2a2f3a;color:#fff;font-size:20px;margin-inline-start:6px}
+#fsXBtn[hidden]{display:none}
+body.m-cocuk #sgType{display:none!important}
+body.m-cocuk #sgCamBtn,body.m-cocuk #sgRecBtn,body.m-cocuk #sgCamV,body.m-cocuk .slSet .sr:has(#kcRec),body.m-cocuk #kcRecRow{display:none!important}
+body.m-cocuk #exABrow,body.m-cocuk #exInfo{display:none!important}
 </style>
 </head>
 <body>
@@ -111,7 +131,7 @@ select{background:var(--soft);color:var(--ink);padding:0 12px;font-size:16px;wid
 .pad select{background:#2a2f3a;color:var(--bone)}
 .stat{font-size:15px;margin:12px 0 0}
 </style>
-<nav id="topnav"><span class="brand" aria-hidden="true">♪</span><a href="#uygulamalar" data-g="app">Uygulamalar</a><a href="#teori">Müzik teorisi</a><a href="#ens-davul" data-g="ens">Enstrümanlar</a><a href="#egz-gitar" data-g="egz">Egzersiz</a><a href="#sarkilar">Şarkılar</a><a href="#ritim">Ritim kayıt</a><a href="#repertuvar">Repertuvar</a><a href="#jam">Jam</a><a href="#beste">Beste</a><a href="#ayarlar">Ayarlar</a></nav>
+<nav id="topnav"><span class="brand" aria-hidden="true">♪</span><a href="#kids" class="k-only">Ana sayfa</a><a href="#uygulamalar" data-g="app">Uygulamalar</a><a href="#teori">Müzik teorisi</a><a href="#ens-davul" data-g="ens">Enstrümanlar</a><a href="#egz-gitar" data-g="egz">Egzersiz</a><a href="#sarkilar">Şarkılar</a><a href="#konser" class="k-only">Konser</a><a href="#ritim">Ritim kayıt</a><a href="#repertuvar">Repertuvar</a><a href="#jam">Jam</a><a href="#beste">Beste</a><a href="#ayarlar">Ayarlar</a></nav>
 <style>
 #subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(16px,calc(50% - 434px));background:#0f1116;border-bottom:1px solid var(--line)}
 #subnav[hidden]{display:none}
@@ -672,8 +692,16 @@ svg{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px}
 .edT button.on{background:linear-gradient(135deg,var(--acc),var(--acc2))}
 body.m-cocuk .edT button{width:42px;height:42px}
 #sgHwBox.stage #sgFP{display:none}
-#sgHwBox.stage #sgFull{top:auto;bottom:10px;right:10px;opacity:.55}
+#sgHwBox.stage #sgFull{top:10px;bottom:auto;right:10px;opacity:1;z-index:3;min-height:44px;font-size:16px;background:rgb(0 0 0/.45)}
 #sgHwBox.stage #sgHw{height:100vh;height:100dvh}
+#sgRecBtn{display:none;position:absolute;top:10px;left:10px;min-height:36px;padding:0 12px;font-size:13px;background:rgb(255 255 255/.12);color:#fff;z-index:2}
+#sgHwBox.stage #sgRecBtn:not([hidden]){display:block}
+#sgCamBtn{position:absolute;top:8px;left:10px;min-height:36px;padding:0 12px;font-size:13px;background:rgb(255 255 255/.12);color:#fff;z-index:2}#sgCamBtn.on{background:rgb(255 255 255/.3)}
+#sgHwBox.stage #sgCamBtn{left:auto;right:84px;top:auto;bottom:10px;opacity:.55}#sgRecBtn.on{background:#e5484d}
+#sgCamV.p-tl{top:54px;left:10px}#sgCamV.p-tr{top:54px;right:10px}#sgCamV.p-bl{bottom:64px;left:10px}#sgCamV.p-br{bottom:64px;right:10px}
+#sgCamV{position:absolute;width:min(28vw,150px);border-radius:12px;transform:scaleX(-1);z-index:2;opacity:.9}
+#sgVid{position:fixed;inset:0;z-index:57;background:rgb(8 9 11/.94);display:grid;place-items:center;padding:20px}#sgVid[hidden]{display:none}
+#sgMC{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:clamp(34px,9vw,84px);font-weight:800;color:#fff;text-shadow:0 6px 30px rgb(0 0 0/.6);pointer-events:none;z-index:3}#sgMC[hidden]{display:none}
 #sgTime{font:600 14px ui-monospace,monospace;color:var(--mut)}
 </style>
 <div id="sgHome">
@@ -691,20 +719,21 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <h2 id="sgName" style="margin-top:14px"></h2>
 <div class="pad">
 <div class="sgModes" id="sgType" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0"><button type="button" data-t="egz">Egzersiz</button><button type="button" data-t="kon">Konser</button></div>
-<div id="sgEx"><div class="seg" id="exRate" style="margin-top:10px"><button type="button" data-r=".5">%50</button><button type="button" data-r=".6">%60</button><button type="button" data-r=".7">%70</button><button type="button" data-r=".8">%80</button><button type="button" data-r=".9">%90</button><button type="button" data-r="1">%100</button></div>
-<div class="row" style="align-items:center"><button type="button" class="ghost" id="exA">A noktası</button><button type="button" class="ghost" id="exB">B noktası</button><button type="button" class="ghost" id="exClr">Döngüyü kaldır</button></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px"><span class="mut"><span id="exRateV">%100</span> · <span id="exLoopV">Döngü yok</span></span><span style="display:flex;gap:8px;align-items:center" class="mut">Her döngüde %5 hızlan<button type="button" class="sw" role="switch" id="exUp" aria-checked="false" aria-label="Her döngüde yüzde 5 hızlan"></button></span></div>
+<div id="sgEx"><div class="seg" id="rudOpt" hidden style="margin-top:10px"><button type="button" data-rt="s">Trampet</button><button type="button" data-rt="sf">Trampet + Floor tom</button><button type="button" data-rt="tt">Tom 1 + Tom 2</button></div><p class="mut" id="rudHint" hidden style="font-size:14px;margin:6px 0 0"></p><div class="seg" id="exRate" style="margin-top:10px"><button type="button" data-r=".5">%50</button><button type="button" data-r=".6">%60</button><button type="button" data-r=".7">%70</button><button type="button" data-r=".8">%80</button><button type="button" data-r=".9">%90</button><button type="button" data-r="1">%100</button></div>
+<div class="row" id="exABrow" style="align-items:center"><button type="button" class="ghost" id="exA">A noktası</button><button type="button" class="ghost" id="exB">B noktası</button><button type="button" class="ghost" id="exClr">Döngüyü kaldır</button></div>
+<div id="exInfo" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px"><span class="mut"><span id="exRateV">%100</span> · <span id="exLoopV">Döngü yok</span></span><span style="display:flex;gap:8px;align-items:center" class="mut">Her döngüde %5 hızlan<button type="button" class="sw" role="switch" id="exUp" aria-checked="false" aria-label="Her döngüde yüzde 5 hızlan"></button></span></div>
 <p class="mut" style="font-size:12px;margin:6px 0 0">Yavaşlatınca ses de biraz kalınlaşır.</p></div>
 <div id="sgKon" hidden><p class="mut" style="margin:10px 0 6px;font-size:14px">Baştan sona, tam tempo, durmadan. Ekranda sadece notalar. Oyun açıksa puan ve seyirci sonda.</p><button type="button" class="pri" id="sgKonGo" style="width:100%;min-height:56px;font-size:18px;font-weight:800">Konseri başlat</button></div>
 <div class="sgModes" id="sgModes"><button type="button" data-p="mix">Miks</button><button type="button" data-p="drumless">Davulsuz + davul</button><button type="button" data-p="stems">Kanallar</button></div>
 <button type="button" id="sgDrum" hidden aria-pressed="true"></button>
 <div id="sgTracks"></div>
-<div id="sgHwBox" hidden><canvas id="sgHw" aria-label="Davul nota şeridi: notalar yukarıdan aşağıya düşer, beyaz çizgiye geldiğinde vur"></canvas><button type="button" id="sgFull">Tam ekran</button><button type="button" id="sgFP" aria-label="Çal ya da duraklat">❚❚ / ▶</button></div>
+<div id="sgHwBox" hidden><canvas id="sgHw" aria-label="Davul nota şeridi: notalar yukarıdan aşağıya düşer, beyaz çizgiye geldiğinde vur"></canvas><button type="button" id="sgFull">Tam ekran</button><button type="button" id="sgRecBtn" hidden>● Kaydet</button><button type="button" id="sgCamBtn" aria-label="Kamera önizlemesi">Kamera</button><video id="sgCamV" muted playsinline hidden></video><div id="sgMC" hidden aria-live="assertive"></div><button type="button" id="sgFP" aria-label="Çal ya da duraklat">❚❚ / ▶</button></div>
 <input type="range" id="sgSeek" min="0" max="1000" value="0" aria-label="Şarkıda konum" style="width:100%;margin-top:10px">
 <div class="row" style="align-items:center"><button class="pri" id="sgPlay">▶ Çal</button><button class="ghost" id="sgStop">■ Başa sar</button><span id="sgTime" style="flex:0 0 auto;text-align:end">0:00 / 0:00</span></div>
 <p class="stat mut" id="sgPMsg"></p>
 </div>
 <div class="pad" id="sgBoard" hidden></div>
+<div id="sgVid" hidden role="dialog" aria-modal="true" aria-label="Konser kaydı"></div>
 <div id="sgWin" hidden role="dialog" aria-modal="true" aria-label="Konser sonucu"></div>
 <h3 id="sgFilesH">Dosyalar</h3>
 <div id="sgSlots"></div>
@@ -741,6 +770,56 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <p class="stat mut" id="edMsg"></p>
 </div>
 </section>
+<section class="view" id="v-kids">
+<h1 class="kh">Merhaba! Ne çalmak istersin?</h1>
+<style>
+.kh{text-align:center;margin-top:22px}
+.kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.kt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:230px;border-radius:28px;color:#fff;text-decoration:none;font-size:30px;font-weight:800;box-shadow:0 16px 40px rgb(0 0 0/.35);transition:transform .12s}
+.kt a.sm{min-height:150px;font-size:24px}.kt a.sm svg{width:60px;height:60px}
+.kt a:active{transform:scale(.96)}.kt svg{width:84px;height:84px}
+</style>
+<div class="kt">
+<a href="#sarkilar" data-kid="menu" style="background:linear-gradient(145deg,#ff5fa2,#ff8a3d)"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="22" ry="10" fill="none" stroke="#fff" stroke-width="4"/><path d="M10 40v6c0 6 10 10 22 10s22-4 22-10v-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 8l12 26M46 8 34 34" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Şarkılar</a>
+<a href="#konser" style="background:linear-gradient(145deg,#ffc93c,#ff5fa2)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54h48M14 54V30l18-14 18 14v24" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M26 54V40h12v14" fill="none" stroke="#fff" stroke-width="4"/><path d="M32 6v6M20 10l3 5M44 10l-3 5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>Konser</a>
+
+<a href="#ritim" class="sm" style="background:linear-gradient(145deg,#13b5a6,#5ab0ff)"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="40" rx="8" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 24v16M32 20v24M44 28v8" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>Ritim kayıt</a>
+<a href="#skor" class="sm" style="background:linear-gradient(145deg,#7b5cff,#2cc6e8)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10h24v14a12 12 0 0 1-24 0z" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 16h-8a8 8 0 0 0 8 10M44 16h8a8 8 0 0 1-8 10M32 36v10M22 54h20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Puanlar</a>
+</div>
+</section>
+<section class="view" id="v-konser">
+<h1>Konser</h1>
+<p class="mut">Set listeni seç: çalmak istediğin şarkılara sırayla dokun.</p>
+<div class="slWrap"><div class="slMain">
+<style>
+.slPick{display:grid;gap:8px;margin-top:10px}
+.slPick button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;background:var(--soft);color:var(--ink);padding:10px 14px;min-height:64px;font-size:18px;font-weight:700}
+.slPick button i{font-style:normal;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2a2f3a;color:var(--mut);font-size:16px}
+.slPick button.on{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 35%,#1f232c),#1f232c);outline:2px solid var(--acc)}
+.slPick button.on i{background:var(--acc);color:#fff}
+.slWrap{display:grid;gap:16px;margin-top:10px}@media(min-width:760px){.slWrap{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.slSet{position:sticky;top:80px}}
+.slSet{background:linear-gradient(160deg,#1a1e27,#13161c);border:1px solid #2a303c;border-radius:20px;padding:14px 16px}
+.slSet:not(.cust) .kcDet{display:none!important}
+.slSet .sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid #262b35}.slSet .sr.full{grid-template-columns:minmax(0,1fr)}.slSet .sr small{color:var(--mut);font-size:13px;grid-column:1}.slSet .sr>button.sw{grid-row:1/span 2;grid-column:2}
+#slGo{width:100%;min-height:72px;font-size:22px;font-weight:800;margin-top:14px;position:sticky;bottom:12px}
+#slGo:disabled{opacity:.45}
+</style>
+<p class="mut" id="slSum" style="font-size:15px;margin:6px 0 0"></p>
+<button type="button" class="pri" id="slGo" disabled>Konseri başlat</button>
+<div class="row" style="margin-top:8px"><button type="button" class="ghost" id="slClr">Listeyi temizle</button></div>
+<h3>Şarkılar</h3><div class="slPick" id="slList"></div>
+<h3 id="slMyH" hidden></h3><div class="slPick" id="slMy"></div>
+</div>
+<aside class="slSet"><h3 style="margin-top:0">Konser ayarları</h3>
+<div class="seg" id="kcLvl" style="margin-bottom:6px"><button type="button" data-v="easy">Kolay</button><button type="button" data-v="med">Orta</button><button type="button" data-v="hard">Zor</button><button type="button" data-v="custom">Özel</button></div>
+<p class="mut" id="kcSum" style="font-size:13px;margin:4px 0 6px"></p>
+<div class="kcDet sr"><b>Davul</b><small>Kapalıysa davulu sen çalarsın.</small><button type="button" class="sw" role="switch" id="kcDrum" aria-label="Davul"></button></div>
+<div class="kcDet sr full"><b>Basit mod</b><div class="seg" id="kcGrid" translate="no"><button type="button" data-v="1">Dörtlük</button><button type="button" data-v="2">Sekizlik</button><button type="button" data-v="4">16'lık</button><button type="button" data-v="8">32'lik</button></div></div>
+<div class="kcDet sr full"><b>Nota hızı</b><div class="seg" id="kcHw"><button type="button" data-v="4">Yavaş</button><button type="button" data-v="2.5">Orta</button><button type="button" data-v="1.5">Hızlı</button></div></div>
+<div class="sr"><b>Seyirci</b><small>Tempo tutar, sonda alkışlar.</small><button type="button" class="sw" role="switch" id="kcCrowd" aria-label="Seyirci"></button></div>
+<div class="sr" id="kcRecRow"><b>Kamera kaydı</b><small>Kayıt yalnızca bu cihazda kalır.</small><button type="button" class="sw" role="switch" id="kcRec" aria-label="Kamera kaydı"></button></div>
+</aside></div>
+</section>
 <section class="view" id="v-ayarlar">
 <h1>Ayarlar</h1>
 <p class="mut">Çalma ekranı sade kalsın diye seçenekler burada. Ayarlar bu cihazda saklanır.</p>
@@ -759,6 +838,9 @@ body.m-cocuk .edT button{width:42px;height:42px}
 .sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:28px}
 .sv{font:700 14px ui-monospace,monospace;color:var(--ink)}
 </style>
+<div class="sc"><h3>Dil</h3>
+<div class="sr"><b>Language / Dil</b><small>English is the default.</small><div class="seg" id="stLang"><button type="button" data-v="en">English</button><button type="button" data-v="tr">Türkçe</button></div></div>
+</div>
 <div class="sc"><h3>Mod</h3>
 <div class="sr"><b>Kim çalıyor?</b><small>Açılışta da sorulur.</small><div class="seg" id="stMode"><button type="button" data-v="pro">Pro</button><button type="button" data-v="muz">Müzisyen</button><button type="button" data-v="cocuk">Çocuk</button></div></div>
 </div>
@@ -767,6 +849,14 @@ body.m-cocuk .edT button{width:42px;height:42px}
 </div>
 <div class="sc"><h3>Oyun</h3>
 <div class="sr"><b>Oyun katmanı</b><small>Puanlama, çalarken skor ve tam / erken / geç göstergesi, puan tablosu, konserde seyirci ve sonda kutlama. Kapalıyken uygulama sade çalar.</small><button type="button" class="sw" role="switch" id="stGame" aria-label="Oyun katmanı"></button></div>
+</div>
+<div class="sc"><h3>Kamera ve kayıt</h3>
+<div class="sr"><b>Kayıt modu</b><small>Açıkken konser başlayınca kamera ve mikrofonla kayıt alınır, sahnede kayıt düğmesi görünür. Kapalıyken hiç kayıt yapılmaz. Kayıt yalnızca bu cihazda kalır, hiçbir yere gönderilmez.</small><button type="button" class="sw" role="switch" id="stRec" aria-label="Kayıt modu"></button></div>
+<div class="sr"><b>Kamera önizlemesi</b><small>Çalarken köşede kendini ayna gibi görürsün. Kayıttan bağımsızdır, görüntü cihazdan çıkmaz.</small><button type="button" class="sw" role="switch" id="stMir" aria-label="Kamera önizlemesi"></button></div>
+<div class="sr full"><b>Önizleme köşesi</b><div class="seg" id="stCamPos"><button type="button" data-v="tl">Sol üst</button><button type="button" data-v="tr">Sağ üst</button><button type="button" data-v="bl">Sol alt</button><button type="button" data-v="br">Sağ alt</button></div></div>
+<div class="sr full"><small>Claude içinde kamera açılmaz; uygulamayı kendi adresinden ya da ana ekrandan açınca çalışır.</small></div>
+<div class="sr"><b>Kamera</b><small id="stCamM">Varsayılan: ön kamera.</small><button type="button" class="sec" id="stCamL" style="padding:0 14px">Kameraları listele</button></div>
+<div class="sr full" id="stCamR" hidden><select id="stCam" aria-label="Kamera"></select></div>
 </div>
 <div class="sc"><h3>Davul çalma ekranı</h3>
 <div class="sr full"><b>Basit mod: hangi notalar düşsün?</b><small>Seçtiğin ızgaraya denk gelen notalar gösterilir ve MIDI davulunda çalar, ara notalar gizlenir.</small><div class="seg" id="stGrid"><button type="button" data-v="1">Dörtlükler</button><button type="button" data-v="2">+ Sekizlikler</button><button type="button" data-v="4">+ 16'lıklar</button><button type="button" data-v="8">Tümü (32'likler dahil)</button></div></div>
@@ -802,7 +892,12 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <div class="sr"><b>Şarkı dosyaları</b><small id="stStore">Hesaplanıyor…</small><button type="button" class="ghost" id="stClear" style="padding:0 14px">Tümünü sil</button></div>
 </div>
 </section>
-</main>
+<section class="view" id="v-skor">
+<h1>Puanlar</h1>
+<p class="mut">En iyi puanların. Hepsi yalnızca bu cihazda tutulur.</p>
+<style>.skG{margin-top:18px}.skG h3{margin:0 0 8px}.skR{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:#1f232c;margin-bottom:8px}.skR b{font-size:18px}.skR .n{font-size:24px;font-weight:800;text-align:right}.skR small{color:var(--mut,#9aa3b2)}</style>
+<div id="skList"></div>
+</section></main>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1367,13 +1462,13 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true">Music All In App<small>kişisel müzik stüdyon</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.0</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
 <button type="button" data-mode="pro"><span class="av" style="background:linear-gradient(145deg,#2cc6e8,#3b5bdb)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 40V24M18 46V18M26 42V22M34 50V14M42 44V20M50 38V26" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>Pro<small>Tüm araçlar, dersler, analiz</small></button>
 <button type="button" data-mode="muz"><span class="av" style="background:linear-gradient(145deg,#ff8a3d,#ff3d6e)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44 8 26 26M22 22l20 20M24 30c-8-4-16 2-14 10 1 6 8 7 10 12 2 4 9 4 11-2 2-5 7-6 9-10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="39" r="4" fill="#fff"/></svg></span>Müzisyen<small>Çal, prova et, repertuvar</small></button>
-<button type="button" data-mode="cocuk"><span class="av" style="background:linear-gradient(145deg,#ff5fa2,#ffc93c)"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="4.5"/><circle cx="24" cy="28" r="3.5" fill="#fff"/><circle cx="40" cy="28" r="3.5" fill="#fff"/><path d="M22 38c6 7 14 7 20 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></span>Çocuk<small>Büyük düğmeler, oyunlar</small></button>
+<button type="button" data-mode="cocuk"><span class="av" style="background:linear-gradient(145deg,#ff5fa2,#ffc93c)"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="4.5"/><circle cx="24" cy="28" r="3.5" fill="#fff"/><circle cx="40" cy="28" r="3.5" fill="#fff"/><path d="M22 38c6 7 14 7 20 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></span>Çocuk<small>Davul dersleri, konser</small></button>
 </div>
 <p id="mpNote">Modu üstteki düğmeden istediğin zaman değiştirebilirsin.</p>
 </div>
@@ -1383,10 +1478,10 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 const $=id=>document.getElementById(id);
 const MODES={pro:{n:'Pro',d:'Tüm araçlar, dersler ve analiz açık.',ic:'P'},
  muz:{n:'Müzisyen',d:'Çalmaya odaklı: şarkı odası, metronom, tablar, repertuvar, jam.',ic:'M'},
- cocuk:{n:'Çocuk',d:'Büyük düğmeler: metronom, klavye, mutlu mu hüzünlü mü.',ic:'Ç'}};
+ cocuk:{n:'Çocuk',d:'Davul dersleri, ritim yazma ve konser.',ic:'Ç'}};
 const ALLOW={pro:null,
  muz:['uygulamalar','app-metronom','app-klavye','app-tab','egz-gitar','egz-bas','egz-davul','egz-riff','repertuvar','jam','beste','sarkilar','ritim','ayarlar'],
- cocuk:['uygulamalar','app-metronom','app-klavye','teori','sarkilar','ritim','ayarlar']};
+ cocuk:['kids','sarkilar','konser','ritim','skor']};
 let mode='pro';try{mode=localStorage.getItem('mo_mode')||'pro'}catch(e){}
 if(!MODES[mode])mode='pro';
 const ok=v=>!ALLOW[mode]||ALLOW[mode].includes(v||'uygulamalar');
@@ -1397,6 +1492,10 @@ if(apps)apps.insertAdjacentHTML('beforeend','<a href="#teori" class="k-only"><sp
 /* üst menüye mod düğmesi */
 $('topnav').insertAdjacentHTML('beforeend','<button type="button" id="modeChip" aria-label="Modu değiştir"><i></i><span></span></button>');
 $('modeChip').onclick=()=>open(false);
+$('topnav').insertAdjacentHTML('beforeend','<button type="button" id="fsXBtn" aria-label="Tam ekrandan çık" hidden>✕</button>');
+{const xb=$('fsXBtn'),up=()=>{xb.hidden=document.fullscreenElement!==document.documentElement};document.addEventListener('fullscreenchange',up);up();
+ xb.onclick=()=>{try{sessionStorage.setItem('mo_fsx','1')}catch(e){}try{document.exitFullscreen().catch(()=>{})}catch(e){}}}
+{const h=document.querySelector('#topnav a[href="#kids"]');if(h){h.classList.add('kHome');h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg><span>Ana sayfa</span>';$('topnav').prepend(h)}}
 /* uygulamalar sayfasına karşılama bandı */
 $('v-uygulamalar').querySelector('h1').insertAdjacentHTML('beforebegin','<div class="hero"><div><b id="heroT"></b><span id="heroD"></span></div><button type="button" id="heroB">Mod değiştir</button></div>');
 $('heroB').onclick=()=>open(false);
@@ -1407,13 +1506,13 @@ function filter(){
  document.querySelectorAll('#topnav a[data-g=egz]').forEach(a=>{if(mode==='muz'){a.hidden=false;a.setAttribute('href','#egz-riff')}else a.setAttribute('href','#egz-gitar')})}
 function apply(){
  document.body.classList.remove('m-pro','m-muz','m-cocuk');document.body.classList.add('m-'+mode);
- const M=MODES[mode];$('modeChip').querySelector('i').textContent=M.ic;$('modeChip').querySelector('span').textContent=M.n;
+ const M=MODES[mode];$('modeChip').querySelector('i').textContent=M.ic;$('modeChip').querySelector('span').textContent=mode==='cocuk'?'Kullanıcı':M.n;if(mode==='cocuk')$('modeChip').querySelector('i').innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#fff"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#fff"/></svg>';
  $('heroT').textContent=M.n+' modu';$('heroD').textContent=M.d;
  document.querySelectorAll('[data-c]').forEach(b=>{const k=KID[b.dataset.c];if(k)b.textContent=mode==='cocuk'?k[1]:k[0]});
  document.querySelector('#v-teori h1').textContent=mode==='cocuk'?'Mutlu mu hüzünlü mü?':'Müzik teorisi';
  filter();
- if(!ok(hv(location.hash)))location.hash='#uygulamalar'}
-addEventListener('hashchange',()=>{if(!ok(hv(location.hash))){location.replace('#uygulamalar');return}filter()});
+ if(!ok(hv(location.hash)))location.hash='#'+(ALLOW[mode]?ALLOW[mode][0]:'uygulamalar')}
+addEventListener('hashchange',()=>{if(!ok(hv(location.hash))){location.replace('#'+(ALLOW[mode]?ALLOW[mode][0]:'uygulamalar'));return}filter()});
 function pick(m,quiet){mode=m;try{localStorage.setItem('mo_mode',m)}catch(e){}apply();if(quiet)return;
  const p=$('mp');p.classList.add('go');setTimeout(()=>{p.hidden=true;p.classList.remove('go')},matchMedia('(prefers-reduced-motion:reduce)').matches?0:430)}
 function open(intro){const p=$('mp'),L=$('mpLogo'),P=$('mpPick');p.hidden=false;
@@ -1528,9 +1627,10 @@ function judgeMiss(){if(!run||!hwN||!playing)return;const t=(ctx.currentTime-t0-
  for(const n of hwN)if(!n.j&&n.t<t-.15&&n.t>=0){n.j=3;run.m++;run.streak=0;ex=Math.max(.15,ex-.12);flash={x:'Kaçtı',c:'#ef6f6c',t:performance.now()}}}
 const SC=()=>{try{return JSON.parse(localStorage.getItem('mo_scores'))||[]}catch(e){return[]}};
 const GN={1:'Dörtlük',2:'Sekizlik',4:'16\'lık',8:'Tümü'};
-function endRun(full){if(!run||!cur)return;const r=run;run=null;if(r.p+r.g+r.m<8)return;
+function endRun(full,inSet){if(!run||!cur)return;let r=run;run=null;if(SETL){const g=SETL.agg||{score:0,streak:0,max:0,p:0,g:0,m:0};g.score+=r.score;g.p+=r.p;g.g+=r.g;g.m+=r.m;g.max=Math.max(g.max,r.max);SETL.agg=g}if(r.p+r.g+r.m<8&&!(SETL&&!inSet&&SETL.agg))return;
  const a=SC(),prev=a.filter(x=>x.id===cur.id&&x.type==='konser').reduce((m,x)=>Math.max(m,x.score),0);a.push({id:cur.id,song:cur.name,date:lday(),score:r.score,pct:pct(r),max:r.max,p:r.p,g:r.g,m:r.m,grid:grid(),full,type:ptype==='kon'?'konser':'egzersiz',rate});
- if(ptype==='kon'){if($('sgHwBox').classList.contains('full'))full(false);win(r,r.score>prev&&prev>0||(prev===0&&full))}
+ if(inSet){try{localStorage.setItem('mo_scores',JSON.stringify(a.slice(-500)))}catch(e){}return}
+ if(ptype==='kon'){if($('sgHwBox').classList.contains('full'))full(false);recStop();if(SETL&&SETL.agg&&SETL.list.length>1)win(SETL.agg,false);else win(r,r.score>prev&&prev>0||(prev===0&&full))}
  try{localStorage.setItem('mo_scores',JSON.stringify(a.slice(-500)))}catch(e){}
  $('sgPMsg').textContent=`${full?'Şarkı bitti':'Deneme kaydedildi'}: ${r.score.toLocaleString('tr')} puan · isabet %${pct(r)} · en uzun seri ${r.max}.`;board()}
 function board(){const el=$('sgBoard');if(!cur||!cur.midi||!game()){el.hidden=true;return}const a=SC().filter(x=>x.id===cur.id);el.hidden=false;
@@ -1544,7 +1644,15 @@ function win(r,rec){const w=$('sgWin'),c=window.MO_KARAKTER||'',p=pct(r),cls=rec
  <div class="wNum">${r.score.toLocaleString('tr')}</div><p>İsabet %${p} · en uzun seri ${r.max} · ${r.p} kusursuz, ${r.g} iyi, ${r.m} kaçtı</p><button type="button" class="pri" id="wOk">Tamam</button></div>`+
  (rec?Array.from({length:60},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${['#ff5fa2','#ffd166','#7bdff2','#7b5cff','#7ef0c8','#ff8a3d'][i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.5).toFixed(2)}s"></i>`).join(''):'');
  applause(p>=80?4:p>=50?2.5:1.2,setv('mo_crowd',40)/100*(p>=50?.25:.12));
- w.hidden=false;$('wOk').onclick=()=>{w.hidden=true;w.innerHTML=''};$('wOk').focus()}
+ w.hidden=false;$('wOk').onclick=()=>{w.hidden=true;w.innerHTML='';if(setBack){setBack=false;location.hash='#konser'}};$('wOk').focus()}
+
+/* Puanlar sayfası (çocuk): en iyi puanlar, tarihleriyle */
+function skDraw(){const el=$('skList');if(!el)return;const a=SC();if(!a.length){el.innerHTML='<p class="mut" style="margin-top:18px">Henüz puan yok. Çal, puanın burada görünsün.</p>';return}
+ const grp=[['Konser',x=>x.type==='konser'],['Şarkılar',x=>x.type!=='konser'&&!/^(rit|rud|my)-/.test(x.id)],['Ritimler',x=>x.type!=='konser'&&/^(rit|my)-/.test(x.id)],['Rudimentler',x=>x.type!=='konser'&&/^rud-/.test(x.id)]];
+ el.innerHTML=grp.map(([t,f])=>{const m=new Map();a.filter(f).forEach(x=>{const o=m.get(x.id);if(!o||x.score>o.b.score)m.set(x.id,{b:x,n:(o?o.n:0)+1});else o.n++});
+  if(!m.size)return'';const rows=[...m.values()].sort((x,y)=>y.b.score-x.b.score).map(({b,n})=>`<div class="skR"><b>${esc(b.song||'')}</b><span class="n">${b.score.toLocaleString()}</span><small>${esc(b.date||'')} · isabet %${b.pct}</small><small>${n} deneme</small></div>`).join('');
+  return`<div class="skG"><h3>${t}</h3>${rows}</div>`}).join('')}
+addEventListener('hashchange',()=>{if(location.hash==='#skor')skDraw()});if(location.hash==='#skor')setTimeout(skDraw,0);
 window.moScores={clear:()=>{try{localStorage.removeItem('mo_scores')}catch(e){}board()},best:id=>SC().filter(x=>x.id===id).reduce((m,x)=>Math.max(m,x.score),0)};
 /* hazır ritimler: dosya gerektirmez, desenden MIDI üretilir (kolaydan zora) */
 const RIT=[
@@ -1570,25 +1678,51 @@ const RIT=[
 {n:'Funk',bpm:95,sub:4,k:'x.x....x..x.....',s:'....x..g.g..x..g',h:'x.x.x.x.x.x.x.x.'},
 {n:'Bossa nova',bpm:130,sub:4,k:'x..xx..xx..xx..x',x:'x..x..x...x..x..',h:'x.x.x.x.x.x.x.x.'},
 {n:'Çift kick',bpm:100,sub:4,k:'xxxxxxxxxxxxxxxx',s:'....x.......x...',h:'x...x...x...x...'}];
+const RUD=[
+{n:'Single stroke roll',bpm:60,sub:4,rud:'RLRLRLRLRLRLRLRL'},
+{n:'Double stroke roll',bpm:60,sub:4,rud:'RRLLRRLLRRLLRRLL'},
+{n:'Single paradiddle',bpm:60,sub:4,rud:'RLRRLRLLRLRRLRLL'},
+{n:'Five stroke roll',bpm:60,sub:4,rud:'RRLLR...LLRRL...'},
+{n:'Triple paradiddle',bpm:60,sub:4,rud:'RLRLRLRRLRLRLRLL'},
+{n:'Double paradiddle',bpm:60,sub:3,rud:'RLRLRRLRLRLL'},
+{n:'Paradiddle-diddle',bpm:60,sub:3,rud:'RLRRLLRLRRLL'}];
 const RN={k:36,s:38,g:38,h:42,o:46,r:51,c:49,x:37,t1:48,t2:45,f:43};
-function makeMidi(p,bpm){const tps=480/p.sub,ev=[],bars=p.rep||8,L0=(p.k||p.s).length;let len=0;
+function makeMidi(p,bpm){const tps=480/p.sub,ev=[],bars=p.rep||8,L0=(p.k||p.s||p.rud).length;let len=0;
  for(let b=0;b<bars;b++){const pat=p.fill&&b%4===3?Object.assign({},p,p.fill):p,L=L0,base=b*L*tps;len=base+L*tps;
   for(const key of Object.keys(RN)){const line=pat[key];if(typeof line!=='string')continue;
    for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='.')continue;let n=RN[key];if(key==='h'&&b%4===0&&i===0&&b>0){n=49}
     const vel=ch==='g'||key==='g'?40:(i%p.sub===0?110:85);ev.push([base+i*tps,0x99,n,vel],[base+i*tps+40,0x89,n,0])}}
+  if(p.rud)for(let i=0;i<p.rud.length;i++){const ch=p.rud[i];if(ch==='.')continue;const n=p.tom==='tt'?(ch==='R'?45:48):p.tom==='sf'?(ch==='R'?43:38):(ch==='R'?38:40),vel=i%p.sub===0?110:80;ev.push([base+i*tps,0x99,n,vel],[base+i*tps+40,0x89,n,0])}
   if(p.fill&&b%4===0&&b>0)ev.push([base,0x99,49,110],[base+40,0x89,49,0])}
  ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=[];const vlq=n=>{const b=[n&127];n>>=7;while(n){b.unshift((n&127)|128);n>>=7}return b};
  const us=Math.round(60e6/bpm);out.push(0,0xff,0x51,3,(us>>16)&255,(us>>8)&255,us&255);let last=0;
  for(const[t,st,n,v]of ev){out.push(...vlq(t-last),st,n,v);last=t}out.push(...vlq(Math.max(0,len-last)),0xff,0x2f,0);
  const hd=[77,84,104,100,0,0,0,6,0,0,0,1,1,224],tl=out.length,tr=[77,84,114,107,(tl>>>24)&255,(tl>>16)&255,(tl>>8)&255,tl&255];
  return new Blob([new Uint8Array([...hd,...tr,...out])],{type:'audio/midi'})}
+const rtMode=()=>(()=>{try{const v=localStorage.getItem('mo_rudtom');return v==='sf'||v==='tt'?v:'s'}catch(e){return's'}})();
+function rudSong(i,bpm){const tom=rtMode(),p=Object.assign({},RUD[i],{tom});bpm=bpm||p.bpm;return{id:'rud-'+i,name:p.n,builtin:1,rud:1,tom,ui:i,bpm,stems:[],midi:{name:`rud-${i}-${bpm}.mid`,blob:makeMidi(p,bpm)}}}
 function ritSong(i,bpm){const p=RIT[i];bpm=bpm||p.bpm;return{id:'rit-'+i,name:p.n,builtin:1,ri:i,bpm,stems:[],midi:{name:`ritim-${i}-${bpm}.mid`,blob:makeMidi(p,bpm)}}}
+let kidF='menu';
+const isKid=()=>document.body.classList.contains('m-cocuk');
 function ritList(){const bs=i=>window.moScores&&setv('mo_game',1)===1?window.moScores.best('rit-'+i):0,row=(p,i)=>`<button type="button" data-r="${i}"><b>${esc(p.n)}</b><small>${p.bpm} BPM${bs(i)?' · en iyi '+bs(i).toLocaleString('tr'):''}</small></button>`;
- $('sgRit').innerHTML='<h3 style="margin:8px 0 0">İlk adımlar</h3>'+RIT.map((p,i)=>p.ilk?row(p,i):'').join('')+'<h3 style="margin:14px 0 0">Ritimler</h3>'+RIT.map((p,i)=>p.ilk?'':row(p,i)).join('');
+ const A='<h3 style="margin:8px 0 0">İlk adımlar</h3>'+RIT.map((p,i)=>p.ilk?row(p,i):'').join(''),B='<h3 style="margin:14px 0 0">Ritimler</h3>'+RIT.map((p,i)=>p.ilk?'':row(p,i)).join('');
+ const back=t=>`<button type="button" class="ghost" data-kf="${t}" style="margin:8px 0 4px">← Geri</button>`;$('sgHome').dataset.kf=isKid()?kidF:'';
+ const rrow=(p,i)=>{const b=window.moScores&&setv('mo_game',1)===1?window.moScores.best('rud-'+i):0;return `<button type="button" data-ru="${i}"><b>${esc(p.n)}</b><small>${p.bpm} BPM${b?' · en iyi '+b.toLocaleString('tr'):''}</small></button>`};
+ const tiles=(a)=>'<div class="kt kt2">'+a.map(([k,t,c])=>`<button type="button" data-kf="${k}" style="background:${c}">${t}</button>`).join('')+'</div>';
+ $('sgRit').innerHTML=!isKid()?A+B+'<h3 style="margin:14px 0 0">Rudimentler</h3>'+RUD.map(rrow).join(''):
+  kidF==='menu'||kidF==='drum'?tiles([['full','Bütün şarkı','linear-gradient(145deg,#7b5cff,#2cc6e8)'],['rit','Ritimler','linear-gradient(145deg,#ff8a3d,#ff5fa2)'],['rud','Rudimentler','linear-gradient(145deg,#13b5a6,#5ab0ff)']]):
+  kidF==='song'?back('menu')+'<h3 style="margin:8px 0 0">Şarkı çalışma</h3>'+(songs.length?'':'<p class="mut">Henüz şarkı yok. Bir büyüğünden Pro modunda şarkı eklemesini iste.</p>'):
+  kidF==='full'?back('menu')+'<h3 style="margin:8px 0 0">Bütün şarkı</h3><p class="mut" style="margin:4px 0 0">Davul MIDI dosyası olan şarkılarda notalar düşer.</p>'+(songs.length?'':'<p class="mut">Henüz şarkı yok. Bir büyüğünden Pro modunda şarkı eklemesini iste.</p>'):
+  kidF==='rud'?back('menu')+'<h3 style="margin:8px 0 0">Rudimentler</h3>'+RUD.map(rrow).join(''):
+  back('menu')+A+B;
+ $('sgRit').querySelectorAll('[data-ru]').forEach(b=>b.onclick=()=>{if(isKid())ptype='egz';openSong(rudSong(+b.dataset.ru));exPaint()});
+ $('sgRit').querySelectorAll('[data-kf]').forEach(b=>b.onclick=()=>{kidF=b.dataset.kf;ritList();scrollTo(0,0)});
  const my=MY(),mb=x=>window.moScores&&setv('mo_game',1)===1?window.moScores.best(x.id):0;$('sgMy').innerHTML=my.length?my.map((p,i)=>`<button type="button" data-my="${i}"><b>${esc(p.n)}</b><small>${p.bpm} BPM${mb(p)?' · en iyi '+mb(p).toLocaleString('tr'):''}</small></button>`).join(''):'<p class="mut">Henüz yok. "Yeni ritim yaz" ile ızgarada kendi ritmini oluştur.</p>';
  $('sgMy').querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>openSong(mySong(my[+b.dataset.my])));
- $('sgRit').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openSong(ritSong(+b.dataset.r)))}
-function ritTempo(d){if(!cur||!cur.builtin)return;const bpm=Math.max(40,Math.min(220,cur.bpm+d)),was=playing;halt();run=null;const n=cur.my?mySong(cur.pat,bpm):ritSong(cur.ri,bpm);cur.bpm=bpm;cur.midi=n.midi;slots();modes();if(was)play()}
+ $('sgRit').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=isKid()&&kidF==='kon';if(k){ptype='kon';try{localStorage.setItem('mo_play','kon')}catch(e){}}else if(isKid()){ptype='egz'}openSong(ritSong(+b.dataset.r));exPaint();if(k)$('sgKonGo').click()})}
+document.querySelectorAll('a[href="#sarkilar"]').forEach(a=>a.addEventListener('click',()=>{kidF=a.dataset.kid||'menu';$('sgOne').hidden=true;$('sgHome').hidden=false;ritList()}));
+$('rudOpt').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('mo_rudtom',b.dataset.rt)}catch(e){}if(cur&&cur.rud){const was=playing;halt();run=null;const n=rudSong(cur.ui,cur.bpm);cur.tom=n.tom;cur.midi=n.midi;slots();modes();if(was)play()}exPaint()});
+function ritTempo(d){if(!cur||!cur.builtin)return;const bpm=Math.max(40,Math.min(220,cur.bpm+d)),was=playing;halt();run=null;const n=cur.my?mySong(cur.pat,bpm):cur.rud?rudSong(cur.ui,bpm):ritSong(cur.ri,bpm);cur.bpm=bpm;cur.midi=n.midi;slots();modes();if(was)play()}
 /* kendi ritmin: davul ızgara (tab) editörü */
 const ROWS=[['c','Crash'],['r','Ride'],['o','Açık hi-hat'],['h','Hi-hat'],['s','Trampet'],['t1','Tom 1'],['t2','Tom 2'],['f','Yer tomu'],['k','Kick']];
 const MY=()=>{try{return JSON.parse(localStorage.getItem('mo_myrit'))||[]}catch(e){return[]}},saveMy=a=>{try{localStorage.setItem('mo_myrit',JSON.stringify(a))}catch(e){}};
@@ -1613,6 +1747,61 @@ $('edMidi').onclick=()=>{edRead();const u=URL.createObjectURL(makeMidi(myPat(ed)
 $('edClear').onclick=()=>{ROWS.forEach(([k])=>ed[k]='');edFix();edGrid()};
 $('edBack').onclick=()=>{$('sgEd').hidden=true;$('rkHome').hidden=false;ritList()};
 $('sgEdNew').onclick=()=>edNew(null);
+/* konser kaydı: kamera + mikrofon + uygulama sesi, yalnızca bu cihazda kalır, hiçbir yere yüklenmez */
+let rec=null,recUrl=null,camS=null;
+const lsv=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+function camPos(){const v=$('sgCamV');['tl','tr','bl','br'].forEach(x=>v.classList.toggle('p-'+x,lsv('mo_campos','tl')===x))}
+async function camOn(){if(isKid())return;if(camS||rec||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;try{const id=lsv('mo_cam','');camS=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{facingMode:'user'}});
+ const v=$('sgCamV');v.srcObject=camS;camPos();v.hidden=false;v.play().catch(()=>{});$('sgCamBtn').classList.add('on')}catch(e){camS=null}}
+function camOff(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}if(!rec){const v=$('sgCamV');v.srcObject=null;v.hidden=true}$('sgCamBtn').classList.remove('on')}
+$('sgCamBtn').onclick=()=>{camS||(rec&&!$('sgCamV').hidden)?(camOff(),rec&&($('sgCamV').hidden=true)):(rec?($('sgCamV').hidden=false):camOn())};
+window.moCam={pos:camPos,on:camOn,off:camOff};
+async function recStart(){if(isKid())return;if(rec||lsv('mo_rec','0')!=='1')return;const m=$('sgRecBtn');const hadCam=!!camS;if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){m.textContent='Kayıt yok';m.disabled=true;return}
+ try{const id=(()=>{try{return localStorage.getItem('mo_cam')||''}catch(e){return''}})();
+  const cam=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:{facingMode:'user'},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const c=AC(),dest=c.createMediaStreamDestination(),mic=c.createMediaStreamSource(cam);mic.connect(dest);tr.forEach(t=>{if(t.g)t.g.connect(dest)});
+  const ms=new MediaStream([...cam.getVideoTracks(),...dest.stream.getAudioTracks()]),type=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+  const mr=new MediaRecorder(ms,type?{mimeType:type}:{}),ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=()=>{const b=new Blob(ch,{type:mr.mimeType||type||'video/webm'});if(b.size)recShow(b)};mr.start(1000);
+  rec={mr,cam,dest,hadCam};const v=$('sgCamV');v.srcObject=cam;camPos();v.hidden=!hadCam&&lsv('mo_mirror','0')!=='1';v.play().catch(()=>{});m.textContent='■ Kaydı durdur';m.classList.add('on')}
+ catch(e){m.textContent='Kamera açılamadı';setTimeout(()=>{m.textContent='● Kaydet'},2500)}}
+function recStop(){if(!rec)return;const r=rec;rec=null;try{r.mr.stop()}catch(e){}r.cam.getTracks().forEach(t=>t.stop());const v=$('sgCamV');v.srcObject=null;v.hidden=true;if(r.hadCam||lsv('mo_mirror','0')==='1')camOn();const m=$('sgRecBtn');m.textContent='● Kaydet';m.classList.remove('on')}
+function recShow(b){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);const ext=/mp4/.test(b.type)?'mp4':'webm',w=$('sgVid');
+ w.innerHTML=`<div class="wBox"><b>Konser kaydı</b><video src="${recUrl}" controls playsinline style="width:100%;border-radius:14px;margin:10px 0;background:#000"></video><p>Kayıt yalnızca bu cihazda; hiçbir yere gönderilmedi. Kapatınca silinir, saklamak için indir.</p><div class="row"><a class="pri" href="${recUrl}" download="konser-${(cur&&cur.name||'kayit').replace(/[^\\wçğıöşüÇĞİÖŞÜ -]/g,'')}.${ext}" style="display:flex;align-items:center;justify-content:center;border-radius:10px;min-height:48px;text-decoration:none;font-weight:700">İndir</a><button type="button" class="ghost" id="vidX">Kapat</button></div></div>`;
+ w.hidden=false;$('vidX').onclick=()=>{w.hidden=true;w.innerHTML='';URL.revokeObjectURL(recUrl);recUrl=null}}
+$('sgRecBtn').onclick=()=>{rec?recStop():recStart()};
+/* konser set listesi: sırayla seçilen ritimler tam ekran sahnede art arda çalar */
+let SETL=null,setBack=false;
+const SLK='mo_setlist',slGet=()=>{try{return JSON.parse(localStorage.getItem(SLK))||[]}catch(e){return[]}},slSet=a=>{try{localStorage.setItem(SLK,JSON.stringify(a))}catch(e){}};
+const slSong=x=>x.startsWith('s')?songs.find(o=>o.id===x.slice(1))||null:null;
+const slPrep=s=>{if(s&&s.drumless&&(s.drums||s.midi)&&set!=='drumless'){set='drumless';modes()}};
+function slDraw(){const a=slGet(),btn=(key,name,sub)=>{const n=a.indexOf(key);return `<button type="button" data-sl="${esc(key)}" class="${n>=0?'on':''}"><span>${esc(name)}<small style="display:block;font-size:13px;color:var(--mut);font-weight:500">${sub}</small></span><i>${n>=0?n+1:'+'}</i></button>`};
+ const info=o=>[o.midi?'davul notaları var':'davul notası yok',o.drumless?'backing':o.mix?'miks':''].filter(Boolean).join(' · ');
+ $('slList').innerHTML=songs.length?songs.map(o=>btn('s'+o.id,o.name,info(o))).join(''):'<p class="mut">Henüz şarkı yok. Bir büyüğünden Pro modunda şarkı eklemesini iste.</p>';$('slMy').innerHTML='';$('slMyH').hidden=true;
+ document.querySelectorAll('#v-konser [data-sl]').forEach(b=>b.onclick=()=>{let l=slGet().filter(k=>slSong(k));const k=b.dataset.sl;if(!l.includes(k)&&l.length>=5){$('slSum').textContent='En fazla 5 şarkı seçebilirsin.';return}l=l.includes(k)?l.filter(x=>x!==k):[...l,k];slSet(l);slDraw()});
+ const v=a.filter(k=>slSong(k));$('slGo').disabled=!v.length;$('slSum').textContent=v.length?`Set listesi: ${v.length}/5 parça`:'1 ile 5 arası şarkı seç.'}
+$('slClr').onclick=()=>{slSet([]);slDraw()};
+$('slGo').onclick=()=>{const l=slGet().filter(k=>slSong(k));if(!l.length)return;SETL={list:l,idx:0,agg:null};setBack=false;ptype='kon';try{localStorage.setItem('mo_play','kon')}catch(e){}
+ const s0=slSong(l[0]);openSong(s0);slPrep(s0);exPaint();$('sgKonGo').click()};
+async function setNext(){SETL.idx++;const s=slSong(SETL.list[SETL.idx]);if(!s){setEnd();return}cur=null;openSong(s);slPrep(s);exPaint();if(s.midi){$('sgHwBox').hidden=false;full(true,true)}off=0;rate=1;if(!(await intro(false)))return;play(true)}
+function setEnd(){const wasKid=isKid();SETL=null;if(!$('sgWin').hidden){setBack=wasKid;return}if($('sgHwBox').classList.contains('full'))full(false);if(wasKid)location.hash='#konser'}
+addEventListener('hashchange',()=>{if(location.hash==='#konser')slDraw();if(location.hash==='#sarkilar'&&isKid()){kidF='menu';$('sgOne').hidden=true;$('sgHome').hidden=false;ritList()}});
+if(location.hash==='#konser')slDraw();
+
+/* konser ayarları: set listin yanında */
+{const g=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const sw=(id,key,def,on1,off0)=>{const b=$(id),paint=()=>b.setAttribute('aria-checked',g(key,def)===on1);b.onclick=()=>{sv(key,g(key,def)===on1?off0:on1);paint()};paint();return paint};
+ const segp=(id,key,def)=>{const el=$(id),paint=()=>el.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(g(key,def))));el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sv(key,b.dataset.v);paint()});paint();return paint};
+ const LV={easy:{mo_grid:'1',mo_hw:'4',mo_drum:'1'},med:{mo_grid:'2',mo_hw:'2.5',mo_drum:'1'},hard:{mo_grid:'8',mo_hw:'1.5',mo_drum:'0'}};
+ const GN2={1:'dörtlük',2:'sekizlik',4:'16\'lık',8:'32\'lik'},HW2={4:'yavaş',2.5:'orta',1.5:'hızlı'};
+ const sum=()=>{const l=g('mo_klvl','easy');$('kcLvl').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===l));$('v-konser').querySelector('.slSet').classList.toggle('cust',l==='custom');
+  $('kcSum').textContent=`${GN2[g('mo_grid','8')]||''} · nota hızı ${HW2[g('mo_hw','2.5')]||''} · davul ${g('mo_drum','1')==='1'?'açık':'kapalı'}`;P.forEach(f=>f&&f!==sum&&f())};
+ $('kcLvl').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sv('mo_klvl',b.dataset.v);if(LV[b.dataset.v])Object.entries(LV[b.dataset.v]).forEach(([k,v])=>sv(k,v));sum()});
+ if(g('mo_klvl','')===''){try{Object.entries(LV.easy).forEach(([k,v])=>sv(k,v));sv('mo_klvl','easy')}catch(e){}}
+ const P=[sw('kcDrum','mo_drum','1','1','0'),segp('kcGrid','mo_grid','8'),segp('kcHw','mo_hw','2.5'),(()=>{const b=$('kcCrowd'),paint=()=>b.setAttribute('aria-checked',+g('mo_crowd','40')>0);b.onclick=()=>{sv('mo_crowd',+g('mo_crowd','40')>0?'0':'40');paint()};paint();return paint})(),sw('kcRec','mo_rec','0','1','0')];
+ ['kcDrum','kcGrid','kcHw'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(sum,0)));sum();
+ addEventListener('hashchange',()=>{if(location.hash==='#konser'){P.forEach(f=>f());sum()}})}
 /* çalar: kanalları aynı anda başlatır */
 let rate=1,ptype=(()=>{try{return localStorage.getItem('mo_play')||'egz'}catch(e){return'egz'}})(),la=null,lb=null,ctx=null,set='mix',tr=[],srcs=[],t0=0,off=0,playing=false,raf=0,dur=0;
 const AC=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
@@ -1672,35 +1861,37 @@ async function renderMidi(blob,om){const notes=parseMidi(await blob.arrayBuffer(
   else noise(t,.08,a*.25,'bandpass',3000)}
  return c.startRendering()}
 async function bufs(){const c=AC();for(const t of tr){if(!mem[t.key])mem[t.key]=t.midi?await renderMidi(t.blob,moff()):await c.decodeAudioData(await t.blob.arrayBuffer());t.buf=mem[t.key]}dur=Math.max(...tr.map(t=>t.buf.duration))}
-async function play(){if(!tr.length)return;$('sgPMsg').textContent='Hazırlanıyor…';
+async function play(ci){if(!tr.length)return;$('sgPMsg').textContent='Hazırlanıyor…';
  try{await bufs()}catch(e){$('sgPMsg').textContent=tr.some(t=>t.midi)&&!tr.every(t=>mem[t.key])?'Davul MIDI dosyası okunamadı ya da bu dosyalardan biri açılamadı. Sesler için MP3, WAV ya da M4A dene.':'Bu ses dosyası açılamadı. MP3, WAV ya da M4A dene.';return}
- const c=AC(),at=c.currentTime+.08;if(off>=dur)off=0;if(ptype==='kon'){rate=1}srcs=tr.map(t=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=t.buf;s.playbackRate.value=rate;t.g=g;s.connect(g).connect(c.destination);s.start(at,Math.min(off,t.buf.duration));return s});
- gains();t0=at-off/rate;playing=true;runStart();$('sgPlay').textContent='❚❚ Duraklat';$('sgPMsg').textContent=tr.length>1?`${tr.length} kanal birlikte çalıyor. Kanal adına dokunup sustur.`:'';
- srcs[0].onended=()=>{if(playing&&(ctx.currentTime-t0)*rate>=dur-.1){halt();endRun(true);off=0;tick()}};loop()}
-function halt(){srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});srcs=[];if(playing&&ctx)off=(ctx.currentTime-t0)*rate;playing=false;cancelAnimationFrame(raf);$('sgPlay').textContent='▶ Çal'}
+ const c=AC();if(off>=dur)off=0;if(ptype==='kon'){rate=1}const sec=60/(((cur&&(cur.bpm||cur.tempo))||hwBpm||100)*rate),dl=ci?4*sec:0,at=c.currentTime+.08+dl;if(ci)countIn(at,sec);srcs=tr.map(t=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=t.buf;s.playbackRate.value=rate;t.g=g;s.connect(g).connect(c.destination);s.start(at,Math.min(off,t.buf.duration));return s});
+ if(rec&&rec.dest)tr.forEach(t=>t.g.connect(rec.dest));if(lsv('mo_mirror','0')==='1'&&!camS&&!rec)camOn();gains();t0=at-off/rate;playing=true;runStart();$('sgPlay').textContent='❚❚ Duraklat';$('sgPMsg').textContent=tr.length>1?`${tr.length} kanal birlikte çalıyor. Kanal adına dokunup sustur.`:'';
+ srcs[0].onended=()=>{if(playing&&(ctx.currentTime-t0)*rate>=dur-.1){halt();if(SETL&&SETL.idx<SETL.list.length-1){endRun(true,true);setNext();return}endRun(true);if(SETL)setEnd();off=0;tick()}};loop()}
+function halt(){try{mc('')}catch(e){}srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});srcs=[];if(playing&&ctx)off=(ctx.currentTime-t0)*rate;playing=false;cancelAnimationFrame(raf);$('sgPlay').textContent='▶ Çal'}
 function stop(){halt();off=0;tick()}
 /* düşen nota şeridi */
 let hwN=null,hwKey='',hwBpm=120,ex=.5,lastBeat=-1;
+const T=x=>window.moTx?window.moTx(x):x;
+const VL=()=>cur&&cur.rud?(cur.tom==='tt'?[2,3]:cur.tom==='sf'?[1,4]:[1]):[0,1,2,3,4,5,6];
 const LANES=[['Hi-hat','#ffd166'],['Trampet','#ff5fa2'],['Tom 1','#7bdff2'],['Tom 2','#5ab0ff'],['Yer tomu','#7b5cff'],['Ride','#b8f2a0'],['Crash','#ffb15c']];
 const lane=n=>n===35||n===36?-1:[42,44,46].includes(n)?0:[37,38,40].includes(n)?1:[48,50].includes(n)?2:[45,47].includes(n)?3:[41,43].includes(n)?4:[51,53,59].includes(n)?5:[49,52,55,57].includes(n)?6:1;
 const setv=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
 async function hwLoad(){const k=cur&&cur.midi?cur.id+cur.midi.name+grid()+'o'+moff():'';if(k===hwKey)return;hwKey=k;hwN=null;$('sgHwBox').hidden=!k;
- if(!k){return}try{const pm=parseMidi(await cur.midi.blob.arrayBuffer());hwBpm=pm.bpm||120;hwN=pm.filter(x=>onGrid(x.q)).map(x=>({t:x.t+moff()/1000,l:lane(x.n),v:x.v}));if(!dur)dur=Math.max(...hwN.map(x=>x.t))+1}catch(e){hwN=null;$('sgHwBox').hidden=true}hwDraw()}
+ if(!k){return}try{const pm=parseMidi(await cur.midi.blob.arrayBuffer());hwBpm=pm.bpm||120;hwN=pm.filter(x=>onGrid(x.q)).map(x=>({t:x.t+moff()/1000,l:lane(x.n),v:x.v,n:x.n}));if(!dur)dur=Math.max(...hwN.map(x=>x.t))+1}catch(e){hwN=null;$('sgHwBox').hidden=true}hwDraw()}
 function hwDraw(){const cv=$('sgHw');if(!cv||!hwN||$('sgHwBox').hidden)return;const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.max(1,r.width),H=Math.max(1,r.height);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
- const now=(playing?(ctx.currentTime-t0)*rate:off)-setv('mo_vis',0)/1000,win=setv('mo_hw',2.5),hy=H-54,lw=W/LANES.length;
+ const g=cv.getContext('2d');if(!g)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const now=(playing?(ctx.currentTime-t0)*rate:off)-setv('mo_vis',0)/1000,win=setv('mo_hw',2.5),hy=H-54,vl=VL(),one=vl.length===1,few=vl.length<3,lw=few?Math.min(W/vl.length,240):W/vl.length,ox=few?(W-lw*vl.length)/2:0;
  g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);
- LANES.forEach((L,i)=>{g.fillStyle=i%2?'#10131a':'#0d1016';g.fillRect(i*lw,0,lw,H)});
+ vl.forEach((l,i)=>{g.fillStyle=few?(i%2?'#121722':'#171d29'):i%2?'#10131a':'#0d1016';g.fillRect(ox+i*lw,0,lw,H)});
  if(ptype==='kon'&&game())crowd(g,W,H,now);
  for(const n of hwN){const dt=n.t-now;if(dt<-.25||dt>win||n.j===1||n.j===2)continue;const y=hy-dt/win*hy;
   if(n.l<0){g.fillStyle='rgba(255,138,61,.9)';g.fillRect(4,y-4,W-8,8)}
-  else{const L=LANES[n.l],x=n.l*lw+lw*.12,w=lw*.76;g.globalAlpha=Math.abs(dt)<.06?1:.88;g.fillStyle=L[1];g.beginPath();g.roundRect?g.roundRect(x,y-9,w,18,9):g.rect(x,y-9,w,18);g.fill();g.globalAlpha=1}}
+  else{const vi=vl.indexOf(n.l);if(vi<0)continue;const L=LANES[n.l],x=ox+vi*lw+lw*.12,w=lw*.76;g.globalAlpha=Math.abs(dt)<.06?1:.88;g.fillStyle=L[1];g.beginPath();g.roundRect?g.roundRect(x,y-9,w,18,9):g.rect(x,y-9,w,18);g.fill();g.globalAlpha=1;if(cur&&cur.rud){g.fillStyle='#22150e';g.font='800 15px Archivo,system-ui,sans-serif';g.textAlign='center';g.fillText(vl.length===2?(vi===0?'L':'R'):(n.n===40?'L':'R'),x+w/2,y+5)}}}
  g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,hy-1.5,W,3);
  if(run&&ptype!=='kon'){g.textAlign='start';g.fillStyle='#fff';g.font='800 20px Archivo,system-ui,sans-serif';g.fillText(run.score.toLocaleString('tr'),12,28);
-  g.font='600 13px Archivo,system-ui,sans-serif';g.fillStyle='#9aa3b2';g.fillText(`Seri ${run.streak} · İsabet %${pct(run)}`,12,48);
-  if(flash&&performance.now()-flash.t<450){g.textAlign='center';g.font='800 26px Archivo,system-ui,sans-serif';g.fillStyle=flash.c;g.fillText(flash.x,W/2,hy-40)}}
- g.font='600 12px Archivo,system-ui,sans-serif';g.textAlign='center';LANES.forEach((L,i)=>{g.fillStyle=L[1];g.fillText(L[0],i*lw+lw/2,H-18)})}
+  g.font='600 13px Archivo,system-ui,sans-serif';g.fillStyle='#9aa3b2';g.fillText(T(`Seri ${run.streak} · İsabet %${pct(run)}`),12,48);
+  if(flash&&performance.now()-flash.t<450){g.textAlign='center';g.font='800 26px Archivo,system-ui,sans-serif';g.fillStyle=flash.c;g.fillText(T(flash.x),W/2,hy-40)}}
+ g.font='600 12px Archivo,system-ui,sans-serif';g.textAlign='center';vl.forEach((l,i)=>{const L=LANES[l];g.fillStyle=L[1];g.fillText(T(L[0]),ox+i*lw+lw/2,H-18)})}
 /* konser seyircisi: tempoda sallanır, isabet arttıkça coşar, ara vuruşlarda el çırpar */
 function crowd(g,W,H,now){const ph=(now-moff()/1000)*hwBpm/60,b=Math.max(0,ph%1),amp=4+ex*16,n=Math.max(8,Math.round(W/42));
  for(let i=0;i<n;i++){const x=(i+.5)*W/n,hop=Math.abs(Math.sin(Math.PI*(ph+(i%3)*.08)))*amp*(.6+.4*((i*7)%5)/4),y=H-10-hop,c=`hsl(${(i*47)%360} 30% ${18+ex*14}%)`;
@@ -1715,7 +1906,7 @@ function crowdTick(){if(!playing||ptype!=='kon'||!hwN||!game())return;const vol=
 function tick(){judgeMiss();crowdTick();hwDraw();const p=playing?(ctx.currentTime-t0)*rate:off;$('sgTime').textContent=`${fmt(p)} / ${fmt(dur)}`;$('sgSeek').value=dur?Math.round(p/dur*1000):0}
 function loop(){tick();if(playing&&ptype==='egz'&&la!==null&&lb!==null&&lb>la&&(ctx.currentTime-t0)*rate>=lb){halt();off=la;if($('exUp').getAttribute('aria-checked')==='true'&&rate<1){rate=Math.min(1,Math.round((rate+.05)*100)/100);exPaint()}play();return}if(playing)raf=requestAnimationFrame(loop)}
 /* egzersiz ve konser */
-function exPaint(){$('sgType').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ptype));$('sgEx').hidden=ptype!=='egz';$('sgKon').hidden=ptype!=='kon';
+function exPaint(){{const ro=$('rudOpt'),t=rtMode();ro.hidden=!(cur&&cur.rud);$('rudHint').hidden=ro.hidden;ro.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rt===t));$('rudHint').textContent=t==='sf'?'Sağ el: Floor tom · Sol el: Trampet':t==='tt'?'Sağ el: Tom 2 · Sol el: Tom 1':'İki el de trampette: R sağ el, L sol el'}$('sgType').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ptype));$('sgEx').hidden=ptype!=='egz';$('sgKon').hidden=ptype!=='kon';
  $('exRate').querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.r-rate)<.001));$('exRateV').textContent='%'+Math.round(rate*100);
  $('exLoopV').textContent=la!==null||lb!==null?`Döngü: ${la!==null?fmt(la):'?'} – ${lb!==null?fmt(lb):'?'}`:'Döngü yok';$('sgHwBox').classList.toggle('kon',ptype==='kon')}
 $('sgType').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{halt();run=null;ptype=b.dataset.t;try{localStorage.setItem('mo_play',ptype)}catch(e){}if(ptype==='kon'){rate=1;off=0}exPaint();tick()});
@@ -1724,21 +1915,33 @@ $('exA').onclick=()=>{la=Math.round((playing?(ctx.currentTime-t0)*rate:off)*100)
 $('exB').onclick=()=>{const p=Math.round((playing?(ctx.currentTime-t0)*rate:off)*100)/100;if(la===null||p>la){lb=p;exPaint()}};
 $('exClr').onclick=()=>{la=lb=null;exPaint()};
 $('exUp').onclick=()=>{const b=$('exUp');b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')};
-$('sgKonGo').onclick=()=>{halt();run=null;off=0;rate=1;const b=$('sgHwBox');if(!b.hidden)full(true,true);else $('sgPMsg').textContent='Konser sahnesi için bu şarkıya davul MIDI dosyası ekle ya da hazır ritimlerden birini seç.';play()};
+/* sunucu ve sayış: konserde her şarkıdan önce */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function say(t,r){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r||1.05;u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function stick(at){const c=AC(),o=c.createOscillator(),g=c.createGain();o.frequency.value=1900;g.gain.setValueAtTime(.5,at);g.gain.exponentialRampToValueAtTime(.001,at+.05);o.connect(g).connect(c.destination);o.start(at);o.stop(at+.06)}
+function mc(t){const e=$('sgMC');e.textContent=t;e.hidden=!t}
+async function intro(first){const b=$('sgHwBox'),alive=()=>b.classList.contains('full');
+ if(game()){const t=first?'Are you ready?':'Are you ready for the next song?';mc(t);say(t);await wait(2200);if(!alive()){mc('');return false}}
+ return alive()}
+/* sayış: dört vuruş, ses saatine kilitli; notalar sayış sırasında düşmeye başlar, ilk vuruş dördüncüden hemen sonra çizgide */
+function countIn(at,sec){const c=AC(),W=['One','Two','Three','Four'];for(let i=0;i<4;i++){const bt=at-(4-i)*sec;stick(bt);
+  setTimeout(()=>{if(!playing)return;mc(String(i+1));say(W[i],1.6)},Math.max(0,(bt-c.currentTime)*1000-60))}
+ setTimeout(()=>{if(!playing)return;mc('')},Math.max(0,(at-c.currentTime)*1000))}
+$('sgKonGo').onclick=async()=>{halt();run=null;off=0;rate=1;const b=$('sgHwBox');if(cur&&cur.midi){b.hidden=false;full(true,true);if(setv('mo_rec',0)===1)await recStart();if(!(await intro(true)))return;play(true);return}$('sgPMsg').textContent='Konser sahnesi için bu şarkıya davul MIDI dosyası ekle ya da hazır ritimlerden birini seç.';play(true)};
 exPaint();
 $('sgPlay').onclick=()=>{playing?halt():play()};$('sgStop').onclick=()=>{halt();endRun(false);stop()};
 $('sgSeek').oninput=e=>{if(!dur||ptype==='kon')return;run=null;const was=playing;halt();off=e.target.value/1000*dur;tick();if(was)play()};
-function openSong(s){if(location.hash!=='#sarkilar')location.hash='#sarkilar';stop();cur=s;set=s.builtin?'drumless':'mix';$('sgHome').hidden=true;$('sgOne').hidden=false;$('sgName').textContent=s.name;$('sgDel').textContent='Bu şarkıyı ve dosyalarını sil';delete $('sgDel').dataset.sure;slots();modes();scrollTo(0,0)}
+function openSong(s){if(isKid()&&!SETL&&kidF!=='kon')ptype='egz';if(isKid()){la=null;lb=null}if(location.hash!=='#sarkilar')location.hash='#sarkilar';stop();cur=s;set=s.builtin?'drumless':'mix';$('sgHome').hidden=true;$('sgOne').hidden=false;$('sgName').textContent=s.name;$('sgDel').textContent='Bu şarkıyı ve dosyalarını sil';delete $('sgDel').dataset.sure;slots();modes();scrollTo(0,0)}
 $('sgBack').onclick=()=>{stop();$('sgOne').hidden=true;$('sgHome').hidden=false;list()};
 $('sgDel').onclick=()=>{const b=$('sgDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Tekrar bas, silinsin';return}
  stop();del(cur.id).catch(()=>{});songs=songs.filter(x=>x!==cur);$('sgOne').hidden=true;$('sgHome').hidden=false;list()};
-addEventListener('hashchange',()=>{if(location.hash!=='#sarkilar')halt();if(location.hash==='#ritim'&&!$('sgEd').hidden===false){$('rkHome').hidden=false;ritList()}});
-function full(on,stage){const b=$('sgHwBox');b.classList.toggle('full',on);b.classList.toggle('stage',on&&!!stage);document.body.style.overflow=on?'hidden':'';$('sgFull').textContent=on?(stage?'Çık ✕':'Kapat ✕'):'Tam ekran';
+addEventListener('hashchange',()=>{if(location.hash!=='#sarkilar'){halt();camOff()}if(location.hash==='#ritim'&&!$('sgEd').hidden===false){$('rkHome').hidden=false;ritList()}});
+function full(on,stage){const b=$('sgHwBox');if(!on){recStop();mc('');try{speechSynthesis.cancel()}catch(e){}}$('sgRecBtn').hidden=lsv('mo_rec','0')!=='1';b.classList.toggle('full',on);b.classList.toggle('stage',on&&!!stage);document.body.style.overflow=on?'hidden':'';$('sgFull').textContent=on?(stage?'Çık ✕':'Kapat ✕'):'Tam ekran';
  try{if(on&&stage&&b.requestFullscreen&&!document.fullscreenElement)b.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement===b)document.exitFullscreen().catch(()=>{})}catch(e){}hwDraw()}
-$('sgFull').onclick=()=>{const b=$('sgHwBox'),on=!b.classList.contains('full');if(!on&&b.classList.contains('stage')&&playing){halt();run=null}full(on,false)};
+$('sgFull').onclick=()=>{const b=$('sgHwBox'),on=!b.classList.contains('full'),wasSet=!!SETL&&!on;if(!on&&b.classList.contains('stage')&&playing){halt();run=null}if(wasSet)SETL=null;full(on,false);if(wasSet&&isKid())location.hash='#konser'};
 document.addEventListener('fullscreenchange',()=>{const b=$('sgHwBox');if(document.fullscreenElement!==b&&b.classList.contains('stage')){if(playing){halt();run=null}full(false)}});
 $('sgHw').addEventListener('pointerdown',e=>{const full=$('sgHwBox').classList.contains('full');if(!playing){if(full)play();return}
- e.preventDefault();const r=$('sgHw').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hit(y>r.height-54?-1:Math.min(LANES.length-1,Math.floor(x/(r.width/LANES.length))),ctx.currentTime)});
+ e.preventDefault();const r=$('sgHw').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;{const vl=VL(),few=vl.length<3,lw=few?Math.min(r.width/vl.length,240):r.width/vl.length,ox=few?(r.width-lw*vl.length)/2:0;hit(y>r.height-54&&!few?-1:vl[Math.max(0,Math.min(vl.length-1,Math.floor((x-ox)/lw)))],ctx.currentTime)}});
 $('sgFP').onclick=()=>{playing?halt():play()};
 new ResizeObserver(hwDraw).observe($('sgHw'));
 /* ayarlar sayfası için */
@@ -1755,13 +1958,22 @@ const g=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e)
 function seg(id,key,def,on){const el=$(id);const paint=()=>{const v=g(key,def);el.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)))};
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s(key,b.dataset.v);paint();on&&on(b.dataset.v)});paint();return paint}
 const modePaint=seg('stMode','mo_mode','pro',v=>{window.moPick&&window.moPick(v,true)});
+seg('stLang','mo_lang','en',()=>window.moLang&&window.moLang());
 seg('stGrid','mo_grid','8',()=>window.moSongs&&window.moSongs.redraw());
 seg('stHw','mo_hw','2.5');
 seg('stSnd','mo_snd','g',v=>{const x=$('snd');if(x){x.value=v;x.dispatchEvent(new Event('change'))}});
 const fsb=$('stFs'),fsOn=()=>g('mo_fs','0')==='1',fsPaint=()=>fsb.setAttribute('aria-checked',fsOn());
-const goFs=()=>{try{const d=document.documentElement;if(fsOn()&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}};
-fsb.onclick=()=>{s('mo_fs',fsOn()?'0':'1');fsPaint();if(fsOn())goFs();else if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})};fsPaint();
+const fsX=()=>{try{return sessionStorage.getItem('mo_fsx')==='1'}catch(e){return false}};
+const goFs=()=>{try{const d=document.documentElement;if(fsOn()&&!fsX()&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}};
+fsb.onclick=()=>{try{sessionStorage.removeItem('mo_fsx')}catch(e){}s('mo_fs',fsOn()?'0':'1');fsPaint();if(fsOn())goFs();else if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})};fsPaint();
 addEventListener('pointerdown',()=>{if(fsOn())goFs()},true);
+const mb=$('stMir'),mPaint=()=>mb.setAttribute('aria-checked',g('mo_mirror','0')==='1');mb.onclick=()=>{s('mo_mirror',g('mo_mirror','0')==='1'?'0':'1');mPaint();if(g('mo_mirror','0')!=='1'&&window.moCam)window.moCam.off()};mPaint();
+seg('stCamPos','mo_campos','tl',()=>window.moCam&&window.moCam.pos());
+const rb=$('stRec'),rPaint=()=>rb.setAttribute('aria-checked',g('mo_rec','0')==='1');rb.onclick=()=>{s('mo_rec',g('mo_rec','0')==='1'?'0':'1');rPaint()};rPaint();
+$('stCamL').onclick=async()=>{const m=$('stCamM');if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){m.textContent='Bu tarayıcı kamera listelemiyor.';return}
+ try{let l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(l.length&&!l[0].label){try{const st=await navigator.mediaDevices.getUserMedia({video:true});st.getTracks().forEach(t=>t.stop());l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}}
+  if(!l.length){m.textContent='Kamera bulunamadı ya da izin verilmedi.';return}const sel=$('stCam');sel.innerHTML='<option value="">Varsayılan (ön kamera)</option>'+l.map((d,i)=>`<option value="${d.deviceId.replace(/"/g,'')}">${(d.label||'Kamera '+(i+1)).replace(/[<>&]/g,'')}</option>`).join('');
+  sel.value=g('mo_cam','');sel.onchange=()=>s('mo_cam',sel.value);$('stCamR').hidden=false;m.textContent=l.length+' kamera bulundu.'}catch(e){m.textContent='Kamera listelenemedi.'}};
 const gm=$('stGame');const gPaint=()=>gm.setAttribute('aria-checked',g('mo_game','1')!=='0');gm.onclick=()=>{s('mo_game',g('mo_game','1')==='0'?'1':'0');gPaint();window.moSongs&&window.moSongs.redraw()};gPaint();
 const dr=$('stDrum');const dPaint=()=>dr.setAttribute('aria-checked',g('mo_drum','1')!=='0');dr.onclick=()=>{s('mo_drum',g('mo_drum','1')==='0'?'1':'0');dPaint()};dPaint();
 function rng(id,key,def,fmt,on){const r=$(id),o=$(id+'V');r.value=g(key,def);const p=()=>{o.textContent=fmt(+r.value)};r.oninput=()=>{s(key,r.value);p();on&&on()};p()}
@@ -1777,6 +1989,78 @@ $('stClear').onclick=()=>{const b=$('stClear');if(!b.dataset.sure){b.dataset.sur
 $('stScClr').onclick=()=>{const b=$('stScClr');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Tekrar bas';return}delete b.dataset.sure;b.textContent='Silindi';window.moScores&&window.moScores.clear()};
 addEventListener('hashchange',()=>{if(location.hash==='#ayarlar'){modePaint();store();const b=$('stClear');delete b.dataset.sure;b.textContent='Tümünü sil'}});
 if(location.hash==='#ayarlar')store();
+}
+</script>
+<script>
+/* Çocuk modu İngilizce: Türkçe metinleri ekranda çevirir, mod değişince geri alır */
+{
+const EN={'Şarkılar':'Practice','Ritim kayıt':'Beat Maker','Çocuk':'Kids','Hazır ritimler':'Beats','İlk adımlar':'First steps','Ritimler':'Beats',
+'Kick, trampet':'Kick, snare','Kick, kick, trampet':'Kick, kick, snare','İki kick, trampet':'Two kicks, snare','Fill: trampet dörtlükleri':'Fill: snare quarters','Fill: trampet sekizlikleri':'Fill: snare eighths','Fill: tom inişi':'Fill: tom roll',
+'Dörtlük temel':'Quarter-note basic',"8'lik rock":'8th-note rock','Disko':'Disco',"8'lik rock + fill":'8th-note rock + fill',"16'lık rock":'16th-note rock','Çift kick':'Double kick',
+'Kendi yazdığın ritimler':'Your own beats are in','bölümünde.':'.','← Şarkılar':'← Back','Egzersiz':'Practice','Konser':'Concert','A noktası':'Point A','B noktası':'Point B','Döngüyü kaldır':'Clear loop','Döngü yok':'No loop',
+'Her döngüde %5 hızlan':'Speed up 5% each loop','Yavaşlatınca ses de biraz kalınlaşır.':'Slower also sounds a little lower.','Baştan sona, tam tempo, durmadan. Ekranda sadece notalar. Oyun açıksa puan ve seyirci sonda.':'Start to finish at full speed. Just the notes on screen, then your score and the crowd at the end.',
+'Konseri başlat':'Start concert','Miks':'Mix','Davulsuz + davul':'Backing + drums','Kanallar':'Tracks','Davul çalıyor · dokun, sustur':'Drums on · tap to mute','Davul susturuldu · dokun, çal':'Drums muted · tap to play',
+'▶ Çal':'▶ Play','❚❚ Duraklat':'❚❚ Pause','■ Başa sar':'■ Restart','Tam ekran':'Full screen','Kapat ✕':'Close ✕','Çık ✕':'Exit ✕','Kamera':'Camera','● Kaydet':'● Record','■ Kaydı durdur':'■ Stop recording','Davul':'Drums',
+'Puan tablosu':'Scores','Tarih':'Date','Tür':'Type','Puan':'Score','İsabet':'Hits','Seri':'Streak','Dörtlük':'Quarters','Sekizlik':'Eighths',"16'lık":'16ths','Tümü':'All',
+'Henüz deneme yok. Çal ve notalar çizgiye geldiğinde MIDI davula vur ya da ekranda o şeride dokun.':'No tries yet. Play, and hit the drum when a note reaches the line.',
+'Dosya gerekmez. Egzersiz modunda A–B döngüsüyle tekrar edebilirsin.':'No files needed. Use the A–B loop in Practice to repeat it.','Düzenle':'Edit','Sil':'Delete','Emin misin? Tekrar bas':'Sure? Tap again',
+'Basit ritimleri ızgaraya yaz: kick, trampet, hi-hat ve diğerleri. Çal, kaydet, sonra düşen notalarla çalış.':'Write simple beats on the grid: kick, snare, hi-hat and more. Play them, save them, then practice them.',
+'Kendi derslerim':'My beats','Öğrendiğin ritmi ızgaraya yaz, çal, kaydet.':'Write the beat you learned, play it and save it.','Yeni ritim yaz':'Write a new beat',
+'Henüz yok. "Yeni ritim yaz" ile ızgarada kendi ritmini oluştur.':'Nothing yet. Tap "Write a new beat" to make your own.','← Kendi derslerim':'← My beats','Ritim yaz':'Write a beat','Adı':'Name','Bölüm':'Notes','Ölçü sayısı':'Bars',
+"8'lik":'8ths','Triole':'Triplets','Açık hi-hat':'Open hi-hat','Trampet':'Snare','Yer tomu':'Floor tom','Kutulara dokun. Üstteki rakamlar vuruşları gösterir.':'Tap the boxes. The numbers on top are the beats.',
+'▶ Dene':'▶ Try','Kaydet':'Save','Temizle':'Clear','Yeni rekor!':'New record!','Harika konser!':'Great concert!','Güzel çaldın!':'Nice playing!','Tekrar deneyelim!':"Let's try again!",'Tamam':'OK',
+'Tam':'Perfect','Erken':'Early','Geç':'Late','Kaçtı':'Miss','Yer tomu ':'Floor tom','Hazırlanıyor…':'Getting ready…','Konser kaydı':'Concert video','İndir':'Download',
+'Kayıt yalnızca bu cihazda; hiçbir yere gönderilmedi. Kapatınca silinir, saklamak için indir.':'The video stays on this device and was not sent anywhere. It goes away when you close this, so download it to keep it.',
+'Kolaydan zora: önce sadece kick ve trampetle ilk adımlar ve basit fill\'ler, sonra 16 ritim. Dosya gerekmez. Oyun açıksa her birinin en iyi skoru ayrı tutulur.':'Easy first: kick and snare steps and simple fills, then 16 beats. Your best score is kept for each one.'};
+const RX0=[[/^(.*) · isabet %(\d+)$/,'$1 · hits $2%'],[/^(\d+) deneme$/,(m,n)=>n==='1'?'1 try':n+' tries'],[/ · en iyi /g,' · best '],[/^Seri (\d+) · İsabet %(\d+)$/,'Streak $1 · Hits $2%'],[/^İsabet %(\d+) · en uzun seri (\d+) · (\d+) kusursuz, (\d+) iyi, (\d+) kaçtı$/,'Hits $1% · longest streak $2 · $3 perfect, $4 good, $5 missed'],
+ [/^"(.*)" kendi derslerine kaydedildi\.$/,'Saved "$1" to My beats.'],[/^Egzersiz( %\d+)? · /,'Practice$1 · '],[/^Konser · /,'Concert · '],[/ kanal birlikte çalıyor\. Kanal adına dokunup sustur\.$/,' tracks playing. Tap a name to mute it.']];
+const RX=RX0;
+Object.assign(EN,{'Bugün kim çalıyor?':"Who's playing today?",'Müzisyen':'Musician','Tüm araçlar, dersler, analiz':'All tools, lessons, analysis','Çal, prova et, repertuvar':'Play, rehearse, repertoire','Davul dersleri, konser':'Drum lessons, concert',
+'Modu üstteki düğmeden istediğin zaman değiştirebilirsin.':'You can switch modes anytime from the button at the top.','kişisel müzik stüdyon':'your personal music studio',
+'Uygulamalar':'Apps','Müzik teorisi':'Music theory','Enstrümanlar':'Instruments','Repertuvar':'Repertoire','Beste':'Compose','Ayarlar':'Settings','Jam':'Jam',
+'Mod değiştir':'Switch mode','Pratik araçların. Birine dokun, aç.':'Your practice tools. Tap one to open it.','Metronom':'Metronome','Kulak eğitimi':'Ear training','Gitarda nota bul':'Find notes on guitar','Akor klavyesi':'Chord keyboard','Bas nota haritası':'Bass note map','Tab okuyucu':'Tab reader','Şarkı odası':'Song room','Mutlu mu hüzünlü mü?':'Happy or sad?',
+'Kullanıcı:':'User:','Değiştir':'Change','Kayıt kapalı (önizleme)':'Saving off (preview)','Kayıtsız':'Guest',
+'Tüm araçlar, dersler ve analiz açık.':'All tools, lessons and analysis are on.','Çalmaya odaklı: şarkı odası, metronom, tablar, repertuvar, jam.':'Focused on playing: song room, metronome, tabs, repertoire, jam.','Davul dersleri, ritim yazma ve konser.':'Drum lessons, beat writing and concert.',
+'Her şarkının dosyaları tek yerde: Guitar Pro tabı, miks, davulsuz kayıt ve ayrı kanallar. Dosyaları telefonundan seç; bu cihazda saklanır, internetsiz de çalar.':'All files for each song in one place: Guitar Pro tab, mix, backing track and stems. Choose files from your phone; they stay on this device and play offline too.',
+'Klasör içe al':'Import folder','Dosyaları seç':'Choose files','Ekle':'Add','Henüz şarkı yok. Adını yazıp ekle, sonra dosyalarını seç.':'No songs yet. Type a name, add it, then choose its files.',
+'Guitar Pro dosyası':'Guitar Pro file','Miks (tam kayıt)':'Mix (full recording)','Davulsuz kayıt (backing)':'Backing track (no drums)','Davul kaydı (ayrı)':'Drum track (separate)','Davul MIDI dosyası':'Drum MIDI file','Ayrı kanallar (stem)':'Stems','Dosya seç':'Choose file','Seçilmedi':'Not chosen','Tabı aç':'Open tab','Dosyalar':'Files',
+'Davul, bas, gitar, vokal dosyalarını birlikte seç':'Choose the drum, bass, guitar and vocal files together','Bu şarkıyı ve dosyalarını sil':'Delete this song and its files','Çalmak için aşağıdan bir kayıt seç.':'Choose a recording below to play.',
+'Kaydı MIDI ile hizala':'Line up the recording with the MIDI','Otomatik bul':'Find automatically','Dokunarak bul':'Find by tapping','Sıfırla':'Reset','ayar.json kopyala':'Copy ayar.json',
+'MIDI davulu kayıttan önce geliyorsa +, sonra geliyorsa − bas. Davulsuz + davul modunda birlikte dinleyerek ayarla. Ayar bu şarkıyla saklanır.':'If the MIDI drums come before the recording press +, if after press −. Adjust while listening in Backing + drums. The setting is saved with this song.',
+'Kaydedildi, bu cihazda saklanıyor.':'Saved on this device.','Tempo':'Tempo',
+'Çalma ekranı sade kalsın diye seçenekler burada. Ayarlar bu cihazda saklanır.':'Options live here so the play screen stays clean. Settings are saved on this device.',
+'Mod':'Mode','Kim çalıyor?':"Who's playing?",'Açılışta da sorulur.':'Also asked when the app opens.','Ekran':'Screen','Uygulama tam ekran açılsın':'Open the app full screen',"İlk dokunuşta tam ekrana geçer. iPhone'da tam ekran için uygulamayı ana ekrana ekleyip oradan aç.":'Goes full screen on the first tap. On iPhone, add the app to the home screen and open it from there.',
+'Oyun':'Game','Oyun katmanı':'Game layer','Puanlama, çalarken skor ve tam / erken / geç göstergesi, puan tablosu, konserde seyirci ve sonda kutlama. Kapalıyken uygulama sade çalar.':'Scoring, live score with perfect / early / late, score table, concert crowd and celebration. When off, the app just plays.',
+'Kamera ve kayıt':'Camera and recording','Kayıt modu':'Recording mode','Kamera önizlemesi':'Camera preview','Önizleme köşesi':'Preview corner','Sol üst':'Top left','Sağ üst':'Top right','Sol alt':'Bottom left','Sağ alt':'Bottom right','Kameraları listele':'List cameras','Varsayılan: ön kamera.':'Default: front camera.',
+'Açıkken konser başlayınca kamera ve mikrofonla kayıt alınır, sahnede kayıt düğmesi görünür. Kapalıyken hiç kayıt yapılmaz. Kayıt yalnızca bu cihazda kalır, hiçbir yere gönderilmez.':'When on, the concert records with camera and microphone and the stage shows a record button. When off, nothing is recorded. Videos stay on this device and are never sent anywhere.',
+'Çalarken köşede kendini ayna gibi görürsün. Kayıttan bağımsızdır, görüntü cihazdan çıkmaz.':'See yourself mirrored in a corner while you play. Separate from recording; the picture never leaves the device.',
+'Claude içinde kamera açılmaz; uygulamayı kendi adresinden ya da ana ekrandan açınca çalışır.':'The camera does not open inside Claude; it works when the app is opened from its own address or the home screen.',
+'Davul çalma ekranı':'Drum screen','Basit mod: hangi notalar düşsün?':'Simple mode: which notes fall?','Seçtiğin ızgaraya denk gelen notalar gösterilir ve MIDI davulunda çalar, ara notalar gizlenir.':'Only notes on the chosen grid are shown and played; the notes in between are hidden.',
+'Dörtlükler':'Quarters','+ Sekizlikler':'+ Eighths',"+ 16'lıklar":'+ 16ths',"Tümü (32'likler dahil)":'All (incl. 32nds)','Davul açık başlasın':'Start with drums on','Kapalıysa şarkı davulsuz başlar; çalarken düğmeyle açarsın.':'If off, songs start without drums; turn them on with the button while playing.',
+'Nota hızı':'Note speed','Notanın ekranın tepesinden çizgiye inmesi kaç saniye sürsün.':'How long a note takes to fall from the top to the line.','Hızlı':'Fast','Orta':'Medium','Yavaş':'Slow','Görüntü gecikmesi':'Display delay',
+'Notalar sesten önce ya da sonra geliyorsa kaydır. Bluetooth kulaklıkta genelde +150 ile +250 ms arası.':'Shift this if the notes arrive before or after the sound. Bluetooth headphones usually need +150 to +250 ms.',
+'Ses':'Sound','Şarkı odası ses seviyesi':'Song room volume','Tüm kanallara birlikte uygulanır.':'Applies to all tracks together.','Seyirci sesi':'Crowd volume','Konser modunda seyirci tempo tutar ve sonda alkışlar. 0 yaparsan sessiz izlerler.':'In concert mode the crowd claps along and cheers at the end. At 0 they watch quietly.',
+'Kulak eğitimi sesi':'Ear training sound','Deneme klavyesi ve sorular bu sesle çalar.':'The test keyboard and questions use this sound.','Gitar':'Guitar','Bas':'Bass','Piyano':'Piano',
+'Gecikme ve MIDI':'Latency and MIDI','Vuruş düzeltmesi':'Hit offset','Mikrofon gecikmesi':'Microphone latency','MIDI cihazları':'MIDI devices','Bağlıları göster':'Show connected',
+'Klasör yapısı':'Folder layout','Her şarkı bir klasör':'One folder per song','Depolama':'Storage','Puanları sil':'Delete scores','Şarkı dosyaları':'Song files','Tümünü sil':'Delete all','Tüm denemeler bu cihazda saklanır.':'All tries are saved on this device.','Hesaplanıyor…':'Calculating…','Henüz kayıtlı şarkı dosyası yok.':'No song files saved yet.',
+'Dil':'Language','En fazla 5 şarkı seçebilirsin.':'You can pick up to 5 songs.','1 ile 5 arası şarkı seç.':'Pick 1 to 5 songs.','Kolay':'Easy','Zor':'Hard','Özel':'Custom','Konser ayarları':'Concert settings','Kapalıysa davulu sen çalarsın.':'When off, you play the drums.','Basit mod':'Simple mode','Seyirci':'Crowd','Tempo tutar, sonda alkışlar.':'Claps along and cheers at the end.','Kamera kaydı':'Camera recording','Kayıt yalnızca bu cihazda kalır.':'The video stays on this device.','Bütün şarkı':'Full Song','Rudimentler':'Rudiments','Davul MIDI dosyası olan şarkılarda notalar düşer.':'Songs with a drum MIDI file show falling notes.','Şarkı çalışma':'Song Practice','Davul antrenmanı':'Drum Practice','← Geri':'← Back','Henüz şarkı yok. Bir büyüğünden Pro modunda şarkı eklemesini iste.':'No songs yet. Ask a grown-up to add songs in Pro mode.','Set listeni seç: çalmak istediğin şarkılara sırayla dokun.':'Pick your set list: tap the songs you want to play, in order.','Listeyi temizle':'Clear list','Henüz parça seçmedin.':'No songs picked yet.',"Music All In App'e bağlan":'Connect Music All In App','Google tablondaki "Ayarlar" sayfasında yazan erişim anahtarını gir. Bir kez yeterli.':'Enter the access key from the "Ayarlar" sheet in your Google spreadsheet. You only need to do this once.','Şimdilik kayıtsız kullan':'Use without saving for now','Bağlan':'Connect','Adını seç. Kayıtların bu isimle tutulur.':'Pick your name. Your progress is saved under it.','Ç':'K','Ana sayfa':'Home','Merhaba! Ne çalmak istersin?':'Hi! What do you want to play?','Konser: bir ritim seç':'Concert: pick a beat'});
+const ENK={'Trampet + Floor tom':'Snare + Floor tom','Sağ el: Floor tom · Sol el: Trampet':'Right hand: Floor tom · Left hand: Snare','Sağ el: Tom 2 · Sol el: Tom 1':'Right hand: Tom 2 · Left hand: Tom 1','İki el de trampette: R sağ el, L sol el':'Both hands on the snare: R is right hand, L is left hand','Şarkı temposu':'Song tempo','Kullanıcı':'User','Puanlar':'Scores','En iyi puanların. Hepsi yalnızca bu cihazda tutulur.':'Your best scores. They stay on this device only.','Henüz puan yok. Çal, puanın burada görünsün.':'No scores yet. Play and your score shows up here.','Tam ekrandan çık':'Exit full screen','Çık ✕':'✕ Exit','Ritim kayıt':'Beat Maker','Ana sayfa':'Home','Merhaba! Ne çalmak istersin?':'Hi! What do you want to play?','Konser: bir ritim seç':'Concert: pick a beat','Şarkılar':'Practice','İlk adımlar':'First steps','Ritimler':'Rhythms','Hazır ritimler':'Rhythms','Egzersiz':'Practice','Konser':'Concert'};
+const ENA={'Şarkılar':'Songs','İlk adımlar':'First steps','Ritimler':'Rhythms','Hazır ritimler':'Rhythms','Egzersiz':'Practice','Konser':'Concert'};
+RX.push([/^(dörtlük|sekizlik|16'lık|32'lik) · nota hızı (yavaş|orta|hızlı) · davul (açık|kapalı)$/,(m,a,b,d)=>`${a} · ${({yavaş:'slow',orta:'medium',hızlı:'fast'})[b]} notes · drums ${d==='açık'?'on':'off'}`],[/^davul notaları var/,'drum notes'],[/^davul notası yok/,'no drum notes'],[/^Set listesi: (\d+)\/5 parça$/,'Set list: $1/5 songs'],[/^(.+) modu$/,'$1 mode'],[/^geliştirici sürüm · (.+)$/,'developer build · $1'],[/^GELİŞTİRİCİ · (.+)$/,'DEVELOPER · $1'],[/^(\d+) şarkı · ([\d.]+) MB bu cihazda$/,'$1 songs · $2 MB on this device'],[/^(\d+) şarkı içe alındı: (.*)$/,'Imported $1 songs: $2'],[/ · dosya yok$/,' · no files'],[/^dosya yok$/,'no files'],[/ kanal$/,' tracks'],[/ davulsuz/,' backing'],[/ miks/,' mix']);
+
+const kid=()=>document.body.classList.contains('m-cocuk');
+const lang=()=>{try{return localStorage.getItem('mo_lang')||'en'}catch(e){return'en'}};
+const tx=s=>{const k=s.trim();if(!k)return s;const ov=kid()?ENK:ENA;if(ov[k]!==undefined)return s.replace(k,ov[k]);if(EN[k]!==undefined)return s.replace(k,EN[k]);let o=k;for(const[r,v]of RX)o=o.replace(r,v);return o===k?s:s.replace(k,o)};
+window.moTx=s=>lang()==='en'?tx(s):s;
+const seen=new Map();let busy=false;
+function run(){if(busy)return;busy=true;try{const on=lang()==='en',w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&(/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)||(n.parentElement&&n.parentElement.closest('[translate=no]')))?2:1});let n;
+ while(n=w.nextNode()){let r=seen.get(n);if(r&&n.nodeValue!==r.set)r=null;if(!r){if(!on)continue;r={orig:n.nodeValue,set:n.nodeValue};seen.set(n,r)}
+  const want=on?tx(r.orig):r.orig;if(n.nodeValue!==want)n.nodeValue=want;r.set=want;if(!on)seen.delete(n)}
+ document.querySelectorAll('[data-ph-tr]').forEach(e=>{e.placeholder=on?e.dataset.phEn:e.dataset.phTr});document.documentElement.lang=on?'en':'tr'}finally{busy=false}}
+const ed=document.getElementById('edName');if(ed){ed.dataset.phTr=ed.placeholder;ed.dataset.phEn='e.g. My first beat'}
+let t=0;window.moLang=()=>run();
+new MutationObserver(()=>{if(busy)return;if(lang()!=='en'&&!seen.size)return;clearTimeout(t);t=setTimeout(run,0)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+run();
 }
 </script>
 </body>
