@@ -1526,7 +1526,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11.3</small><small class="hint">Başlamak için dokun</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11.4</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
@@ -1713,9 +1713,9 @@ function playSmp(n){const k=SMK(n);if(!SLV||!k||!SLV[k]||!ctx)return;const s=ctx
 function mClick(){if(!playing||!ctx||!guideOff())return;const bpm=(cur&&(cur.bpm||cur.tempo))||hwBpm||100,bs=60/bpm,ns=(ctx.currentTime-t0)*rate,end=ns+.2*rate;
  for(let k=Math.max(mbLast+1,Math.ceil(ns/bs-1e-6));k*bs<=end;k++){const at=t0+k*bs/rate;if(at<ctx.currentTime-.01){mbLast=k;continue}metHit(at,k%4===0);mbLast=k}}
 setInterval(mClick,40);
-function hit(l,at,viaMidi){if(!hwN)return;const t=(at-t0-(ctx.outputLatency||0)-setv('mo_hitoff',0)/1000)*rate;let best=null,bd=.08;
+const LF={};function hit(l,at,viaMidi){if(!hwN)return;const t=(at-t0-(ctx.outputLatency||0)-setv('mo_hitoff',0)/1000)*rate;let best=null,bd=.08;
  for(const n of hwN){if(n.j||n.l!==l)continue;const d=Math.abs(n.t-t);if(d<=bd){bd=d;best=n}}
- if(best&&!viaMidi&&guideOff())playSmp(best.n);
+ LF[l]={t:performance.now(),c:best?null:'#ef6f6c'};if(best&&!viaMidi&&guideOff())playSmp(best.n);
  if(!best||!run)return;if(bd<=.035){best.j=1;run.p++;run.score+=100;flash={x:'Tam',c:'#7ef0c8',t:performance.now()}}else{best.j=2;run.g++;run.score+=60;flash={x:t<best.t?'Erken':'Geç',c:'#ffd166',t:performance.now()}}
  run.streak++;run.max=Math.max(run.max,run.streak);ex=Math.min(1,ex+.06);run.score+=Math.min(run.streak,50)}
 function judgeMiss(){if(!run||!hwN||!playing)return;const t=(ctx.currentTime-t0-(ctx.outputLatency||0)-setv('mo_hitoff',0)/1000)*rate;
@@ -2041,7 +2041,7 @@ function hwDraw(){const cv=$('sgHw');if(!cv||!hwN||$('sgHwBox').hidden)return;co
  if(run&&ptype!=='kon'){g.textAlign='start';g.fillStyle='#fff';g.font='800 20px Archivo,system-ui,sans-serif';g.fillText(run.score.toLocaleString('tr'),12,28);
   g.font='600 13px Archivo,system-ui,sans-serif';g.fillStyle='#9aa3b2';g.fillText(T(`Seri ${run.streak} · İsabet %${pct(run)}`),12,48);
   if(flash&&performance.now()-flash.t<450){g.textAlign='center';g.font='800 26px Archivo,system-ui,sans-serif';g.fillStyle=flash.c;g.fillText(T(flash.x),W/2,hy-40)}}
- g.font='600 12px Archivo,system-ui,sans-serif';g.textAlign='center';vl.forEach((l,i)=>{const L=LN(l);g.fillStyle=L[1];g.fillText(T(L[0]),ox+i*lw+lw/2,H-18)})}
+ g.font='600 12px Archivo,system-ui,sans-serif';g.textAlign='center';vl.forEach((l,i)=>{const L=LN(l),f=LF[l],age=f?performance.now()-f.t:1e9;let on=false;if(age<240&&H-hy>24){const a=1-age/240;g.globalAlpha=.25+.7*a;g.fillStyle=f.c||L[1];const bx=ox+i*lw+4,by=hy+6,bw=lw-8,bh=H-hy-10;g.beginPath();g.roundRect?g.roundRect(bx,by,bw,bh,10):g.rect(bx,by,bw,bh);g.fill();g.globalAlpha=1;on=a>.35}g.fillStyle=on?'#111':L[1];g.fillText(T(L[0]),ox+i*lw+lw/2,H-18)})}
 /* konser seyircisi: tempoda sallanır, isabet arttıkça coşar, ara vuruşlarda el çırpar */
 function crowd(g,W,H,now){const ph=(now-moff()/1000)*hwBpm/60,b=Math.max(0,ph%1),amp=4+ex*16,n=Math.max(8,Math.round(W/42));
  for(let i=0;i<n;i++){const x=(i+.5)*W/n,hop=Math.abs(Math.sin(Math.PI*(ph+(i%3)*.08)))*amp*(.6+.4*((i*7)%5)/4),y=H-10-hop,c=`hsl(${(i*47)%360} 30% ${18+ex*14}%)`;
