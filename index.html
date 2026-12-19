@@ -780,7 +780,8 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <h1 class="kh">Merhaba! Ne çalmak istersin?</h1>
 <style>
 .kh{text-align:center;margin-top:22px}
-.kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:16px;margin-top:20px;height:var(--kth,calc(100dvh - 190px));min-height:360px}
+.kt a,.kt a.sm{min-height:0;font-size:30px}.kt a.sm svg{width:84px;height:84px}
 .kt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:230px;border-radius:28px;color:#fff;text-decoration:none;font-size:30px;font-weight:800;box-shadow:0 16px 40px rgb(0 0 0/.35);transition:transform .12s}
 .kt a.sm{min-height:150px;font-size:24px}.kt a.sm svg{width:60px;height:60px}
 .kt a:active{transform:scale(.96)}.kt svg{width:84px;height:84px}
@@ -792,6 +793,7 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <a href="#ritim" class="sm" style="background:linear-gradient(145deg,#13b5a6,#5ab0ff)"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="40" rx="8" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 24v16M32 20v24M44 28v8" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>Ritim kayıt</a>
 <a href="#skor" class="sm" style="background:linear-gradient(145deg,#7b5cff,#2cc6e8)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10h24v14a12 12 0 0 1-24 0z" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 16h-8a8 8 0 0 0 8 10M44 16h8a8 8 0 0 1-8 10M32 36v10M22 54h20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Puanlar</a>
 </div>
+<script>{const kt=document.querySelector('#v-kids .kt');const fit=()=>{const v=document.getElementById('v-kids');if(!v||!v.classList.contains('on'))return;const top=kt.getBoundingClientRect().top+scrollY;const h=Math.floor(innerHeight-top-20);if(h>0)kt.style.setProperty('--kth',h+'px')};addEventListener('resize',fit);addEventListener('hashchange',()=>setTimeout(fit,30));document.addEventListener('fullscreenchange',()=>setTimeout(fit,60));new MutationObserver(fit).observe(document.getElementById('v-kids'),{attributes:true,attributeFilter:['class']});setTimeout(fit,50)}</script>
 </section>
 <section class="view" id="v-konser">
 <h1>Konser</h1>
@@ -1492,7 +1494,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.10</small><small class="hint">Başlamak için dokun</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.10.1</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
