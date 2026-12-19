@@ -1254,7 +1254,7 @@ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const n=b.dat
   $('qkb').innerHTML=s;$('qkb').querySelectorAll('[data-m]').forEach(k=>k.onclick=()=>press(+k.dataset.m))}
  function press(m){try{pluck(m,0,.55)}catch(e){}}
  window.qkDraw=draw;draw();
- try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const hook=()=>a.inputs.forEach(i=>i.onmidimessage=e=>{const[s,n,v]=e.data;if((s&0xf0)===0x90&&v>0)press(n)});hook();a.onstatechange=hook;
+ try{if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{const hook=()=>a.inputs.forEach(i=>i.onmidimessage=e=>{const[s,n,v]=e.data;const kb=document.getElementById('qkb');if((s&0xf0)===0x90&&v>0&&kb&&kb.closest('.view.on'))press(n)});hook();a.onstatechange=hook;
    if(a.inputs.size)$('qkMsg').textContent='MIDI klavye bağlı: çaldığın notalar cevap olarak alınır.'}).catch(()=>{})}catch(e){}}
 
 /* riffler: günlük riff rutini */
@@ -1464,7 +1464,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.2</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.3</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
