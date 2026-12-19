@@ -111,7 +111,7 @@ body.m-cocuk #sgType{display:none!important}
 body.m-cocuk #sgCamBtn,body.m-cocuk #sgRecBtn,body.m-cocuk #sgCamV,body.m-cocuk .slSet .sr:has(#kcRec),body.m-cocuk #kcRecRow{display:none!important}
 body.m-cocuk #exABrow,body.m-cocuk #exInfo{display:none!important}
 .seg[hidden],#rudOpt[hidden],#rudHint[hidden]{display:none!important}
-#sgOne.kbi #sgModes,#sgOne.kbi #sgDrum,#sgOne.kbi #sgTracks,#sgOne.kbi #sgSlots{display:none!important}
+#sgOne.kbi #sgModes,#sgOne.kbi #sgDrum,#sgOne.kbi #sgTracks,#sgOne.kbi #sgSlots,#sgOne.kbi #exRateNote{display:none!important}
 body.m-cocuk #topnav a.kGear{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#1f232c;color:var(--ink);margin-inline-start:auto}body.m-cocuk #topnav a.kGear svg{width:22px;height:22px}body.m-cocuk #topnav a.kGear~#modeChip{margin-inline-start:8px}
 body.m-cocuk #sgRit .kt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:16px;margin-top:20px;height:calc(100dvh - 200px);min-height:330px}
 body.m-cocuk #sgRit .kt3 button{min-height:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;font-size:32px;font-weight:800;border-radius:28px;color:#fff;padding:16px;box-shadow:0 16px 40px rgb(0 0 0/.35)}
@@ -748,7 +748,7 @@ body.m-cocuk .edT button{width:42px;height:42px}
 <div id="sgEx"><div class="seg" id="gmOpt" hidden style="margin-top:10px"><button type="button" data-gm="play">Çal: metronom</button><button type="button" data-gm="listen">Dinle: ritim</button></div><div class="seg" id="rudOpt" hidden style="margin-top:10px"><button type="button" data-rt="s">Trampet</button><button type="button" data-rt="sf">Trampet + Floor tom</button><button type="button" data-rt="tt">Tom 1 + Tom 2</button></div><p class="mut" id="rudHint" hidden style="font-size:14px;margin:6px 0 0"></p><div class="seg" id="exDur" hidden style="margin-top:10px"><button type="button" data-d="1">1 dk</button><button type="button" data-d="2">2 dk</button><button type="button" data-d="3">3 dk</button><button type="button" data-d="5">5 dk</button></div><div class="seg" id="exRate" style="margin-top:10px"><button type="button" data-r=".5">%50</button><button type="button" data-r=".6">%60</button><button type="button" data-r=".7">%70</button><button type="button" data-r=".8">%80</button><button type="button" data-r=".9">%90</button><button type="button" data-r="1">%100</button></div>
 <div class="row" id="exABrow" style="align-items:center"><button type="button" class="ghost" id="exA">A noktası</button><button type="button" class="ghost" id="exB">B noktası</button><button type="button" class="ghost" id="exClr">Döngüyü kaldır</button></div>
 <div id="exInfo" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px"><span class="mut"><span id="exRateV">%100</span> · <span id="exLoopV">Döngü yok</span></span><span style="display:flex;gap:8px;align-items:center" class="mut">Her döngüde %5 hızlan<button type="button" class="sw" role="switch" id="exUp" aria-checked="false" aria-label="Her döngüde yüzde 5 hızlan"></button></span></div>
-<p class="mut" style="font-size:12px;margin:6px 0 0">Yavaşlatınca ses de biraz kalınlaşır.</p></div>
+<p class="mut" id="exRateNote" style="font-size:12px;margin:6px 0 0">Yavaşlatınca ses de biraz kalınlaşır.</p></div>
 <div id="sgKon" hidden><p class="mut" style="margin:10px 0 6px;font-size:14px">Baştan sona, tam tempo, durmadan. Ekranda sadece notalar. Oyun açıksa puan ve seyirci sonda.</p><button type="button" class="pri" id="sgKonGo" style="width:100%;min-height:56px;font-size:18px;font-weight:800">Konseri başlat</button></div>
 <div class="sgModes" id="sgModes"><button type="button" data-p="mix">Miks</button><button type="button" data-p="drumless">Davulsuz + davul</button><button type="button" data-p="stems">Kanallar</button></div>
 <button type="button" id="sgDrum" hidden aria-pressed="true"></button>
@@ -1523,7 +1523,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11</small><small class="hint">Başlamak için dokun</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11.1</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
