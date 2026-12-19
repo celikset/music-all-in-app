@@ -1526,7 +1526,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11.2</small><small class="hint">Başlamak için dokun</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.11.3</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
@@ -2057,7 +2057,7 @@ function tick(){judgeMiss();crowdTick();hwDraw();const p=playing?(ctx.currentTim
 function loop(){tick();if(playing&&ptype==='egz'&&la!==null&&lb!==null&&lb>la&&(ctx.currentTime-t0)*rate>=lb){halt();off=la;if($('exUp').getAttribute('aria-checked')==='true'&&rate<1){rate=Math.min(1,Math.round((rate+.05)*100)/100);exPaint()}play(false);return}if(playing)raf=requestAnimationFrame(loop)}
 /* egzersiz ve konser */
 function exPaint(){{const gm=$('gmOpt');gm.hidden=!(cur&&cur.builtin);gm.querySelectorAll('[data-gm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===gMode()))}if(cur)try{mAsk()}catch(e){}$('sgOne').classList.toggle('kbi',isKid()&&!!(cur&&cur.builtin));{const dd=$('exDur');dd.hidden=!(cur&&cur.builtin);dd.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===durMin()))}{const ro=$('rudOpt'),t=rtMode();ro.hidden=!(cur&&cur.rud);$('rudHint').hidden=ro.hidden;ro.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rt===t));$('rudHint').textContent=t==='sf'?'Sağ el: Floor tom · Sol el: Trampet':t==='tt'?'Sağ el: Tom 2 · Sol el: Tom 1':'İki el de trampette: R sağ el, L sol el'}$('sgType').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ptype));$('sgEx').hidden=ptype!=='egz';$('sgKon').hidden=ptype!=='kon';
- $('exRate').querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.r-rate)<.001));$('exRateV').textContent='%'+Math.round(rate*100);
+ $('exRate').querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.r-rate)<.001));$('exRateV').textContent='%'+Math.round(rate*100);{const kb=isKid()&&cur&&cur.builtin&&cur.bpm;$('exRate').querySelectorAll('[data-r]').forEach(b=>b.textContent=kb?Math.round(cur.bpm*+b.dataset.r)+' BPM':'%'+Math.round(+b.dataset.r*100));if(kb)$('exRateV').textContent=Math.round(cur.bpm*rate)+' BPM'}
  $('exLoopV').textContent=la!==null||lb!==null?`Döngü: ${la!==null?fmt(la):'?'} – ${lb!==null?fmt(lb):'?'}`:'Döngü yok';$('sgHwBox').classList.toggle('kon',ptype==='kon')}
 $('sgType').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{halt();run=null;ptype=b.dataset.t;try{localStorage.setItem('mo_play',ptype)}catch(e){}if(ptype==='kon'){rate=1;off=0}exPaint();tick()});
 $('exRate').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const was=playing;halt();rate=+b.dataset.r;exPaint();if(was)play()});
