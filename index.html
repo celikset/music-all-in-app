@@ -1535,7 +1535,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.12</small><small class="hint">Başlamak için dokun</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.12.1</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
@@ -1846,7 +1846,7 @@ async function aoApply(){if(!ctx||typeof ctx.setSinkId!=='function')return'';con
 const aoSup=()=>!!(navigator.mediaDevices&&window.AudioContext&&'setSinkId' in AudioContext.prototype);
 async function aoAuto(){try{if(!aoSup())return;AC();await aoApply();amTdPaint()}catch(e){}}
 async function aoDiag(){const el=$('amAoD');if(!el)return;const en=document.documentElement.lang==='en';if(!aoSup()){el.textContent=en?'Sound output: system output (this browser cannot choose an output).':'Ses çıkışı: sistem çıkışı (bu tarayıcı çıkış seçemiyor).';return}const L=await aoList(),sid=ctx&&ctx.sinkId||'',d=L.find(x=>x.deviceId===sid),lab=L.some(x=>x.label);let t=(en?'Sound output: ':'Ses çıkışı: ')+(sid&&d?d.label:(en?'system output':'sistem çıkışı'));
- if(!sid){if(!mOut)t+=en?' · No MIDI drum found.':' · MIDI davul bulunamadı.';else if(!lab)t+=en?' · Device names are hidden until you allow it above.':' · Cihaz adları yukarıdaki izin verilene kadar görünmüyor.';else if(!L.some(x=>/td-?0?7|roland|v-drums/i.test(x.label)))t+=en?' · TD-07 sound device not found. Is the Roland TD-07 driver installed? The TD-07 should appear in System Settings › Sound › Output.':' · TD-07 ses cihazı bulunamadı. Roland TD-07 sürücüsü kurulu mu? TD-07, Sistem Ayarları › Ses › Çıkış listesinde görünmeli.'}
+ if(!sid){if(!mOut)t+=en?' · No MIDI drum found.':' · MIDI davul bulunamadı.';else if(!lab)t+=en?' · Device names are hidden until you allow it above.':' · Cihaz adları yukarıdaki izin verilene kadar görünmüyor.';else if(!L.some(x=>/td-?0?7|roland|v-drums/i.test(x.label)))t+=en?' · TD-07 sound device not found. Is the Roland driver installed, and is USBDrv set to VENDOR on the TD-07 (SETUP › SYSTEM)?':' · TD-07 ses cihazı bulunamadı. Roland sürücüsü kurulu mu, TD-07\'de USBDrv VENDOR mu (SETUP › SYSTEM)?'}
  if(civ()&&civ()!=='mine')t+=en?' · The computer voice always plays from the computer; record your own voice to hear the count-in from the TD-07.':' · Bilgisayarın konuşma sesi her zaman bilgisayardan çıkar; sayışı TD-07\'den duymak için kendi sesini kaydet.';el.textContent=t}
 async function amTdPaint(){const r=$('amTd');if(!r)return;let need=false;if(aoSup()&&mOut&&/td-?0?7|roland/i.test(mOut.name||'')){const L=await aoList();need=!L.some(d=>d.label)}r.hidden=!need}
 $('amTdGo').onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){}AC();const id=await aoApply();amTdPaint();$('amTdMsg').textContent=id?(document.documentElement.lang==='en'?'Sound now plays through the TD-07.':'Ses artık TD-07\'den çıkıyor.'):'';metDemo()};
