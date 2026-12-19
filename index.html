@@ -1464,7 +1464,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.1</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.2</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
@@ -1620,7 +1620,15 @@ let run=null,flash=null,midiAsked=false;
 const pct=r=>{const n=r.p+r.g+r.m;return n?Math.round((r.p+r.g)/n*100):0};
 const lday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function runStart(){if(!hwN||!game()){run=null;return}if(off<.5){ex=.5;lastBeat=-1}if(!run||off<.5){run={score:0,streak:0,max:0,p:0,g:0,m:0};hwN.forEach(n=>n.j=0)}else hwN.forEach(n=>{if(n.t>=off-.01)n.j=0});
- if(!midiAsked&&navigator.requestMIDIAccess){midiAsked=true;navigator.requestMIDIAccess().then(a=>{const hook=()=>a.inputs.forEach(i=>{if(i._mo)return;i._mo=1;i.addEventListener('midimessage',e=>{const[st,n,v]=e.data;if((st&0xf0)===0x90&&v>0&&ctx&&playing)hit(lane(n),ctx.currentTime-(performance.now()-e.timeStamp)/1000)})});hook();a.addEventListener('statechange',hook)}).catch(()=>{})}}
+ if(!midiAsked&&navigator.requestMIDIAccess){midiAsked=true;navigator.requestMIDIAccess().then(a=>{const hook=()=>{a.inputs.forEach(i=>{if(i._mo)return;i._mo=1;i.addEventListener('midimessage',e=>{const[st,n,v]=e.data;if((st&0xf0)===0x90&&v>0&&ctx&&playing&&!mEcho(n,e.timeStamp))hit(lane(n),ctx.currentTime-(performance.now()-e.timeStamp)/1000)})});mPick(a)};hook();a.addEventListener('statechange',hook)}).catch(()=>{})}}
+/* MIDI davul bağlıysa rehber ritmi davulun kendi sesleriyle çal */
+let mOut=null,mLast=-1;const mSent=[];
+function mPick(a){let o=null;a.outputs.forEach(x=>{if(x.state==='disconnected')return;if(!o||/td-|roland|drum/i.test(x.name))o=x});mOut=o;try{gains()}catch(e){}}
+function mEcho(n,ts){return mSent.some(([m,t])=>m===n&&Math.abs(ts-t)<40)}
+function mTick(){if(!mOut||!playing||!hwN||!ctx)return;const dt=tr.find(t=>t.midi);if(!dt||!dt.on)return;const ns=(ctx.currentTime-t0)*rate,ahead=.25*rate;if(ns+ahead<mLast-.3)mLast=ns-.001;
+ const pn=performance.now();for(const x of hwN){if(x.t<=mLast||x.t>ns+ahead||x.t<ns-.02)continue;const ms=pn+(x.t-ns)/rate*1000;try{mOut.send([0x99,x.n,Math.max(1,Math.min(127,x.v||100))],ms);mOut.send([0x89,x.n,0],ms+60)}catch(e){}mSent.push([x.n,ms])}
+ mLast=Math.max(mLast,ns+ahead);if(mSent.length>300)mSent.splice(0,mSent.length-300)}
+setInterval(mTick,40);
 function hit(l,at){if(!run||!hwN)return;const t=(at-t0-(ctx.outputLatency||0)-setv('mo_hitoff',0)/1000)*rate;let best=null,bd=.08;
  for(const n of hwN){if(n.j||n.l!==l)continue;const d=Math.abs(n.t-t);if(d<=bd){bd=d;best=n}}
  if(!best)return;if(bd<=.035){best.j=1;run.p++;run.score+=100;flash={x:'Tam',c:'#7ef0c8',t:performance.now()}}else{best.j=2;run.g++;run.score+=60;flash={x:t<best.t?'Erken':'Geç',c:'#ffd166',t:performance.now()}}
@@ -1824,7 +1832,7 @@ function modes(){const s=cur,midiOnly=!!(s.midi&&!s.mix&&!s.drumless&&!(s.stems&
  drumBtn();
  $('sgTracks').querySelectorAll('[data-v]').forEach(r=>r.oninput=()=>{tr[+r.dataset.v].vol=r.value/100;gains()});
  dur=0;hwKey='';run=null;hwLoad();board();tick()}
-function gains(){const mv=master();tr.forEach(t=>{if(t.g)t.g.gain.value=t.on?t.vol*mv:0})}
+function gains(){const mv=master();tr.forEach(t=>{if(t.g)t.g.gain.value=t.on&&!(t.midi&&mOut)?t.vol*mv:0})}
 const master=()=>{try{const v=localStorage.getItem('mo_vol');return v===null?1:+v/100}catch(e){return 1}};
 const drumPref=()=>{try{return localStorage.getItem('mo_drum')!=='0'}catch(e){return true}};
 function drumBtn(){const d=tr.filter(t=>t.label==='Davul'),b=$('sgDrum');b.hidden=!d.length;if(!d.length)return;const on=d.some(t=>t.on);
@@ -1869,7 +1877,7 @@ async function bufs(){const c=AC();for(const t of tr){if(!mem[t.key])mem[t.key]=
 async function play(ci){if(!tr.length)return;$('sgPMsg').textContent='Hazırlanıyor…';
  try{await bufs()}catch(e){$('sgPMsg').textContent=tr.some(t=>t.midi)&&!tr.every(t=>mem[t.key])?'Davul MIDI dosyası okunamadı ya da bu dosyalardan biri açılamadı. Sesler için MP3, WAV ya da M4A dene.':'Bu ses dosyası açılamadı. MP3, WAV ya da M4A dene.';return}
  const c=AC();if(off>=dur)off=0;if(ptype==='kon'){rate=1}const sec=60/(((cur&&(cur.bpm||cur.tempo))||hwBpm||100)*rate),dl=ci?4*sec:0,at=c.currentTime+.08+dl;if(ci)countIn(at,sec);srcs=tr.map(t=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=t.buf;s.playbackRate.value=rate;t.g=g;s.connect(g).connect(c.destination);s.start(at,Math.min(off,t.buf.duration));return s});
- if(rec&&rec.dest)tr.forEach(t=>t.g.connect(rec.dest));if(lsv('mo_mirror','0')==='1'&&!camS&&!rec)camOn();gains();t0=at-off/rate;playing=true;runStart();$('sgPlay').textContent='❚❚ Duraklat';$('sgPMsg').textContent=tr.length>1?`${tr.length} kanal birlikte çalıyor. Kanal adına dokunup sustur.`:'';
+ if(rec&&rec.dest)tr.forEach(t=>t.g.connect(rec.dest));if(lsv('mo_mirror','0')==='1'&&!camS&&!rec)camOn();gains();t0=at-off/rate;mLast=off-.001;playing=true;runStart();$('sgPlay').textContent='❚❚ Duraklat';$('sgPMsg').textContent=tr.length>1?`${tr.length} kanal birlikte çalıyor. Kanal adına dokunup sustur.`:'';
  srcs[0].onended=()=>{if(playing&&(ctx.currentTime-t0)*rate>=dur-.1){halt();if(SETL&&SETL.idx<SETL.list.length-1){endRun(true,true);setNext();return}endRun(true);if(SETL)setEnd();off=0;tick()}};loop()}
 function halt(){try{mc('')}catch(e){}srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});srcs=[];if(playing&&ctx)off=(ctx.currentTime-t0)*rate;playing=false;cancelAnimationFrame(raf);$('sgPlay').textContent='▶ Çal'}
 function stop(){halt();off=0;tick()}
