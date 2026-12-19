@@ -91,7 +91,10 @@ body.m-cocuk .pad{border-radius:28px}
 body.m-cocuk #bpm{font-size:80px}
 body.m-cocuk .beats i{width:34px;height:34px}
 body.m-cocuk [data-c]{min-height:90px;font-size:26px}
-@media (prefers-reduced-motion:reduce){#mpLogo{display:none}}
+@media (prefers-reduced-motion:reduce){#mpLogo{animation:none!important}#mpLogo small.hint{animation:none!important}}
+#mp:has(#mpLogo:not([hidden])){cursor:pointer}
+#mpLogo small.hint{font-size:.2em;font-weight:600;margin-top:28px;-webkit-text-fill-color:#9aa3b2;animation:mpHint 1.6s ease-in-out infinite}
+@keyframes mpHint{50%{opacity:.35}}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#2a2f3a;color:var(--bone);font-weight:700;padding:0 12px;min-height:40px;font-size:14px}
 .seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
 .sw{width:58px;height:34px;min-height:34px;border-radius:999px;background:#3a404c;position:relative;padding:0}
@@ -1464,7 +1467,7 @@ window.MO_KARAKTER=`<svg viewBox="0 0 200 220" aria-hidden="true">
 </svg>`;
 </script>
 <div id="mp" hidden role="dialog" aria-modal="true" aria-label="Mod seçimi">
-<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.8</small></div>
+<div id="mpLogo" aria-hidden="true"><small class="tag">Your Personal Music Teacher</small>Music All In App<small class="ver" id="mpVer">v1.9</small><small class="hint">Başlamak için dokun</small></div>
 <div id="mpPick" hidden>
 <h2>Bugün kim çalıyor?</h2>
 <div class="mpRow">
@@ -1520,7 +1523,7 @@ function pick(m,quiet){mode=m;try{localStorage.setItem('mo_mode',m)}catch(e){}ap
 function open(intro){const p=$('mp'),L=$('mpLogo'),P=$('mpPick');p.hidden=false;
  document.querySelectorAll('.mpRow button').forEach(b=>b.classList.toggle('last',b.dataset.mode===mode));
  const show=()=>{L.hidden=true;P.hidden=false;const b=document.querySelector(`.mpRow [data-mode="${mode}"]`);b&&b.focus()};
- if(intro&&!matchMedia('(prefers-reduced-motion:reduce)').matches){L.hidden=false;P.hidden=true;setTimeout(show,1350)}else show()}
+ if(intro){L.hidden=false;P.hidden=true;const go=e=>{if(e&&e.type==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;p.removeEventListener('click',go);removeEventListener('keydown',go,true);show()};p.addEventListener('click',go);addEventListener('keydown',go,true)}else show()}
 document.querySelectorAll('.mpRow button').forEach(b=>b.onclick=()=>pick(b.dataset.mode));
 $('mp').addEventListener('keydown',e=>{if(e.key==='Escape')pick(mode)});
 window.moPick=pick;apply();open(true);
@@ -2054,7 +2057,7 @@ const EN={'Şarkılar':'Practice','Ritim kayıt':'Beat Maker','Çocuk':'Kids','H
 const RX0=[[/^Zamanlama ayarlandı: (-?\d+) ms\.$/,'Timing set: $1 ms.'],[/^(\d) dk$/,'$1 min'],[/^(.*) · isabet %(\d+)$/,'$1 · hits $2%'],[/^(\d+) deneme$/,(m,n)=>n==='1'?'1 try':n+' tries'],[/ · en iyi /g,' · best '],[/^Seri (\d+) · İsabet %(\d+)$/,'Streak $1 · Hits $2%'],[/^İsabet %(\d+) · en uzun seri (\d+) · (\d+) kusursuz, (\d+) iyi, (\d+) kaçtı$/,'Hits $1% · longest streak $2 · $3 perfect, $4 good, $5 missed'],
  [/^"(.*)" kendi derslerine kaydedildi\.$/,'Saved "$1" to My beats.'],[/^Egzersiz( %\d+)? · /,'Practice$1 · '],[/^Konser · /,'Concert · '],[/ kanal birlikte çalıyor\. Kanal adına dokunup sustur\.$/,' tracks playing. Tap a name to mute it.']];
 const RX=RX0;
-Object.assign(EN,{'Zamanlamayı ayarla':'Calibrate timing','Önce 1-2-3-4 sayılır. Sonraki 8 tıkın her biriyle birlikte davula ya da ekrana vur.':'First it counts 1-2-3-4. Then hit the drum or the screen together with each of the next 8 clicks.','Yeterli vuruş alınamadı, tekrar dene.':'Not enough hits, try again.','Çal: metronom':'Play: metronome','Dinle: ritim':'Listen: rhythm','Ses: bilgisayar':'Sound: computer','Ses: davul':'Sound: drum kit','Bugün kim çalıyor?':"Who's playing today?",'Müzisyen':'Musician','Tüm araçlar, dersler, analiz':'All tools, lessons, analysis','Çal, prova et, repertuvar':'Play, rehearse, repertoire','Davul dersleri, konser':'Drum lessons, concert',
+Object.assign(EN,{'Başlamak için dokun':'Tap anywhere to start','Zamanlamayı ayarla':'Calibrate timing','Önce 1-2-3-4 sayılır. Sonraki 8 tıkın her biriyle birlikte davula ya da ekrana vur.':'First it counts 1-2-3-4. Then hit the drum or the screen together with each of the next 8 clicks.','Yeterli vuruş alınamadı, tekrar dene.':'Not enough hits, try again.','Çal: metronom':'Play: metronome','Dinle: ritim':'Listen: rhythm','Ses: bilgisayar':'Sound: computer','Ses: davul':'Sound: drum kit','Bugün kim çalıyor?':"Who's playing today?",'Müzisyen':'Musician','Tüm araçlar, dersler, analiz':'All tools, lessons, analysis','Çal, prova et, repertuvar':'Play, rehearse, repertoire','Davul dersleri, konser':'Drum lessons, concert',
 'Modu üstteki düğmeden istediğin zaman değiştirebilirsin.':'You can switch modes anytime from the button at the top.','kişisel müzik stüdyon':'your personal music studio',
 'Uygulamalar':'Apps','Müzik teorisi':'Music theory','Enstrümanlar':'Instruments','Repertuvar':'Repertoire','Beste':'Compose','Ayarlar':'Settings','Jam':'Jam',
 'Mod değiştir':'Switch mode','Pratik araçların. Birine dokun, aç.':'Your practice tools. Tap one to open it.','Metronom':'Metronome','Kulak eğitimi':'Ear training','Gitarda nota bul':'Find notes on guitar','Akor klavyesi':'Chord keyboard','Bas nota haritası':'Bass note map','Tab okuyucu':'Tab reader','Şarkı odası':'Song room','Mutlu mu hüzünlü mü?':'Happy or sad?',
